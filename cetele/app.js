@@ -1,6 +1,6 @@
 {
 /* Apps Script web uygulaması adresi (Dağıt → Web uygulaması URL'si) */
-const API_DEFAULT = '';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxIFplKiwd75U4CB9PzhGaPjSs2fsoRwn3wYnmqmhjh6CpwlbLWK521vQK8lpAmTms8BA/exec';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

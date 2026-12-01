@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b2a4a">
+<title>Günlük Çetele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+
+<div class="page login" id="giris">
+  <h1>Günlük Çetele</h1>
+  <p class="sub">Size verilen 6 haneli kodu girin. Çeteleniz yalnızca size ve yöneticiye görünür.</p>
+  <form id="girisForm">
+    <input id="kod" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="KOD" aria-label="Kod">
+    <button class="btn primary" id="girisBtn" type="submit">Giriş</button>
+    <div class="err" id="girisHata"></div>
+  </form>
+</div>
+
+<div class="page" id="app" hidden>
+  <div class="head">
+    <div><h1>Günlük Çetele</h1><div class="sub">Çeteleniz yalnızca size ve yöneticiye görünür.</div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-v="gun">Bugün</button>
+      <button class="tab" role="tab" aria-selected="false" data-v="ozet">Özet</button>
+      <button class="tab" role="tab" aria-selected="false" data-v="admin" id="tabAdmin" hidden>Yönetici</button>
+    </div>
+  </div>
+
+  <section id="v-gun">
+    <div class="bar">
+      <label class="name">Ad Soyad<input id="ad" autocomplete="name" placeholder="Adınızı ve soyadınızı yazın"></label>
+      <div class="datebox">
+        <button class="btn" id="prev" aria-label="Önceki gün">‹</button>
+        <input type="date" id="tarih" aria-label="Tarih">
+        <button class="btn" id="next" aria-label="Sonraki gün">›</button>
+      </div>
+    </div>
+    <ul class="rows" id="rows"></ul>
+    <div class="total"><span>Günün puanı <span class="save" id="save"></span></span><span class="big" id="gunTop">0</span></div>
+  </section>
+
+  <section id="v-ozet" class="sec" hidden>
+    <h2 id="ozetBaslik">Özet</h2>
+    <div class="cards" id="cards"></div>
+    <div class="week" id="week"></div>
+    <h2 style="margin-top:22px">Bu haftanın hedefleri</h2>
+    <div id="prog"></div>
+    <p class="note">Kırmızı: zorunlu • Yeşil: nafile. Hafta pazartesi başlar.</p>
+  </section>
+
+  <section id="v-admin" class="sec" hidden>
+    <h2>Kişi ekle</h2>
+    <form class="inline" id="ekleForm"><input id="yeniAd" placeholder="Ad Soyad" aria-label="Yeni kişinin adı"><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="yeniYon"> Yönetici olsun (herkesi görür)</label><button class="btn primary" type="submit">Ekle ve kod oluştur</button></form>
+    <div id="yeniKod" hidden><pre class="code" id="yeniKodMetin"></pre><button class="btn" id="kopyala">Kopyala</button> <span class="note">Bu mesajı kişiye WhatsApp'tan gönderin.</span></div>
+
+    <h2 style="margin-top:26px">Herkesin çetelesi</h2>
+    <p class="note" style="margin:0 0 10px">Bir satıra dokununca kişinin bu haftası açılır. <span id="adminDurum"></span></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Ad Soyad</th><th>Kod</th><th class="r">Bugün</th><th class="r">Hafta</th><th class="r">Zorunlu %</th><th class="r">Ay</th><th class="r">Yıl</th></tr></thead><tbody id="liste"></tbody></table></div>
+    <div id="detay" hidden style="margin-top:20px">
+      <h2 id="detayAd"></h2><div class="cards" id="dCards"></div><div id="dProg"></div>
+      <button class="btn danger" id="silBtn" style="margin-top:12px">Bu kişiyi sil</button>
+      <span id="silOnay" hidden> Emin misiniz? <button class="btn danger" id="silEvet">Evet, sil</button> <button class="btn" id="silHayir">Vazgeç</button></span>
+    </div>
+
+    <h2 style="margin-top:28px">Puan ve haftalık hedefler</h2>
+    <div class="set" style="font-size:13px;color:var(--mute)"><span>Amel</span><span>Puan / birim</span><span>Haftalık hedef</span></div>
+    <div id="ayarlar"></div>
+    <button class="btn" id="ayarKaydet" style="margin-top:10px">Ayarları kaydet</button> <span class="save" id="ayarDurum"></span>
+  </section>
+
+  <div class="sec" style="padding-top:0;text-align:right"><button class="btn" id="cikis">Çıkış</button></div>
+</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

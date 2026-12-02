@@ -584,6 +584,10 @@ function home(tab){stack=[function(){home(tab)}];setBack();ttl.textContent=D.tit
  app.innerHTML=h;
  $('#b_deck').onclick=function(){openDesigner()};if($('#b_tests'))$('#b_tests').onclick=function(){openBookFrame(0,'#tests','📝 Tests & Worksheets')};
  $('#b_flip').onclick=function(){openFlip(0)};$('#b_live').onclick=openLive;$('#b_gs').onclick=openGS;$('#b_gz').onclick=openGameZone;$('#b_dl').onclick=openDlgHub;$('#b_sp').onclick=openLabMenu;
- $$('.uc',app).forEach(function(b){b.onclick=function(){openDesigner(+b.dataset.u)}})}
+ $$('.uc',app).forEach(function(b){b.onclick=function(){openDesigner(+b.dataset.u)}});addWS()}
+function addWS(){try{fetch('ws/list.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(W){
+ if(!document.getElementById('wscss')){var st=document.createElement('style');st.id='wscss';st.textContent='.ucw{display:flex;flex-direction:column;gap:5px}.ucw .uc{width:100%}.wsl{display:flex;gap:6px}.wsl a{flex:1;font-size:12.5px;padding:6px 8px;border-radius:9px;background:#fff7e6;border:1px solid #f0c36d;text-decoration:none;color:#7a4a00;text-align:center;font-weight:600}.wsl a:hover{background:#ffe9b8}';document.head.appendChild(st)}
+ $$('.uc').forEach(function(b){var w=W[b.dataset.u];if(!w||b.parentNode.classList.contains('ucw'))return;var d=document.createElement('div');d.className='ucw';b.parentNode.insertBefore(d,b);d.appendChild(b);var l=document.createElement('div');l.className='wsl';
+  if(w.g)l.innerHTML+='<a href="ws/'+w.g+'" target="_blank" rel="noopener">📝 Grammar worksheets</a>';if(w.v)l.innerHTML+='<a href="ws/'+w.v+'" target="_blank" rel="noopener">📚 Vocabulary worksheets</a>';d.appendChild(l)})}).catch(function(){})}catch(e){}}
 home();
 </script></body></html>

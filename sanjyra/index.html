@@ -1418,6 +1418,65 @@ function poster(id){
   sendCanvas(cv,"tukum-"+id+".png","Тукум дарагы — "+root.name)}
 var _oi2=openInfo;openInfo=function(id,edit){_oi2(id,edit);if(edit)return;var a=document.querySelector("#sheet .acts");if(a&&(nodeMap[id].children||[]).length)a.insertAdjacentHTML("afterbegin",'<button data-a="poster">🗺 Постер (бутак)</button>')};
 $("#sheet").addEventListener("click",function(e){var b=e.target.closest('[data-a="poster"]');if(b){e.stopPropagation();vib();poster(this.dataset.cur)}},true);
+/* ================= v12: lineage card (Мандагулдан урпактарына чейин) ================= */
+function lcLoad(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
+function lcWrap(x,t,mx){var w=t.split(" "),l="",o=[];w.forEach(function(s){var z=l?l+" "+s:s;if(x.measureText(z).width>mx&&l){o.push(l);l=s}else l=z});if(l)o.push(l);return o}
+function lcSend(cv,name,title){cv.toBlob(function(bl){var f=new File([bl],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:title,text:title}).catch(function(){})}
+  else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Сүрөт жүктөлдү")}},"image/png")}
+function lineText(id){var P=pathOf(id).concat([id]),n=nodeMap[id],k=n.children||[],t="🌳 Арзыкуловтордун санжырасы\n\n"+P.map(function(p,i){return (i+1)+". "+nodeMap[p].name}).join("\n");
+  if(k.length){t+="\n\n👶 "+n.name+" — балдары ("+k.length+"):\n"+k.map(function(c){var g=(c.children||[]).map(function(z){return z.name});return "• "+c.name+(g.length?" → "+g.join(", "):"")}).join("\n")}
+  return t+"\n\n🔗 "+location.href.split("#")[0]+"#"+id}
+function lineCard(id){
+  var n=nodeMap[id],P=pathOf(id),kids=n.children||[],W=1080,PAD=70,x0=document.createElement("canvas").getContext("2d");
+  function lines(t,font,mx){x0.font=font;return lcWrap(x0,t,mx)}
+  /* layout pass */
+  var y=0,L=[];y+=385;
+  L.push({t:"h",y:y});y+=60;
+  P.forEach(function(p,i){L.push({t:"a",id:p,i:i,y:y});y+=62});
+  L.push({t:"me",y:y+8});y+=130;
+  if(kids.length){L.push({t:"h2",y:y});y+=64;
+    kids.forEach(function(c){var g=(c.children||[]).map(function(z){return z.name}),gl=g.length?lines("Балдары: "+g.join(", "),"500 27px sans-serif",W-2*PAD-150):[];
+      var gg=(c.children||[]).reduce(function(s,z){return s+cnt(z)},0);
+      L.push({t:"k",id:c.id,y:y,gl:gl,gg:gg});y+=70+gl.length*36+(gg?36:0)+14})}
+  y+=40;var H=y+150;
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  lcLoad(typeof photoOf==='function'?photoOf(id):null).then(function(im){
+    var bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#121236");bg.addColorStop(.5,"#1b1440");bg.addColorStop(1,"#0d0d22");x.fillStyle=bg;x.fillRect(0,0,W,H);
+    x.strokeStyle="rgba(212,165,116,.08)";x.lineWidth=3;for(var i=0;i<14;i++){var cx=(i*173)%W,cy=(i*331)%H;x.beginPath();x.arc(cx,cy,40,0,5);x.stroke()}
+    x.strokeStyle="#D4A574";x.lineWidth=4;x.strokeRect(24,24,W-48,H-48);
+    x.textAlign="center";x.fillStyle="#E3C08A";x.font="700 30px sans-serif";x.fillText("АРЗЫКУЛОВТОРДУН САНЖЫРАСЫ",W/2,92);
+    var R=70,ax=W/2,ay=175;x.save();x.beginPath();x.arc(ax,ay,R,0,7);x.closePath();x.fillStyle=n.f?"#E8715F":"#D4A574";x.fill();x.clip();
+    if(im){var mn=Math.min(im.width,im.height);x.drawImage(im,(im.width-mn)/2,(im.height-mn)*.3,mn,mn,ax-R,ay-R,R*2,R*2)}else{x.fillStyle="#121236";x.font="800 80px serif";x.textBaseline="middle";x.fillText(n.name.charAt(0).toUpperCase(),ax,ay+4);x.textBaseline="alphabetic"}
+    x.restore();
+    var fs=64;x.font="800 "+fs+"px serif";while(x.measureText(n.name).width>W-160&&fs>36){fs-=4;x.font="800 "+fs+"px serif"}x.fillStyle="#fff";x.fillText(n.name,W/2,295);
+    function pill(px,py,w,h,fill,stroke){x.beginPath();if(x.roundRect)x.roundRect(px,py,w,h,h/2);else x.rect(px,py,w,h);x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=3;x.stroke()}}
+    var sx=PAD+48;
+    L.forEach(function(o){
+      if(o.t==="h"){x.textAlign="left";x.fillStyle="#E3C08A";x.font="700 30px sans-serif";x.fillText("Ата-бабалары ("+P.length+" муун)",PAD,o.y)}
+      else if(o.t==="a"){var a=nodeMap[o.id];x.strokeStyle="rgba(212,165,116,.55)";x.lineWidth=4;x.beginPath();x.moveTo(sx,o.y+8);x.lineTo(sx,o.y+70);x.stroke();
+        x.fillStyle="#D4A574";x.beginPath();x.arc(sx,o.y+30,16,0,7);x.fill();x.fillStyle="#121236";x.font="800 17px sans-serif";x.textAlign="center";x.fillText(o.i+1,sx,o.y+36);
+        x.font="700 30px sans-serif";pill(sx+34,o.y+6,Math.min(640,x.measureText(a.name).width+70),48,"rgba(255,255,255,.06)","rgba(212,165,116,.6)");
+        x.textAlign="left";x.fillStyle="#f4ead8";x.font="700 30px sans-serif";x.fillText(a.name,sx+60,o.y+40)}
+      else if(o.t==="me"){x.strokeStyle="rgba(212,165,116,.55)";x.lineWidth=4;x.beginPath();x.moveTo(sx,o.y-12);x.lineTo(sx,o.y+20);x.stroke();
+        pill(PAD,o.y,W-2*PAD,92,n.f?"#6a2346":"#5a2140","#E3C08A");x.textAlign="left";x.fillStyle="#fff";x.font="800 44px serif";x.fillText(n.name,PAD+36,o.y+60);
+        x.textAlign="right";x.fillStyle="#E3C08A";x.font="700 28px sans-serif";x.fillText((P.length+1)+"-муун"+(kids.length?" · "+kids.length+" бала · "+cnt(n)+" урпак":""),W-PAD-30,o.y+58)}
+      else if(o.t==="h2"){x.textAlign="left";x.fillStyle="#E3C08A";x.font="700 30px sans-serif";x.fillText("Балдары жана неберелери",PAD,o.y+10)}
+      else if(o.t==="k"){var c=nodeMap[o.id],hh=58+o.gl.length*36+(o.gg?36:0);pill(PAD,o.y,W-2*PAD,hh,"rgba(255,255,255,.05)",c.f?"#E8715F":"rgba(212,165,116,.7)");
+        x.beginPath();x.arc(PAD+40,o.y+29,20,0,7);x.fillStyle=c.f?"#E8715F":"#D4A574";x.fill();x.fillStyle="#121236";x.font="800 22px serif";x.textAlign="center";x.fillText(c.name.charAt(0).toUpperCase(),PAD+40,o.y+37);
+        x.textAlign="left";x.fillStyle="#fff";x.font="700 32px sans-serif";x.fillText(c.name,PAD+76,o.y+40);
+        var kc=(c.children||[]).length;if(kc){x.textAlign="right";x.fillStyle="#E3C08A";x.font="700 26px sans-serif";x.fillText(kc+" бала",W-PAD-24,o.y+40)}
+        x.textAlign="left";x.fillStyle="rgba(244,234,216,.85)";x.font="500 27px sans-serif";o.gl.forEach(function(l,i){x.fillText(l,PAD+76,o.y+84+i*36)});
+        if(o.gg){x.fillStyle="rgba(227,192,138,.9)";x.font="600 25px sans-serif";x.fillText("Небере-чөбүрөлөрү: "+o.gg+" адам",PAD+76,o.y+84+o.gl.length*36)}}
+    });
+    x.textAlign="center";x.fillStyle="rgba(244,234,216,.75)";x.font="600 26px sans-serif";x.fillText("Толук санжыра: arzykulkg.github.io/sanjyra",W/2,H-80);
+    x.font="500 22px sans-serif";x.fillStyle="rgba(244,234,216,.5)";var d=new Date();x.fillText(d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear(),W/2,H-48);
+    lcSend(cv,"sanjyra-"+id+".png",n.name+" — санжыра картасы")});
+}
+var _oi3=openInfo;openInfo=function(id,edit){_oi3(id,edit);if(edit)return;var a=document.querySelector("#sheet .acts");if(a)a.insertAdjacentHTML("afterbegin",'<button data-a="lcard">🪪 Санжыра картасы</button><button data-a="ltext">💬 WhatsApp (текст)</button>')};
+$("#sheet").addEventListener("click",function(e){var b=e.target.closest('[data-a="lcard"],[data-a="ltext"]');if(!b)return;e.stopPropagation();vib();var id=this.dataset.cur;
+  if(b.dataset.a==="lcard"){toast("Карта даярдалып жатат…");lineCard(id)}else{window.open("https://wa.me/?text="+encodeURIComponent(lineText(id)),"_blank")}},true);
+
 
 /* ================= v11: Kyrgyz style, bios, book, exhibition, archive ================= */
 var KGM=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];

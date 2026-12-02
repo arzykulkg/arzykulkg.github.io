@@ -1016,7 +1016,7 @@ $("#m2").onclick=openStats;$("#m3").onclick=function(){openPick(function(){close
   new MutationObserver(function(){if(document.body.classList.contains("sheet")){var a=$("#sheet .cav");if(a){a.classList.remove("pop");void a.offsetWidth;a.classList.add("pop")}}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 })();
 
-if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _hadC=!!navigator.serviceWorker.controller,_rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_hadC&&!_rl){_rl=true;location.reload()}})}
 
 /* ---------- initial view: open the lineage down to the first branching ancestor ---------- */
 (function(){

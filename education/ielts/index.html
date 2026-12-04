@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><script src="/education/lock.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IELTS Academy · Indigo Prime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#17133f;--ink:#1f1d3a;--muted:#6b6890;--bg:#f6f3ff;--card:#fff;--pur:#6a3df0;--pink:#ff4fa3;--teal:#10b3a3;--yel:#ffd23f;--org:#ff8a1c;--ok:#16a34a;--bad:#e11d48;--lv:#6a3df0;--lvg:linear-gradient(135deg,#2a1b6e,#6a3df0 55%,#ff4fa3)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;min-height:100vh}
+h1,h2,h3,h4,.rb{font-family:Rubik,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 600px at 10% -10%,#e9e2ff 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#ffe3f1 0,transparent 60%),var(--bg)}
+.bg i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.35;animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(60px,-40px) scale(1.15)}}
+header.top{position:sticky;top:0;z-index:50;background:rgba(23,19,63,.92);backdrop-filter:blur(10px);color:#fff}
+header.top .in{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 18px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Rubik;font-weight:800;font-size:20px}
+.logo b{background:linear-gradient(90deg,#ffd23f,#ff4fa3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.crumb{flex:1;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb a{text-decoration:none;opacity:.8}.crumb a:hover{opacity:1;text-decoration:underline}
+.xp{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+.xp .bar{width:80px;height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.xp .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff4fa3);transition:width .6s}
+main{max-width:1200px;margin:auto;padding:26px 18px 90px}
+.view{animation:viewIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(18px)}}
+.hero{position:relative;overflow:hidden;border-radius:32px;padding:46px 44px;color:#fff;background:var(--lvg);box-shadow:0 24px 60px rgba(42,27,110,.28)}
+.hero h1{font-size:clamp(34px,5vw,62px);line-height:1.02;font-weight:800}
+.hero p{font-size:19px;max-width:640px;opacity:.95;margin:12px 0 0}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 14px;font:700 13px Rubik;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.floaty{position:absolute;font-size:64px;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));pointer-events:none}
+@keyframes bob{50%{transform:translateY(-16px) rotate(6deg)}}
+.grid{display:grid;gap:20px}.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.sec{margin:38px 0 16px;font-size:26px;display:flex;align-items:center;gap:10px}
+.lvcard{position:relative;overflow:hidden;border-radius:28px;padding:30px;color:#fff;text-decoration:none;min-height:260px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 44px rgba(23,19,63,.22);transition:transform .35s cubic-bezier(.2,.8,.2,1.3),box-shadow .35s}
+.lvcard:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 28px 60px rgba(23,19,63,.32)}
+.lvcard .em{font-size:58px;line-height:1}.lvcard h3{font-size:32px}.lvcard .band{font:800 15px Rubik;background:rgba(255,255,255,.22);border-radius:999px;padding:4px 12px;align-self:flex-start}
+.lvcard .go{margin-top:auto;font-weight:800;display:flex;align-items:center;gap:8px}
+.lvcard .shine{position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);transition:transform .9s}
+.lvcard:hover .shine{transform:translateX(100%)}
+.card{background:var(--card);border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(23,19,63,.08);border:1px solid #ece8fb}
+.ucard{display:flex;gap:16px;align-items:center;text-decoration:none;background:#fff;border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(23,19,63,.08);border:2px solid transparent;transition:all .3s}
+.ucard:hover{transform:translateY(-5px);border-color:var(--lv);box-shadow:0 18px 40px rgba(23,19,63,.14)}
+.ucard .ue{font-size:44px;width:76px;height:76px;flex:none;border-radius:22px;display:grid;place-items:center}
+.ucard h3{font-size:21px}.ucard small{color:var(--muted);display:block;line-height:1.35}
+.ring{flex:none;margin-left:auto}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:24px}
+.sk{position:relative;text-decoration:none;border-radius:24px;padding:22px 18px;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:150px;overflow:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1.4)}
+.sk:hover{transform:translateY(-6px) scale(1.03)}.sk .e{font-size:42px;line-height:1}.sk b{font:800 20px Rubik}.sk small{opacity:.9;line-height:1.3}
+.sk .done{position:absolute;top:12px;right:12px;background:#fff;color:var(--ok);border-radius:999px;font-weight:800;font-size:13px;padding:2px 9px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:#efeaff;color:var(--pur)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:11px 20px;font-weight:800;background:var(--pur);color:#fff;box-shadow:0 8px 20px rgba(106,61,240,.3);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}.btn.ghost{background:#fff;color:var(--pur);box-shadow:none;border:2px solid #dcd3ff}.btn.pink{background:var(--pink);box-shadow:0 8px 20px rgba(255,79,163,.3)}.btn.teal{background:var(--teal);box-shadow:0 8px 20px rgba(16,179,163,.3)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.flip{perspective:900px;height:220px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:6px}
+.flip .f{background:#fff;border:2px solid #ece8fb;box-shadow:0 10px 26px rgba(23,19,63,.08)}
+.flip .b{transform:rotateY(180deg);background:var(--lvg);color:#fff}
+.flip .em{font-size:64px;line-height:1}.flip .w{font:800 22px Rubik}.flip .pos{font-size:13px;color:var(--muted);font-style:italic}.flip .b .pos{color:#fff;opacity:.85}
+.flip .m{font-weight:700}.flip .x{font-size:14px;font-style:italic;opacity:.92}
+.say{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#f1edff;font-size:17px;z-index:2}
+.rule{background:linear-gradient(135deg,#fff,#f7f3ff);border-left:8px solid var(--lv);border-radius:20px;padding:20px 24px;display:grid;gap:10px}
+.rule div{padding-left:4px}
+.q{background:#fff;border-radius:18px;padding:14px 18px;margin:10px 0;border:2px solid #ece8fb;transition:border-color .3s,background .3s}
+.q.ok{border-color:#86efac;background:#f0fdf4}.q.no{border-color:#fda4af;background:#fff1f2;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.q .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lv);color:#fff;font:800 14px Rubik;margin-right:8px;vertical-align:middle}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{border:2px solid #dcd3ff;background:#faf8ff;border-radius:12px;padding:7px 14px;font-weight:700;color:var(--ink);transition:all .2s}
+.opt:hover{border-color:var(--lv)}.opt.sel{background:var(--lv);border-color:var(--lv);color:#fff}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+input.gap,select.gap{font:inherit;font-weight:800;color:var(--pur);border:0;border-bottom:3px solid #cbbdff;background:#faf8ff;border-radius:8px 8px 0 0;padding:3px 8px;min-width:120px;outline:none;transition:border-color .2s}
+input.gap:focus,select.gap:focus{border-color:var(--pur)}
+.q.ok input.gap{color:var(--ok);border-color:var(--ok)}.q.no input.gap{color:var(--bad);border-color:var(--bad)}
+.fb{margin-top:6px;font-weight:800;font-size:15px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.task{margin:26px 0}.task h3{font-size:22px;display:flex;gap:10px;align-items:center}.task .ins{color:var(--muted);font-style:italic;margin:4px 0 8px}
+.score{display:flex;align-items:center;gap:14px;background:var(--lvg);color:#fff;border-radius:20px;padding:14px 20px;font-weight:800;margin-top:10px;animation:viewIn .5s}
+.score .big{font:800 34px Rubik}
+.tip{background:#fff8e1;border:2px dashed #f5c542;border-radius:18px;padding:14px 18px;margin:14px 0}
+.tip b{color:#a16207}
+.player{background:var(--lvg);color:#fff;border-radius:28px;padding:26px;display:grid;gap:16px;box-shadow:0 20px 50px rgba(42,27,110,.25)}
+.wave{display:flex;align-items:flex-end;gap:5px;height:56px}
+.wave i{flex:1;background:rgba(255,255,255,.85);border-radius:6px;height:12%;transition:height .2s}
+.player.play .wave i{animation:wv 1s ease-in-out infinite}
+@keyframes wv{0%,100%{height:15%}50%{height:95%}}
+.pbtn{width:66px;height:66px;border-radius:50%;background:#fff;color:var(--pur);font-size:28px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.prog{flex:1;height:10px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.prog i{display:block;height:100%;width:0;background:#ffd23f;transition:width .3s}
+.player select,.player input[type=range]{accent-color:#ffd23f}
+.script{display:none;background:#fff;border-radius:20px;padding:18px 22px;margin-top:14px}
+.script.on{display:block;animation:viewIn .4s}
+.script p{margin:6px 0}.script p.cur{background:#fff3b0;border-radius:8px}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.passage{background:#fff;border-radius:24px;padding:26px 30px;box-shadow:0 10px 30px rgba(23,19,63,.08);position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;line-height:1.7}
+.passage h2{font-size:26px;margin-bottom:6px}.passage p{margin:12px 0}
+.passage mark{background:#ffe766;border-radius:4px;padding:0 2px}
+.timer{font:800 22px Rubik;background:#17133f;color:#ffd23f;border-radius:14px;padding:6px 14px;font-variant-numeric:tabular-nums}
+.chart{background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(23,19,63,.08)}
+textarea{width:100%;min-height:300px;font:inherit;border:2px solid #dcd3ff;border-radius:18px;padding:16px;outline:none;resize:vertical;background:#fff;line-height:1.6}
+textarea:focus{border-color:var(--pur)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#f1edff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;transition:all .2s}.chip:hover{background:var(--pur);color:#fff;transform:scale(1.05)}
+.model{display:none;background:#f0fdf4;border:2px solid #86efac;border-radius:20px;padding:20px 24px;margin-top:14px}.model.on{display:block;animation:viewIn .5s}
+.cue{background:linear-gradient(135deg,#fffdf5,#fff3d6);border:3px solid #f5c542;border-radius:24px;padding:26px 30px;box-shadow:0 14px 34px rgba(245,197,66,.25)}
+.cue h3{font-size:24px}.cue ul{margin:10px 0}
+.big-timer{font:800 64px Rubik;text-align:center;font-variant-numeric:tabular-nums;color:var(--pur)}
+.qcard{background:var(--lvg);color:#fff;border-radius:26px;padding:34px;font:700 28px Rubik;text-align:center;min-height:170px;display:grid;place-items:center;animation:viewIn .45s}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mi{background:#fff;border:2px solid #ece8fb;border-radius:16px;padding:12px 14px;font-weight:700;cursor:pointer;transition:all .25s;text-align:left}
+.mi:hover{border-color:var(--lv)}.mi.sel{background:var(--lv);color:#fff;border-color:var(--lv)}.mi.done{background:#dcfce7;border-color:#86efac;color:#166534;cursor:default;transform:scale(.97)}.mi.bad{animation:shake .4s;border-color:var(--bad)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{border-radius:999px;padding:8px 16px;font-weight:800;background:#fff;border:2px solid #e3dcff;color:var(--ink);text-decoration:none}
+.tab.on{background:var(--lv);border-color:var(--lv);color:#fff}
+.table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden}
+.table th{background:var(--navy);color:#ffd23f;text-align:left;padding:12px 14px;font-family:Rubik}.table td{padding:11px 14px;border-bottom:1px solid #eee}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;z-index:99;transition:transform .45s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:100}
+.calc input{width:80px;font:800 22px Rubik;text-align:center;border:2px solid #dcd3ff;border-radius:14px;padding:8px}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:40px}
+.rec{width:74px;height:74px;border-radius:50%;background:var(--bad);color:#fff;font-size:28px;box-shadow:0 0 0 0 rgba(225,29,72,.6)}
+.rec.on{animation:pulse 1.4s infinite}@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
+</style></head><body>
+<div class="bg"><i style="width:420px;height:420px;background:#a78bfa;left:-80px;top:30%"></i><i style="width:360px;height:360px;background:#f9a8d4;right:-60px;top:55%;animation-delay:-6s"></i><i style="width:300px;height:300px;background:#5eead4;left:40%;top:80%;animation-delay:-11s"></i></div>
+<header class="top"><div class="in"><a class="logo" href="#/">🎯 <span>IELTS <b>Academy</b></span></a><div class="crumb" id="crumb"></div><div class="xp" title="Your XP"><span id="xpn">0 XP</span><span class="bar"><i id="xpb"></i></span></div></div></header>
+<main id="app"></main>
+<canvas id="cf"></canvas><div class="toast" id="toast"></div>
+<a id="homePill" href="/education/" style="position:fixed;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:5px;background:#2a4a3c;color:#fff;border-radius:999px;padding:9px 14px;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.3)">⌂ Education</a>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$("#app"),DATA={},LV=["l1","l2","l3"];
+const META={l1:{name:"Level 1",band:"Band 4.0 – 5.0",emoji:"🌱",grad:"linear-gradient(135deg,#0d6e8a,#10b3a3 55%,#7ee8c7)",color:"#0d8f84"},
+ l2:{name:"Level 2",band:"Band 5.0 – 6.0",emoji:"🚀",grad:"linear-gradient(135deg,#2a1b6e,#6a3df0 55%,#c56cf0)",color:"#6a3df0"},
+ l3:{name:"Level 3",band:"Band 6.5 – 7.5",emoji:"🏆",grad:"linear-gradient(135deg,#7a1035,#ff4f6d 55%,#ffb36b)",color:"#d6244d"}};
+const SK=[["vocab","🧠","Vocabulary","Flip cards & a matching game","#ff8a1c,#ffb020"],["grammar","🧩","Grammar","Rule + practice","#6a3df0,#9b7bff"],["listening","🎧","Listening","Real exam tasks","#0d6e8a,#10b3a3"],["reading","📖","Reading","Passage + question types","#2a7a3b,#2fbf71"],["writing","✍️","Writing","Task, tips, model answer","#c2185b,#ff4fa3"],["speaking","🎤","Speaking","Parts 1–2–3 with timer","#d9480f,#ff8a1c"],["quiz","⚡","Unit Challenge","10 quick questions","#17133f,#40309e"]];
+/* ---------- storage ---------- */
+let P={};try{P=JSON.parse(localStorage.getItem("ielts-p")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("ielts-p",JSON.stringify(P))}catch(e){}};
+P.xp=P.xp||0;P.done=P.done||{};
+function addXP(n,msg){P.xp+=n;save();showXP();toast((msg||"Great!")+(n?"  +"+n+" XP":""))}
+function mark(key,score){const o=P.done[key];if(!o||score>o)P.done[key]=score;save()}
+function showXP(){const lvl=Math.floor(P.xp/200)+1;$("#xpn").textContent="Lv "+lvl+" · "+P.xp+" XP";$("#xpb").style.width=(P.xp%200)/2+"%"}
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2200)}
+/* ---------- confetti ---------- */
+const cv=$("#cf"),cx=cv.getContext("2d");let parts=[],raf;
+function confetti(n=120){cv.width=innerWidth;cv.height=innerHeight;const cols=["#ffd23f","#ff4fa3","#6a3df0","#10b3a3","#ff8a1c","#3aa8ff"];
+ for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-6,r:Math.random()*7+4,c:cols[i%6],a:Math.random()*6,t:0});
+ cancelAnimationFrame(raf);(function f(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.15;p.t++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});parts=parts.filter(p=>p.y<innerHeight+40&&p.t<260);if(parts.length)raf=requestAnimationFrame(f);else cx.clearRect(0,0,cv.width,cv.height)})()}
+/* ---------- speech ---------- */
+let VO=[];function loadVoices(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));const pref=v.filter(x=>/Natural|Online|Google|Neural/i.test(x.name));VO=(pref.length>=2?pref:v).sort((a,b)=>(/GB/.test(b.lang)-/GB/.test(a.lang)))}
+if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function voiceFor(s){const i={A:0,B:1,C:2}[s]||0;const pick=VO.length?VO[(i*Math.max(1,Math.floor(VO.length/3)))%VO.length]:null;return{v:pick,p:[1,1.15,.9][i]}}
+function say(text,spk="A",rate=.95,onend){if(!("speechSynthesis"in window))return toast("Speech is not supported in this browser");const u=new SpeechSynthesisUtterance(text);const o=voiceFor(spk);if(o.v)u.voice=o.v;u.lang=o.v?o.v.lang:"en-GB";u.pitch=o.p;u.rate=rate;if(onend)u.onend=onend;speechSynthesis.speak(u);return u}
+function hush(){if("speechSynthesis"in window)speechSynthesis.cancel()}
+/* ---------- utils ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[.,!?;:"]/g,"").replace(/\s+/g," ").trim();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+async function load(l){if(!DATA[l]){const r=await fetch("data/"+l+".json?v=2");DATA[l]=await r.json()}return DATA[l]}
+function ring(p,c){const r=24,C=2*Math.PI*r;return `<svg class="ring" width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="${r}" fill="none" stroke="#eee" stroke-width="7"/><circle cx="31" cy="31" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 31 31)" style="transition:stroke-dashoffset 1s"/><text x="31" y="36" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="14" fill="#17133f">${Math.round(p*100)}%</text></svg>`}
+const prog=(l,u)=>SK.filter(s=>P.done[l+"/"+u+"/"+s[0]]!=null).length/SK.length;
+function setTheme(l){const m=META[l];document.documentElement.style.setProperty("--lv",m?m.color:"#6a3df0");document.documentElement.style.setProperty("--lvg",m?m.grad:"linear-gradient(135deg,#2a1b6e,#6a3df0 55%,#ff4fa3)")}
+function crumb(parts){$("#crumb").innerHTML=parts.map(p=>p[1]?`<a href="${p[1]}">${esc(p[0])}</a>`:esc(p[0])).join(" › ")}
+let timers=[];function clearTimers(){timers.forEach(clearInterval);timers=[];hush()}
+function observe(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});$$(".reveal").forEach(e=>io.observe(e))}
+/* ---------- routing ---------- */
+async function route(){clearTimers();const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);scrollTo(0,0);
+ try{if(!h.length)return home();if(h[0]==="guide")return guide();const l=h[0];if(!META[l])return home();const L=await load(l);setTheme(l);
+ if(h.length===1)return level(L);const U=L.units.find(x=>x.id===h[1]);if(!U)return level(L);if(h.length===2)return unit(L,U);
+ const f={vocab,grammar,listening,reading,writing,speaking,quiz}[h[2]];if(f)return f(L,U);unit(L,U)}catch(e){app.innerHTML=`<div class="card">Sorry, something went wrong loading this page. Please refresh. <br><small>${esc(e.message)}</small></div>`}}
+addEventListener("hashchange",route);
+/* ---------- HOME ---------- */
+function home(){setTheme(null);crumb([["Home"]]);
+ app.innerHTML=`<div class="view">
+ <section class="hero" style="padding:58px 48px"><span class="floaty" style="right:7%;top:16%">🎧</span><span class="floaty" style="right:20%;top:58%;animation-delay:-2s">📖</span><span class="floaty" style="right:4%;top:62%;animation-delay:-4s;font-size:54px">✍️</span><span class="floaty" style="right:28%;top:12%;animation-delay:-3s;font-size:50px">🎤</span>
+ <span class="tag">Indigo Prime Academy · English Department</span><h1>IELTS Academy</h1><p>Three levels, fifteen units and all four skills — interactive listening, reading, writing and speaking practice with instant feedback.</p>
+ <div class="row" style="margin-top:22px"><a class="btn" style="background:#ffd23f;color:#17133f" href="#/l1">Start Level 1 →</a><a class="btn ghost" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" href="#/guide">📘 How IELTS works</a></div></section>
+ <h2 class="sec">🎯 Choose your level</h2><div class="grid g3">${LV.map((l,i)=>{const m=META[l];return `<a class="lvcard reveal" style="background:${m.grad};transition-delay:${i*.12}s" href="#/${l}"><span class="shine"></span><span class="em">${m.emoji}</span><h3>${m.name}</h3><span class="band">${m.band}</span><span>${["Foundations · everyday topics, first exam tasks","Developing · all question types, aim for Band 6","Mastery · academic topics and Band 7 strategy"][i]}</span><span class="go">5 units · 4 skills <span style="margin-left:auto;font-size:26px">→</span></span></a>`}).join("")}</div>
+ <h2 class="sec">🧭 The test at a glance</h2><div class="grid g4">${[["🎧","Listening","30 min · 4 parts · 40 questions","#0d6e8a,#10b3a3"],["📖","Reading","60 min · 3 passages · 40 questions","#2a7a3b,#2fbf71"],["✍️","Writing","60 min · Task 1 + Task 2","#c2185b,#ff4fa3"],["🎤","Speaking","11–14 min · 3 parts","#d9480f,#ff8a1c"]].map((x,i)=>`<a href="#/guide" class="sk reveal" style="background:linear-gradient(135deg,${x[3]});transition-delay:${i*.1}s"><span class="e">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></a>`).join("")}</div>
+ <h2 class="sec">🧮 Band score calculator</h2>${calcHTML()}
+ <p class="foot">All texts, recordings and exercises on this page are original practice materials written for Indigo Prime Academy students.</p></div>`;observe();calcInit()}
+function calcHTML(){return `<div class="card calc reveal"><p style="margin-top:0">Enter your band for each skill to see your <b>overall band</b> (the average, rounded to the nearest half band).</p><div class="row">${["Listening","Reading","Writing","Speaking"].map(s=>`<label style="display:grid;gap:4px;font-weight:800">${s}<input type="number" min="0" max="9" step="0.5" value="6" data-c></label>`).join("")}<div style="margin-left:auto;text-align:center"><div style="font-weight:800;color:var(--muted)">Overall</div><div class="big-timer" id="ov" style="font-size:56px">6.0</div></div></div></div>`}
+function calcInit(){const f=()=>{const v=$$("[data-c]").map(i=>Math.min(9,Math.max(0,+i.value||0)));const a=v.reduce((x,y)=>x+y,0)/4;const r=Math.floor(a)+(a%1<.25?0:a%1<.75?.5:1);$("#ov").textContent=r.toFixed(1)};$$("[data-c]").forEach(i=>i.oninput=f);f()}
+/* ---------- GUIDE ---------- */
+function guide(){setTheme(null);crumb([["Home","#/"],["How IELTS works"]]);
+ const T=(h,r)=>`<table class="table"><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join("")}</tr>`).join("")}</table>`;
+ app.innerHTML=`<div class="view"><section class="hero"><span class="floaty" style="right:6%;top:20%">📘</span><span class="tag">Exam guide</span><h1>How IELTS works</h1><p>Everything you need to know about the four papers, the band scores and the main question types — explained simply.</p></section>
+ <div class="tabs">${[["format","📋 Format"],["types","🧩 Question types"],["bands","📊 Band scores"],["tips","💡 Top tips"]].map((x,i)=>`<button class="tab ${i?"":"on"}" data-g="${x[0]}">${x[1]}</button>`).join("")}</div><div id="gb"></div>
+ <p class="foot">Band conversions are approximate and are given only for practice.</p></div>`;
+ const G={format:`<div class="grid g2">${[["🎧 Listening","30 minutes (+ time to transfer answers on paper)","4 parts, 40 questions. You hear each recording <b>once</b>.<br>Part 1: everyday conversation (e.g. booking) · Part 2: everyday monologue (e.g. a tour) · Part 3: discussion in an education setting · Part 4: academic lecture."],["📖 Reading","60 minutes","3 passages, 40 questions. Texts get longer and harder. No extra time to transfer answers — write them directly."],["✍️ Writing","60 minutes","<b>Task 1</b> (20 min, 150+ words): describe a graph, table, chart, map or process.<br><b>Task 2</b> (40 min, 250+ words): an essay giving your opinion or discussing a problem. Task 2 counts <b>twice as much</b>."],["🎤 Speaking","11–14 minutes, face to face","<b>Part 1</b>: questions about you (4–5 min) · <b>Part 2</b>: talk for up to 2 minutes from a cue card after 1 minute of preparation · <b>Part 3</b>: a deeper discussion (4–5 min)."]].map(x=>`<div class="card"><h3>${x[0]}</h3><p class="pill" style="margin:8px 0">⏱ ${x[1]}</p><p>${x[2]}</p></div>`).join("")}</div>`,
+ types:T(["Question type","What to do","Strategy"],[["True / False / Not Given","Does the statement agree with the text?","<b>False</b> = the text says the opposite. <b>Not Given</b> = the text doesn't say. Don't use your own knowledge!"],["Yes / No / Not Given","Same idea, but about the <i>writer's opinion</i>","Look for opinion words: argue, claim, believe, suggest."],["Matching headings","Choose the main idea of each paragraph","Read the first and last sentence of the paragraph. Ignore small details."],["Matching information","Which paragraph contains…?","Underline key words, then scan for synonyms — the text rarely uses the same words."],["Gap / note / form completion","Write words from the text or recording","Check the word limit (e.g. NO MORE THAN TWO WORDS) and spelling. Predict the type of word first: number, name, noun?"],["Multiple choice","Choose A, B or C","Wrong options often use words from the text but change the meaning. Listen/read to the end of the idea."]]),
+ bands:`<div class="grid g2"><div class="card"><h3>Listening · approximate conversion</h3>${T(["Correct /40","Band"],[["39–40","9.0"],["37–38","8.5"],["35–36","8.0"],["32–34","7.5"],["30–31","7.0"],["26–29","6.5"],["23–25","6.0"],["18–22","5.5"],["16–17","5.0"],["13–15","4.5"],["10–12","4.0"]])}</div><div class="card"><h3>What the bands mean</h3>${T(["Band","Level"],[["9","Expert user"],["8","Very good user"],["7","Good user"],["6","Competent user"],["5","Modest user"],["4","Limited user"]])}<p style="margin-top:12px">Writing and Speaking are marked on four criteria: <b>task response / fluency</b>, <b>coherence</b>, <b>vocabulary</b> and <b>grammar</b>, each worth 25%.</p></div></div>`,
+ tips:`<div class="grid g3">${[["⏱","Manage time","In Reading, spend about 20 minutes per passage. Don't get stuck on one question — guess and move on."],["🔁","Paraphrase","IELTS tests synonyms. 'cheap' in a question may be 'inexpensive' or 'low-cost' in the text."],["✍️","Plan your essay","Spend 5 minutes planning Task 2. A clear structure is worth more than fancy words."],["🗣️","Extend your answers","In Speaking, answer + reason + example. Never just 'yes' or 'no'."],["🔤","Check spelling","A misspelt answer is wrong in Listening and Reading. Practise numbers, days and months."],["📚","Learn collocations","'make a decision', 'heavy traffic', 'pose a threat' — natural word pairs raise your vocabulary score."]].map(x=>`<div class="card"><div style="font-size:40px">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div>`};
+ const show=k=>{$("#gb").innerHTML=`<div class="view">${G[k]}</div>`;$$(".tab").forEach(b=>b.classList.toggle("on",b.dataset.g===k))};$$("[data-g]").forEach(b=>b.onclick=()=>show(b.dataset.g));show("format")}
+/* ---------- LEVEL ---------- */
+function level(L){crumb([["Home","#/"],[L.name]]);const m=META[L.id];
+ app.innerHTML=`<div class="view"><section class="hero"><span class="floaty" style="right:6%;top:18%">${m.emoji}</span>${L.units.slice(0,4).map((u,i)=>`<span class="floaty" style="right:${16+i*9}%;top:${55+(i%2)*18}%;font-size:42px;animation-delay:-${i*1.3}s">${u.emoji}</span>`).join("")}<span class="tag">${L.sub} · ${L.band}</span><h1>${L.name}</h1><p>${esc(L.desc)}</p></section>
+ <h2 class="sec">📚 Units</h2><div class="grid g2">${L.units.map((u,i)=>`<a class="ucard reveal" style="transition-delay:${i*.08}s" href="#/${L.id}/${u.id}"><span class="ue" style="background:${u.color}22">${u.emoji}</span><span><small style="font-weight:800;color:${u.color}">UNIT ${i+1}</small><h3>${esc(u.title)}</h3><small>${esc(u.intro)}</small></span>${ring(prog(L.id,u.id),u.color)}</a>`).join("")}</div></div>`;observe()}
+/* ---------- UNIT ---------- */
+function unit(L,U){const i=L.units.indexOf(U);crumb([["Home","#/"],[L.name,"#/"+L.id],["Unit "+(i+1)+": "+U.title]]);
+ app.innerHTML=`<div class="view"><section class="hero" style="background:linear-gradient(135deg,${U.color},var(--lv))"><span class="floaty" style="right:6%;top:14%;font-size:96px">${U.emoji}</span><span class="tag">${L.name} · Unit ${i+1}</span><h1>${esc(U.title)}</h1><p>${esc(U.intro)}</p></section>
+ <div class="skills">${SK.map((s,j)=>{const d=P.done[L.id+"/"+U.id+"/"+s[0]];return `<a class="sk reveal" style="background:linear-gradient(135deg,${s[4]});transition-delay:${j*.06}s" href="#/${L.id}/${U.id}/${s[0]}">${d!=null?`<span class="done">✓ ${typeof d==="number"&&d<=1?Math.round(d*100)+"%":"done"}</span>`:""}<span class="e">${s[1]}</span><b>${s[2]}</b><small>${s[0]==="listening"?U.listening.part+" · "+esc(U.listening.title):s[0]==="reading"?esc(U.reading.title):s[0]==="writing"?U.writing.task+" · "+U.writing.kind:s[0]==="grammar"?esc(U.grammar.title):s[3]}</small></a>`}).join("")}</div>
+ <div class="row" style="margin-top:26px">${i>0?`<a class="btn ghost" href="#/${L.id}/${L.units[i-1].id}">← ${esc(L.units[i-1].title)}</a>`:""}${i<L.units.length-1?`<a class="btn" style="margin-left:auto" href="#/${L.id}/${L.units[i+1].id}">${esc(L.units[i+1].title)} →</a>`:""}</div></div>`;observe()}
+function head(L,U,s){const i=L.units.indexOf(U),S=SK.find(x=>x[0]===s);crumb([["Home","#/"],[L.name,"#/"+L.id],[U.title,"#/"+L.id+"/"+U.id],[S[2]]]);
+ return `<section class="hero" style="padding:32px 38px;background:linear-gradient(135deg,${S[4]})"><span class="floaty" style="right:5%;top:14%;font-size:78px">${S[1]}</span><span class="tag">Unit ${i+1} · ${esc(U.title)}</span><h1 style="font-size:clamp(30px,4vw,46px)">${S[2]}</h1></section>
+ <div class="tabs">${SK.map(x=>`<a class="tab ${x[0]===s?"on":""}" href="#/${L.id}/${U.id}/${x[0]}">${x[1]} ${x[2]}</a>`).join("")}</div>`}
+/* ---------- generic tasks ---------- */
+let qid=0;
+function taskHTML(t,ref){const id="t"+(qid++);let h=`<div class="task reveal" id="${id}"><h3>📝 ${esc(t.title)}</h3><p class="ins">${esc(t.ins)}</p>`;
+ if(t.type==="headings"||t.type==="match")h+=`<div class="card" style="padding:14px 18px;margin-bottom:8px">${t.opts.map(o=>`<div>${esc(o)}</div>`).join("")}</div>`;
+ t.items.forEach((it,k)=>{h+=`<div class="q" data-k="${k}"><span class="n">${k+1}</span>`;
+  if(t.type==="mc")h+=`${esc(it.q)}<div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${"ABCDE"[j]}&nbsp; ${esc(o)}</button>`).join("")}</div>`;
+  else if(t.type==="tfng")h+=`${esc(it.q)}<div class="opts">${(t.title.startsWith("Yes")?[["T","YES"],["F","NO"],["NG","NOT GIVEN"]]:[["T","TRUE"],["F","FALSE"],["NG","NOT GIVEN"]]).map(o=>`<button class="opt" data-j="${o[0]}">${o[1]}</button>`).join("")}</div>`;
+  else if(t.type==="gap"){const parts=esc(it.q).split("___");h+=parts.length>1?parts[0]+`<input class="gap" autocomplete="off" spellcheck="false">`+parts.slice(1).join("___"):parts[0]+` <input class="gap" autocomplete="off" spellcheck="false">`}
+  else h+=`${esc(it.q)} <select class="gap"><option value="">—</option>${t.opts.map(o=>{const k=o.split(/\s+/)[0];return `<option value="${k}">${esc(k)}</option>`}).join("")}</select>`;
+  h+=`<div class="fb"></div></div>`});
+ return h+`<div class="row"><button class="btn" data-check="${id}">✔ Check answers</button><button class="btn ghost" data-show="${id}">👁 Show answers</button></div><div class="res"></div></div>`}
+function wireTasks(root,tasks,key,onDone){const ts=$$(".task",root);let results={};
+ ts.forEach((el,ti)=>{const t=tasks[ti];
+  $$(".opt",el).forEach(b=>b.onclick=()=>{if(b.closest(".q").dataset.locked)return;$$(".opt",b.parentNode).forEach(x=>x.classList.remove("sel"));b.classList.add("sel")});
+  const check=(reveal)=>{let s=0;$$(".q",el).forEach(q=>{const it=t.items[q.dataset.k];let ok=false,ans="";
+    if(t.type==="mc"){const sel=$(".opt.sel",q);ok=sel&&+sel.dataset.j===it.a;ans=it.o[it.a];$$(".opt",q).forEach(b=>{b.classList.remove("right","wrong");if(+b.dataset.j===it.a)b.classList.add("right");else if(b.classList.contains("sel"))b.classList.add("wrong")})}
+    else if(t.type==="tfng"){const sel=$(".opt.sel",q);ok=sel&&sel.dataset.j===it.a;ans={T:t.title.startsWith("Yes")?"YES":"TRUE",F:t.title.startsWith("Yes")?"NO":"FALSE",NG:"NOT GIVEN"}[it.a];$$(".opt",q).forEach(b=>{b.classList.remove("right","wrong");if(b.dataset.j===it.a)b.classList.add("right");else if(b.classList.contains("sel"))b.classList.add("wrong")})}
+    else if(t.type==="gap"){const inp=$("input",q);ok=it.a.some(a=>norm(a)===norm(inp.value));ans=it.a[0];if(reveal&&!ok)inp.value=it.a[0]}
+    else{const sel=$("select",q);ok=sel.value===it.a;ans=it.a;if(reveal&&!ok)sel.value=it.a}
+    q.classList.remove("ok","no");void q.offsetWidth;q.classList.add(ok?"ok":"no");if(ok)s++;
+    $(".fb",q).className="fb "+(ok?"ok":"no");$(".fb",q).textContent=ok?"✓ Correct":"✗ Answer: "+ans});
+   return s};
+  $("[data-check]",el).onclick=()=>{const s=check(false),n=t.items.length;results[ti]=s/n;
+   $(".res",el).innerHTML=`<div class="score"><span class="big">${s}/${n}</span><span>${s===n?"Perfect! 🌟":s>=n*.7?"Very good! 👏":s>=n*.4?"Good try — check the answers 💪":"Keep practising 📚"}</span></div>`;
+   if(s===n)confetti(90);if(!el.dataset.xp){el.dataset.xp=1;addXP(s*5,s===n?"Perfect":"Checked")}
+   if(Object.keys(results).length===tasks.length){const avg=Object.values(results).reduce((a,b)=>a+b,0)/tasks.length;mark(key,avg);onDone&&onDone(avg)}};
+  $("[data-show]",el).onclick=()=>{check(true);$$(".q",el).forEach(q=>q.dataset.locked=1)}})}
+/* ---------- VOCAB ---------- */
+function vocab(L,U){const vt={type:"gap",title:"Complete the sentences",ins:"Write the missing word from the cards (the form may change, e.g. booked, raised).",items:vgItems(U)};app.innerHTML=`<div class="view">${head(L,U,"vocab")}
+ <div class="tip"><b>💡 How to study:</b> tap a card to flip it, press 🔊 to hear the word. Then play the matching game below.</div>
+ <div class="grid g4">${U.vocab.map((v,i)=>`<div class="flip reveal" style="transition-delay:${i*.05}s"><button class="say" data-say="${esc(v[1])}. ${esc(v[4])}" title="Listen">🔊</button><div class="in"><div class="f"><span class="em">${v[0]}</span><span class="w">${esc(v[1])}</span><span class="pos">${esc(v[2])}</span></div><div class="b"><span class="w">${esc(v[1])}</span><span class="m">${esc(v[3])}</span><span class="x">“${esc(v[4])}”</span></div></div></div>`).join("")}</div>
+ <h2 class="sec">🎮 Matching game</h2><div class="card"><p style="margin-top:0">Click a word, then click its meaning. Find all pairs as fast as you can!</p><div class="row" style="margin-bottom:10px"><span class="timer" id="mt">0s</span><button class="btn ghost" id="mr">🔀 New game</button></div><div class="match" id="mg"></div></div>
+ <h2 class="sec">✏️ Use the words</h2>${taskHTML(vt)}</div>`;
+ observe();
+ $$(".flip").forEach(f=>f.onclick=e=>{if(e.target.closest(".say"))return;f.classList.toggle("on")});
+ $$("[data-say]").forEach(b=>b.onclick=()=>{hush();say(b.dataset.say,"A",.9)});
+ wireTasks(app,[vt],L.id+"/"+U.id+"/vocabgap");
+ let st,tm;const game=()=>{clearInterval(tm);const pick=shuf(U.vocab).slice(0,6);let sel=null,found=0;st=Date.now();
+  $("#mg").innerHTML=`<div style="display:grid;gap:10px">${shuf(pick).map(v=>`<button class="mi" data-w="${esc(v[1])}">${v[0]} ${esc(v[1])}</button>`).join("")}</div><div style="display:grid;gap:10px">${shuf(pick).map(v=>`<button class="mi" data-m="${esc(v[1])}">${esc(v[3])}</button>`).join("")}</div>`;
+  tm=setInterval(()=>$("#mt").textContent=Math.round((Date.now()-st)/1000)+"s",500);timers.push(tm);
+  $$("#mg .mi").forEach(b=>b.onclick=()=>{if(b.classList.contains("done"))return;
+   if(!sel||(sel.dataset.w&&b.dataset.w)||(sel.dataset.m&&b.dataset.m)){$$("#mg .mi.sel").forEach(x=>x.classList.remove("sel"));sel=b;b.classList.add("sel");return}
+   const a=sel.dataset.w||sel.dataset.m,c=b.dataset.w||b.dataset.m;
+   if(a===c){sel.classList.remove("sel");sel.classList.add("done");b.classList.add("done");found++;sel=null;
+    if(found===6){clearInterval(tm);const s=Math.round((Date.now()-st)/1000);confetti(140);addXP(30,"All pairs in "+s+"s");mark(L.id+"/"+U.id+"/vocab",1)}}
+   else{b.classList.add("bad");sel.classList.add("bad");const x=sel;setTimeout(()=>{b.classList.remove("bad");x.classList.remove("bad","sel")},450);sel=null}})};
+ $("#mr").onclick=game;game()}
+function vgItems(U){return shuf(U.vocab).map(v=>{const w=v[1].replace(/\s*\(.*?\)/,"").trim();const re=w.includes(" ")?new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"):new RegExp("\\b"+w.slice(0,Math.max(4,w.length-2))+"[a-z]*","i");const m=v[4].match(re);return m?{q:v[4].replace(m[0],"___"),a:[m[0]]}:null}).filter(Boolean).slice(0,6)}
+/* ---------- GRAMMAR ---------- */
+function grammar(L,U){const g=U.grammar;
+ const t1={type:"mc",title:"Choose the correct option",ins:"Click the correct answer.",items:g.ex.filter(e=>e.t==="mc").map(e=>({q:e.q,o:e.o,a:e.a}))};
+ const t2={type:"gap",title:"Complete the sentences",ins:"Type the correct form.",items:g.ex.filter(e=>e.t==="gap").map(e=>({q:e.q,a:e.a}))};
+ app.innerHTML=`<div class="view">${head(L,U,"grammar")}<div class="rule reveal"><h2 style="font-size:28px">🧩 ${esc(g.title)}</h2>${g.rule.map(r=>`<div>• ${r}</div>`).join("")}</div>${taskHTML(t1)}${taskHTML(t2)}</div>`;
+ observe();wireTasks(app,[t1,t2],L.id+"/"+U.id+"/grammar",a=>a>=.99&&confetti())}
+/* ---------- LISTENING ---------- */
+const PTIPS={"Part 1":"Part 1 is an everyday conversation. Expect names, numbers, dates and addresses — and listen for spelling!","Part 2":"Part 2 is one speaker giving information. Read the questions first: they follow the order of the talk.","Part 3":"Part 3 is a discussion between students and a tutor. Listen for who says what, and for changes of mind.","Part 4":"Part 4 is an academic lecture. Use the notes to follow the structure: listen for signposts like 'firstly', 'the second reason'."};
+function listening(L,U){const s=U.listening;
+ app.innerHTML=`<div class="view">${head(L,U,"listening")}
+ <div class="split"><div><div class="player reveal" id="pl"><div class="row"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">${s.part}</span><b class="rb" style="font-size:22px">${esc(s.title)}</b></div><p style="margin:0;opacity:.95">${esc(s.ctx)}</p>
+ <div class="wave">${Array.from({length:28},(_,i)=>`<i style="animation-delay:${(i%7)*.12}s"></i>`).join("")}</div>
+ <div class="row"><button class="pbtn" id="pp">▶</button><button class="btn ghost" id="rs" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">⟲ Restart</button><div class="prog"><i id="pg"></i></div></div>
+ <div class="row" style="font-weight:700"><label>Speed <input type="range" id="sp" min=".7" max="1.2" step=".05" value=".95"></label><span id="spv">0.95×</span><span style="margin-left:auto;font-size:14px;opacity:.85">🎙 ${s.voices.length} speaker${s.voices.length>1?"s":""} · computer voice</span></div></div>
+ <div class="tip"><b>💡 Exam tip:</b> ${PTIPS[s.part]||""} In the real test you hear the recording <b>only once</b> — try it here once before you check.</div>
+ <button class="btn teal" id="tsb">📜 Show transcript</button><div class="script" id="scr">${s.script.map((l,i)=>`<p data-i="${i}"><b>${s.voices.length>1?"Speaker "+l[0]+": ":""}</b>${esc(l[1])}</p>`).join("")}</div></div>
+ <div>${s.tasks.map(t=>taskHTML(t)).join("")}</div></div></div>`;
+ observe();wireTasks(app,s.tasks,L.id+"/"+U.id+"/listening",a=>a>=.99&&confetti(150));
+ let idx=0,playing=false,rate=.95;const pl=$("#pl"),pp=$("#pp");
+ const step=()=>{if(!playing)return;if(idx>=s.script.length){playing=false;pl.classList.remove("play");pp.textContent="▶";idx=0;toast("🎧 Recording finished");return}
+  $$("#scr p").forEach(p=>p.classList.toggle("cur",+p.dataset.i===idx));$("#pg").style.width=(idx/s.script.length*100)+"%";
+  const l=s.script[idx];say(l[1],l[0],rate,()=>{if(!playing)return;idx++;$("#pg").style.width=(idx/s.script.length*100)+"%";setTimeout(step,s.voices.length>1?350:600)})};
+ pp.onclick=()=>{if(playing){playing=false;hush();pl.classList.remove("play");pp.textContent="▶"}else{playing=true;pl.classList.add("play");pp.textContent="⏸";hush();step()}};
+ $("#rs").onclick=()=>{playing=false;hush();idx=0;$("#pg").style.width="0";pp.click()};
+ $("#sp").oninput=e=>{rate=+e.target.value;$("#spv").textContent=rate.toFixed(2)+"×"};
+ $("#tsb").onclick=()=>{$("#scr").classList.toggle("on");$("#tsb").textContent=$("#scr").classList.contains("on")?"🙈 Hide transcript":"📜 Show transcript"}}
+/* ---------- READING ---------- */
+function reading(L,U){const r=U.reading;const mins=Math.round(r.words/18)+r.tasks.reduce((a,t)=>a+t.items.length,0);
+ app.innerHTML=`<div class="view">${head(L,U,"reading")}
+ <div class="row" style="margin-bottom:14px"><span class="pill">📄 ${r.words} words</span><span class="pill">🎯 ${r.tasks.reduce((a,t)=>a+t.items.length,0)} questions</span><span class="timer" id="rt">${String(mins).padStart(2,"0")}:00</span><button class="btn" id="rgo">⏱ Start timer</button><span style="color:var(--muted);font-size:14px">Tip: double-click a word to highlight it 🖍</span></div>
+ <div class="split"><article class="passage reveal" id="ps"><h2>${esc(r.title)}</h2>${r.text.map(p=>`<p>${esc(p).replace(/^([A-F])\. /,'<b style="color:var(--lv);font-family:Rubik;font-size:20px">$1</b>&nbsp; ')}</p>`).join("")}</article>
+ <div>${r.tasks.map(t=>taskHTML(t)).join("")}</div></div></div>`;
+ observe();wireTasks(app,r.tasks,L.id+"/"+U.id+"/reading",a=>a>=.99&&confetti(150));
+ $("#ps").ondblclick=()=>{const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;const rg=sel.getRangeAt(0);if(!$("#ps").contains(rg.commonAncestorContainer))return;const m=document.createElement("mark");try{rg.surroundContents(m)}catch(e){}sel.removeAllRanges()};
+ $("#rgo").onclick=()=>{let left=mins*60;$("#rgo").disabled=true;const t=setInterval(()=>{left--;$("#rt").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left<=0){clearInterval(t);toast("⏰ Time is up!")}},1000);timers.push(t)}}
+/* ---------- CHARTS ---------- */
+const PAL=["#6a3df0","#ff4fa3","#10b3a3","#ff8a1c","#3aa8ff"];
+function chartSVG(c){const W=720,H=380,pl=56,pb=48,pt=46,pr=20,iw=W-pl-pr,ih=H-pt-pb;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.title)}" style="font-family:Nunito">`;
+ s+=`<text x="${W/2}" y="24" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="17" fill="#17133f">${esc(c.title)}</text>`;
+ if(c.kind==="pie"){const n=c.series.length,R=118;c.series.forEach((se,k)=>{const cx0=W/(n*2)*(2*k+1),cy0=H/2+18;let a0=-Math.PI/2;const tot=se.data.reduce((a,b)=>a+b,0);
+   se.data.forEach((v,i)=>{const a1=a0+v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0,x0=cx0+R*Math.cos(a0),y0=cy0+R*Math.sin(a0),x1=cx0+R*Math.cos(a1),y1=cy0+R*Math.sin(a1),am=(a0+a1)/2;
+    s+=`<path d="M${cx0},${cy0} L${x0},${y0} A${R},${R} 0 ${lg} 1 ${x1},${y1} Z" fill="${PAL[i]}" stroke="#fff" stroke-width="3" style="transform-origin:${cx0}px ${cy0}px;animation:pop${k}${i} .6s ${i*.12}s both"><title>${esc(c.labels[i])}: ${v}%</title></path>`;
+    s+=`<text x="${cx0+R*.66*Math.cos(am)}" y="${cy0+R*.66*Math.sin(am)+5}" text-anchor="middle" font-weight="800" font-size="14" fill="#fff">${v}%</text>`;a0=a1});
+   s+=`<text x="${cx0}" y="${cy0+R+26}" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="15" fill="#17133f">${esc(se.name)}</text>`});
+  s+=`</svg><div class="row" style="justify-content:center;font-weight:700;font-size:14px">${c.labels.map((l,i)=>`<span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${PAL[i]};vertical-align:-2px"></span> ${esc(l)}</span>`).join("")}</div>`;return s}
+ const all=c.series.flatMap(x=>x.data),mx=Math.max(...all),step=mx>50?10:mx>20?5:mx>5?1:.5,top=Math.ceil(mx*1.1/step)*step;
+ for(let v=0;v<=top+1e-9;v+=step){const y=pt+ih-v/top*ih;if(Math.round(v/step)%(top/step>10?2:1))continue;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#6b6890">${+v.toFixed(1)}${c.unit==="%"?"%":""}</text>`}
+ const n=c.labels.length,bw=iw/n;
+ c.labels.forEach((l,i)=>s+=`<text x="${pl+bw*i+bw/2}" y="${H-pb+20}" text-anchor="middle" font-size="13" font-weight="700" fill="#17133f">${esc(l)}</text>`);
+ if(c.kind==="bar"){const k=c.series.length,gw=bw*.7,w=gw/k;c.series.forEach((se,j)=>se.data.forEach((v,i)=>{const h=v/top*ih,x=pl+bw*i+(bw-gw)/2+w*j,y=pt+ih-h;
+   s+=`<rect x="${x+2}" y="${y}" width="${w-4}" height="${h}" rx="6" fill="${PAL[j]}" style="transform-origin:0 ${pt+ih}px;animation:grow .8s ${i*.08+j*.1}s both"><title>${esc(se.name)} · ${esc(c.labels[i])}: ${v}${c.unit||""}</title></rect><text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="800" fill="${PAL[j]}">${v}</text>`}))}
+ else{c.series.forEach((se,j)=>{const pts=se.data.map((v,i)=>[pl+bw*i+bw/2,pt+ih-v/top*ih]);s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${PAL[j]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;animation:draw 1.4s ${j*.25}s both"/>`;pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" stroke="${PAL[j]}" stroke-width="3"><title>${esc(se.name)} ${esc(c.labels[i])}: ${se.data[i]}</title></circle>`)})}
+ s+=`<style>@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:1}}</style></svg>`;
+ if(c.series.length>1)s+=`<div class="row" style="justify-content:center;font-weight:700;font-size:14px">${c.series.map((x,j)=>`<span><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${PAL[j]};vertical-align:-2px"></span> ${esc(x.name)}</span>`).join("")}</div>`;return s}
+/* ---------- WRITING ---------- */
+function writing(L,U){const w=U.writing,key="ielts-w-"+L.id+U.id;let draft="";try{draft=localStorage.getItem(key)||""}catch(e){}
+ app.innerHTML=`<div class="view">${head(L,U,"writing")}
+ <div class="card reveal"><div class="row"><span class="pill">${w.task}</span><span class="pill">⏱ ${w.time} minutes</span><span class="pill">✏️ at least ${w.words} words</span><span class="pill">${esc(w.kind)}</span></div><p style="font-size:19px;font-weight:700;margin:14px 0 0">${esc(w.prompt)}</p></div>
+ ${w.chart?`<div class="chart reveal" style="margin-top:18px">${chartSVG(w.chart)}</div>`:""}
+ <div class="grid g2" style="margin-top:18px"><div class="tip reveal" style="margin:0"><b>🧭 How to do it</b><ol style="margin:8px 0 0;padding-left:20px">${w.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>
+ <div class="card reveal"><b>🧰 Useful language</b> <small style="color:var(--muted)">(click to insert)</small><div class="chips" style="margin-top:10px">${w.phrases.map(p=>`<span class="chip">${esc(p)}</span>`).join("")}</div></div></div>
+ <h2 class="sec">✍️ Your answer</h2><div class="row" style="margin-bottom:10px"><span class="timer" id="wt">${w.time}:00</span><button class="btn" id="wgo">⏱ Start timer</button><span class="pill" id="wc">0 words</span><span style="color:var(--muted);font-size:14px">Your draft is saved on this device.</span></div>
+ <textarea id="ta" placeholder="Start writing here…">${esc(draft)}</textarea>
+ <h2 class="sec">✅ Self-check</h2><div class="card">${["I answered every part of the question.","I wrote "+w.words+"+ words.",w.task==="Task 1"?"I wrote a clear overview of the main trends.":"My opinion is clear in the introduction and conclusion.","Each paragraph has one main idea.","I used linking words (however, in addition, as a result…).","I checked my spelling, articles and verb tenses."].map(c=>`<label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:700"><input type="checkbox" class="ck" style="width:22px;height:22px;accent-color:var(--pur)"> ${esc(c)}</label>`).join("")}</div>
+ <div class="row" style="margin-top:18px"><button class="btn pink" id="mb">🌟 Show model answer</button></div>
+ <div class="model" id="md"><div class="row"><b class="rb" style="font-size:20px">Model answer</b><span class="pill" style="background:#dcfce7;color:#166534">${w.model.join(" ").split(/\s+/).length} words</span><button class="btn ghost" id="ml">🔊 Listen</button></div>${w.model.map(p=>`<p>${esc(p)}</p>`).join("")}</div></div>`;
+ observe();const ta=$("#ta"),wc=()=>{const n=(ta.value.match(/\b[\w’'-]+\b/g)||[]).length;$("#wc").textContent=n+" words";$("#wc").style.background=n>=w.words?"#dcfce7":"#efeaff";$("#wc").style.color=n>=w.words?"#166534":"var(--pur)";try{localStorage.setItem(key,ta.value)}catch(e){}};ta.oninput=wc;wc();
+ $$(".chip").forEach(c=>c.onclick=()=>{const p=ta.selectionStart||ta.value.length;ta.value=ta.value.slice(0,p)+c.textContent+" "+ta.value.slice(p);ta.focus();wc()});
+ $("#wgo").onclick=()=>{let left=w.time*60;$("#wgo").disabled=true;const t=setInterval(()=>{left--;$("#wt").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left<=0){clearInterval(t);toast("⏰ Time is up — finish your sentence!")}},1000);timers.push(t)};
+ $("#mb").onclick=()=>{$("#md").classList.toggle("on");if($("#md").classList.contains("on")){$("#md").scrollIntoView({behavior:"smooth"});if(P.done[L.id+"/"+U.id+"/writing"]==null){mark(L.id+"/"+U.id+"/writing",1);addXP(25,"Writing practised")}}};
+ $("#ml").onclick=()=>{hush();say(w.model.join(" "),"A",.95)};
+ $$(".ck").forEach(c=>c.onchange=()=>{if($$(".ck").every(x=>x.checked)){confetti(80);toast("✅ Ready to submit!")}})}
+/* ---------- SPEAKING ---------- */
+function speaking(L,U){const s=U.speaking;
+ app.innerHTML=`<div class="view">${head(L,U,"speaking")}
+ <div class="tabs" id="spt"><button class="tab on" data-p="1">Part 1 · Interview</button><button class="tab" data-p="2">Part 2 · Cue card</button><button class="tab" data-p="3">Part 3 · Discussion</button></div><div id="spb"></div>
+ <h2 class="sec">🎙 Record yourself</h2><div class="card row"><button class="rec" id="rec">●</button><div><b>Press to record your answer</b><br><small style="color:var(--muted)">Then listen back. Are you fluent? Did you give reasons and examples?</small></div><audio id="au" controls style="margin-left:auto;display:none"></audio></div>
+ <h2 class="sec">💬 Useful phrases</h2><div class="chips">${s.phrases.map(p=>`<span class="chip" data-s="${esc(p)}">🔊 ${esc(p)}</span>`).join("")}</div>
+ <div class="tip"><b>💡 Formula for longer answers:</b> Answer → Reason → Example → (Feeling). <i>“Yes, I do. Mainly because … For instance, last week … It was really …”</i></div></div>`;
+ const qflow=(qs,label)=>{let i=0;const draw=()=>{$("#spb").innerHTML=`<div class="qcard">${esc(qs[i])}</div><div class="row" style="margin-top:14px;justify-content:center"><button class="btn ghost" id="qp" ${i?"":"disabled"}>← Back</button><button class="btn teal" id="qs">🔊 Ask me</button><span class="pill">${label} · ${i+1}/${qs.length}</span><button class="btn" id="qn">${i<qs.length-1?"Next →":"Finish ✓"}</button></div><div style="text-align:center;margin-top:12px"><span class="timer" id="qt">0s</span></div>`;
+  let st=Date.now();const t=setInterval(()=>{const e=$("#qt");if(e)e.textContent=Math.round((Date.now()-st)/1000)+"s"},500);timers.push(t);
+  $("#qs").onclick=()=>{hush();say(qs[i],"B",.95);st=Date.now()};$("#qp").onclick=()=>{i--;draw()};
+  $("#qn").onclick=()=>{if(i<qs.length-1){i++;draw();setTimeout(()=>say(qs[i],"B",.95),300)}else{confetti(80);if(!P.done[L.id+"/"+U.id+"/speaking"])addXP(20,label+" done");mark(L.id+"/"+U.id+"/speaking",1)}}};draw()};
+ const cue=()=>{const c=s.p2;$("#spb").innerHTML=`<div class="grid g2"><div class="cue"><h3>${esc(c.topic)}</h3><p style="margin:8px 0 0"><b>You should say:</b></p><ul>${c.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul><p style="margin:0">${esc(c.explain)}</p></div>
+  <div class="card" style="text-align:center"><div id="ph" class="pill">Ready?</div><div class="big-timer" id="ct">1:00</div><div class="row" style="justify-content:center"><button class="btn" id="cs">▶ Start: 1 min preparation</button></div><p style="color:var(--muted);font-size:14px">1 minute to make notes, then speak for up to 2 minutes.</p></div></div>
+  <textarea placeholder="Your notes (key words only)…" style="min-height:110px;margin-top:14px"></textarea>`;
+  $("#cs").onclick=()=>{$("#cs").disabled=true;let left=60,phase=1;$("#ph").textContent="📝 Preparation";const t=setInterval(()=>{left--;$("#ct").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+   if(left<=0){if(phase===1){phase=2;left=120;$("#ph").textContent="🎤 Speak now!";$("#ph").style.background="#fee2e2";$("#ph").style.color="#b91c1c";say("Please start speaking now.","B",.95)}else{clearInterval(t);$("#ph").textContent="✅ Time is up";confetti(100);addXP(30,"Part 2 complete");mark(L.id+"/"+U.id+"/speaking",1)}}},1000);timers.push(t)}};
+ const show=p=>{hush();$$("#spt .tab").forEach(b=>b.classList.toggle("on",b.dataset.p==p));p==1?qflow(s.p1,"Part 1"):p==3?qflow(s.p3,"Part 3"):cue()};
+ $$("#spt .tab").forEach(b=>b.onclick=()=>show(b.dataset.p));show(1);
+ $$("[data-s]").forEach(c=>c.onclick=()=>{hush();say(c.dataset.s,"A",.9)});
+ let mr,chunks=[];$("#rec").onclick=async()=>{const b=$("#rec");if(mr&&mr.state==="recording"){mr.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st);chunks=[];mr.ondataavailable=e=>chunks.push(e.data);
+   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());b.classList.remove("on");b.textContent="●";const a=$("#au");a.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));a.style.display="block";toast("🎧 Listen to your answer")};
+   mr.start();b.classList.add("on");b.textContent="■"}catch(e){toast("Microphone not available")}}}
+/* ---------- QUIZ ---------- */
+function quiz(L,U){const pool=[];
+ U.grammar.ex.forEach(e=>pool.push(e.t==="mc"?{type:"mc",q:e.q,o:e.o,a:e.a}:{type:"gap",q:e.q,a:e.a}));
+ U.reading.tasks.concat(U.listening.tasks).forEach(t=>{if(t.type==="tfng"&&U.reading.tasks.includes(t))t.items.forEach(i=>pool.push({type:"tfng",q:"(Reading) "+i.q,a:i.a,yn:t.title.startsWith("Yes")}))});
+ U.vocab.forEach(v=>{const others=shuf(U.vocab.filter(x=>x!==v)).slice(0,2).map(x=>x[3]);const o=shuf([v[3],...others]);pool.push({type:"mc",q:`What does “${v[1]}” mean? ${v[0]}`,o,a:o.indexOf(v[3])})});
+ const qs=shuf(pool).slice(0,10);let i=0,score=0,streak=0,left=20,t;
+ app.innerHTML=`<div class="view">${head(L,U,"quiz")}<div class="card" id="qz"></div></div>`;
+ const next=()=>{clearInterval(t);if(i>=qs.length){const pc=score/qs.length;mark(L.id+"/"+U.id+"/quiz",pc);if(pc>=.7)confetti(200);addXP(score*6,"Challenge finished");
+   $("#qz").innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:80px">${pc===1?"🏆":pc>=.7?"🥇":pc>=.4?"🥈":"📚"}</div><h2 style="font-size:40px">${score} / ${qs.length}</h2><p>${pc===1?"Perfect score!":pc>=.7?"Excellent work!":pc>=.4?"Good — review the unit and try again.":"Study the unit again and come back!"}</p><div class="row" style="justify-content:center"><button class="btn" id="again">🔁 Play again</button><a class="btn ghost" href="#/${L.id}/${U.id}">Back to unit</a></div></div>`;$("#again").onclick=()=>quiz(L,U);return}
+  const q=qs[i];left=20;
+  $("#qz").innerHTML=`<div class="row"><span class="pill">Question ${i+1}/${qs.length}</span><span class="pill" style="background:#fff3c4;color:#92400e">🔥 Streak ${streak}</span><span class="pill">⭐ ${score}</span><span class="timer" id="qt" style="margin-left:auto">20</span></div><div class="prog" style="background:#eee;margin:12px 0"><i id="qb" style="width:100%;background:var(--lvg);transition:width 1s linear"></i></div>
+  <div class="qcard" style="font-size:24px">${esc(q.q)}</div><div class="opts" style="justify-content:center;margin-top:16px" id="qo">${q.type==="mc"?q.o.map((o,j)=>`<button class="opt" style="font-size:18px;padding:12px 20px" data-j="${j}">${esc(o)}</button>`).join(""):q.type==="tfng"?(q.yn?[["T","YES"],["F","NO"],["NG","NOT GIVEN"]]:[["T","TRUE"],["F","FALSE"],["NG","NOT GIVEN"]]).map(o=>`<button class="opt" style="font-size:18px;padding:12px 20px" data-j="${o[0]}">${o[1]}</button>`).join(""):`<input class="gap" id="gi" style="font-size:22px;min-width:260px" placeholder="type here"><button class="btn" id="gs">OK</button>`}</div><div class="fb" id="qf" style="text-align:center;font-size:20px"></div>`;
+  const done=(ok,ans)=>{clearInterval(t);$$("#qo button,#qo input").forEach(b=>b.disabled=true);if(ok){score++;streak++;$("#qf").className="fb ok";$("#qf").textContent=streak>=3?"🔥 "+streak+" in a row!":"✓ Correct!";if(streak>=3)confetti(50)}else{streak=0;$("#qf").className="fb no";$("#qf").textContent="✗ Answer: "+ans;$(".qcard").style.animation="shake .4s"}i++;setTimeout(next,ok?900:1900)};
+  if(q.type==="gap"){$("#gi").focus();const go=()=>done(q.a.some(a=>norm(a)===norm($("#gi").value)),q.a[0]);$("#gs").onclick=go;$("#gi").onkeydown=e=>{if(e.key==="Enter")go()}}
+  else $$("#qo .opt").forEach(b=>b.onclick=()=>{const ok=q.type==="mc"?+b.dataset.j===q.a:b.dataset.j===q.a;b.classList.add(ok?"right":"wrong");if(!ok)$$("#qo .opt").forEach(x=>{if(q.type==="mc"?+x.dataset.j===q.a:x.dataset.j===q.a)x.classList.add("right")});done(ok,q.type==="mc"?q.o[q.a]:({T:q.yn?"YES":"TRUE",F:q.yn?"NO":"FALSE",NG:"NOT GIVEN"})[q.a])});
+  requestAnimationFrame(()=>$("#qb").style.width="0%");$("#qb").style.transition="width 20s linear";
+  t=setInterval(()=>{left--;const e=$("#qt");if(e)e.textContent=left;if(left<=0)done(false,q.type==="mc"?q.o[q.a]:q.type==="gap"?q.a[0]:q.a)},1000);timers.push(t)};
+ next()}
+showXP();route();
+</script></body></html>

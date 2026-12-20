@@ -35,7 +35,7 @@ main{max-width:860px;margin:0 auto;padding:16px 16px 80px}
 select{font:600 15px Inter,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
 .hint{color:var(--mut);font-size:14px;margin:4px 0 14px}
 .text{font-family:Lora,serif;font-size:20px;line-height:1.75;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
-.text p{margin:0 0 1em}
+.text p{margin:0 0 1em;white-space:pre-line}
 .w{cursor:pointer;border-radius:5px;padding:0 1px}
 .w:hover{background:rgba(196,83,47,.12)}
 .w.k{background:var(--hl);padding:0 3px}

@@ -1,6 +1,6 @@
 {
 /* English Library — Raz-Kids style: Listen → Read → Quiz, stars, levels, shop, teacher panel */
-const API = '';   // Google Apps Script web app URL (empty = local mode)
+const API = 'https://script.google.com/macros/s/AKfycbwx4geY_uqhmL9QljC5MXo93NKGUrZ5XsrA6DsqtLCSlvENQXSs-52ihYcv3nDwM4ugmQ/exec';   // Google Apps Script web app URL (empty = local mode)
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const LV_NAME = { A1: 'Starter', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper-Int.', C1: 'Advanced', C2: 'Mastery' };
 const STAR = { l: 5, r: 5, qPer: 2 };

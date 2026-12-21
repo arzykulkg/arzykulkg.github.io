@@ -183,7 +183,7 @@ function viewLogin() {
   view.innerHTML = '<section class="login"><div class="logo">🚀📚</div><h1>English Library</h1>' +
     '<p class="sub">Listen · Read · Take the quiz · Collect stars!</p>' +
     '<div class="box"><h2>New student</h2><input id="ad" placeholder="Your first and last name" maxlength="60" autocomplete="name">' +
-    '<input id="sn" placeholder="Your class (optional), e.g. 8-A" maxlength="20">' +
+    '<select id="sn" aria-label="Your class"><option value="">Choose your class…</option><option>8-A</option><option>8-B</option><option>9-A</option><option value="Other">Other</option></select>' +
     '<button id="new" class="btn big">Start 🚀</button><p id="e1" class="err"></p></div>' +
     '<div class="box"><h2>I have a code</h2><input id="kd" placeholder="Your code, e.g. K7P2QX" maxlength="8" autocapitalize="characters" style="text-transform:uppercase">' +
     '<button id="in" class="btn sec big">Log in</button><p id="e2" class="err"></p></div>' +
@@ -192,6 +192,7 @@ function viewLogin() {
     const ad = document.getElementById('ad').value.trim(), sn = document.getElementById('sn').value.trim();
     const er = document.getElementById('e1');
     if (ad.length < 2) { er.textContent = 'Enter your name.'; return; }
+    if (!sn) { er.textContent = 'Choose your class.'; return; }
     e.target.disabled = true; e.target.textContent = '…';
     try {
       if (API) { const r = await api('kayit', { ad, sinif: sn }); if (!r.ok) throw 0; user = { kod: r.kod, ad: r.ad, sinif: r.sinif, avatar: '🐣', satin: [], harcanan: 0 }; }
@@ -336,29 +337,37 @@ async function viewTeacher() {
   if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(); return; }
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const title = {}; LEVELS.forEach(l => all[l].forEach(b => title[b.id] = b));
-  const S = r.ogrenciler.map(s => {
-    const ks = Object.keys(s.kitap); const done = ks.filter(k => isDone(s.kitap[k])).length;
-    const qs = ks.filter(k => s.kitap[k].q).map(k => s.kitap[k].q); const avg = qs.length ? Math.round(qs.reduce((a, b) => a + b, 0) / qs.length / 5 * 100) : null;
+  const MARK = p => p == null ? '—' : p >= 80 ? 5 : p >= 60 ? 4 : p >= 40 ? 3 : 2;
+  const stat = (s, from) => {
+    const ev = (s.olaylar || []).filter(o => !from || new Date(o.z) >= from), kit = {};
+    ev.forEach(o => { const b = kit[o.k] = kit[o.k] || {}; if (o.t === 'q') b.q = Math.max(b.q || 0, o.p); else if (o.t) b[o.t] = 1; });
+    const ks = Object.keys(kit), qs = ks.filter(k => kit[k].q).map(k => kit[k].q);
+    const avg = qs.length ? Math.round(qs.reduce((x, y) => x + y, 0) / qs.length / 5 * 100) : null;
     const lvls = LEVELS.filter(l => ks.some(k => k.startsWith(l.toLowerCase())));
-    return { ...s, done, avg, opened: ks.length, lvl: lvls[lvls.length - 1] || '—' };
-  }).sort((a, b) => b.yildiz - a.yildiz);
-  const classes = [...new Set(S.map(s => s.sinif).filter(Boolean))].sort();
+    return { ...s, kitap: kit, yildiz: ev.reduce((x, o) => x + o.y, 0), done: ks.filter(k => isDone(kit[k])).length, opened: ks.length, quizzes: qs.length, avg, mark: MARK(avg), lvl: lvls[lvls.length - 1] || '—', son: ev.length ? ev.reduce((m, x) => (x.z > m ? x.z : m), '') : (from ? '' : s.son) };
+  };
+  const startOf = per => { const d = new Date(); d.setHours(0, 0, 0, 0); if (per === 'week') { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; } if (per === 'month') { d.setDate(1); return d; } return null; };
+  let per = LS.get('kt_per', 'all'), S = [];
+  const calc = () => { S = r.ogrenciler.map(s => stat(s, startOf(per))).sort((a, b) => b.yildiz - a.yildiz); };
+  calc();
+  const classes = [...new Set(r.ogrenciler.map(s => s.sinif).filter(Boolean))].sort();
   const fmt = d => { if (!d) return '—'; const x = new Date(d); return x.toLocaleDateString('ru-RU') + ' ' + x.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
   const draw = f => {
     const rows = S.filter(s => !f || s.sinif === f);
     view.innerHTML = '<div class="hero"><h1>👩‍🏫 Teacher Panel</h1><p>' + rows.length + ' students · ⭐ ' + rows.reduce((a, s) => a + s.yildiz, 0) + ' · ✅ ' + rows.reduce((a, s) => a + s.done, 0) + ' books finished</p></div>' +
-      '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
-      '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quiz %</th><th>Level</th><th>Last</th></tr></thead><tbody>' +
-      rows.map((s, k) => '<tr data-k="' + esc(s.kod) + '"><td>' + (k + 1) + '</td><td>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</td><td>' + esc(s.sinif || '') + '</td><td>' + s.yildiz + '</td><td>' + s.done + '</td><td>' + s.opened + '</td><td>' + (s.avg == null ? '—' : s.avg + '%') + '</td><td>' + s.lvl + '</td><td>' + fmt(s.son) + '</td></tr>').join('') + '</tbody></table></div><p class="hint">Tap a student’s name for full details.</p>';
+      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div><div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
+      '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody>' +
+      rows.map((s, k) => '<tr data-k="' + esc(s.kod) + '"><td>' + (k + 1) + '</td><td>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</td><td>' + esc(s.sinif || '') + '</td><td>' + s.yildiz + '</td><td>' + s.done + '</td><td>' + s.opened + '</td><td>' + s.quizzes + '</td><td>' + (s.avg == null ? '—' : s.avg + '%') + '</td><td><b class="mk m' + s.mark + '">' + s.mark + '</b></td><td>' + s.lvl + '</td><td>' + fmt(s.son) + '</td></tr>').join('') + '</tbody></table></div><p class="hint">Tap a student’s name for full details.</p>';
     view.querySelectorAll('.tabs button[data-f]').forEach(b => b.onclick = () => draw(b.dataset.f));
+    view.querySelectorAll('.tabs button[data-p]').forEach(b => b.onclick = () => { per = b.dataset.p; LS.set('kt_per', per); calc(); draw(f); });
     document.getElementById('lo').onclick = () => { LS.set('kt_admin', ''); location.hash = '#'; };
     document.getElementById('csv').onclick = () => {
-      const lines = [['Ad', 'Sinif', 'Kod', 'Yildiz', 'Bitti', 'Acti', 'Test%', 'Seviye', 'Son'].join(',')].concat(rows.map(s => ['"' + s.ad.replace(/"/g, '""') + '"', s.sinif || '', s.kod, s.yildiz, s.done, s.opened, s.avg ?? '', s.lvl, fmt(s.son)].join(',')));
+      const lines = [['Name', 'Class', 'Code', 'Stars', 'Books done', 'Opened', 'Quizzes', 'Quiz %', 'Mark', 'Level', 'Last'].join(',')].concat(rows.map(s => ['"' + s.ad.replace(/"/g, '""') + '"', s.sinif || '', s.kod, s.yildiz, s.done, s.opened, s.quizzes, s.avg ?? '', s.mark, s.lvl, fmt(s.son)].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = 'english-library.csv'; a.click();
     };
     view.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => {
       const s = S.find(x => x.kod === tr.dataset.k);
-      view.innerHTML = '<a class="back" href="#ogretmen" id="bk">← List</a><div class="hero"><h1>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</h1><p>' + esc(s.sinif || '') + ' · code ' + esc(s.kod) + ' · ⭐ ' + s.yildiz + ' · ✅ ' + s.done + ' · quiz ' + (s.avg == null ? '—' : s.avg + '%') + '</p></div>' +
+      view.innerHTML = '<a class="back" href="#ogretmen" id="bk">← List</a><div class="hero"><h1>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</h1><p>' + esc(s.sinif || '') + ' · code ' + esc(s.kod) + ' · ⭐ ' + s.yildiz + ' · ✅ ' + s.done + ' · quiz ' + (s.avg == null ? '—' : s.avg + '%') + ' · mark ' + s.mark + '</p></div>' +
         LEVELS.map(l => { const bs = all[l].filter(b => s.kitap[b.id]); if (!bs.length) return ''; return '<h3>' + l + ' · ' + LV_NAME[l] + '</h3><div class="wl">' + bs.map(b => '<div class="wi"><div class="wt"><b>' + esc(b.t) + '</b></div>' + acts(s.kitap[b.id]) + '</div>').join('') + '</div>'; }).join('') +
         (s.opened ? '' : '<p class="empty">No books opened yet.</p>');
       document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };

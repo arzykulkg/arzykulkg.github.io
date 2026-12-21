@@ -32,7 +32,7 @@ h1,h2,h3{line-height:1.2}
 .sub{color:var(--mut);margin:0 0 16px;font-weight:700}
 .box{background:var(--card);border-radius:20px;padding:18px;margin:12px 0;box-shadow:var(--shadow);text-align:left}
 .box h2{margin:0 0 10px;font-size:19px}
-.box input{width:100%;font:700 17px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.box input,.box select{width:100%;font:700 17px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
 .tl{margin-top:18px}.tl a{color:var(--mut);font-weight:800}
 .code{background:#fff6d6;color:#5a3b00;border:2px dashed #e0a800;border-radius:16px;padding:14px;margin-bottom:14px;font-size:17px}
 .code b{font-size:24px;letter-spacing:3px}
@@ -141,3 +141,6 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 .tb th,.tb td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
 .tb th{font-weight:900;color:var(--mut);font-size:12px}
 .tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:var(--bg)}
+.mk{display:inline-block;min-width:26px;padding:2px 6px;border-radius:8px;text-align:center;color:#fff;background:#94a3b8}
+.mk.m5{background:#16a34a}.mk.m4{background:#2563eb}.mk.m3{background:#f59e0b}.mk.m2{background:#dc2626}
+#sn{width:100%;box-sizing:border-box}

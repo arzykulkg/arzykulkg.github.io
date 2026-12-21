@@ -18,7 +18,7 @@ let prog = LS.get('kt_prog', {});
 /* ---------- data ---------- */
 async function loadLevel(l) {
   if (cache[l]) return cache[l];
-  try { const r = await fetch('books/' + l.toLowerCase() + '.json?v=3'); cache[l] = r.ok ? await r.json() : []; }
+  try { const r = await fetch('books/' + l.toLowerCase() + '.json?v=4'); cache[l] = r.ok ? await r.json() : []; }
   catch (e) { cache[l] = []; }
   cache[l].forEach(b => { for (const k in (b.g || {})) if (!DICT[k]) DICT[k] = b.g[k]; });
   return cache[l];

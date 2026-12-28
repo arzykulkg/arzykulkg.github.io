@@ -6,14 +6,16 @@
  * Version: New version → Deploy (the web app URL stays the same).
  */
 const ADMIN = 'CHANGE-ME';   // teacher code for the Teacher Panel — change it before deploying
+const SHEET_ID = '';         // standalone script: the Google Sheet's ID; leave empty when the script is inside the Sheet
 const TZ_OFF = 6;            // school time zone, hours from UTC (Bishkek = +6)
+const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 
 const H_STU = ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son', 'birlesti'];
 const H_EV = ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz'];
 const H_OD = ['id', 'sinif', 'kitap', 'son', 'olusturma', 'not'];
 
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book_();
   sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD);
 }
 function sheet_(ss, name, head) {
@@ -42,7 +44,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents || '{}');
-    const ss = SpreadsheetApp.getActive();
+    const ss = book_();
     const S = sheet_(ss, 'Students', H_STU), E = sheet_(ss, 'Events', H_EV), O = sheet_(ss, 'Odevler', H_OD);
     const rows = S.getRange(1, 1, S.getLastRow(), H_STU.length).getValues();
     const find = kod => { for (let i = 1; i < rows.length; i++) if (String(rows[i][0]) === String(kod)) return i; return -1; };

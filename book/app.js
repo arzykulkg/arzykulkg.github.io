@@ -3,7 +3,8 @@
 const API = 'https://script.google.com/macros/s/AKfycbwx4geY_uqhmL9QljC5MXo93NKGUrZ5XsrA6DsqtLCSlvENQXSs-52ihYcv3nDwM4ugmQ/exec';   // Google Apps Script web app URL (empty = local mode)
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const LV_NAME = { A1: 'Starter', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper-Int.', C1: 'Advanced', C2: 'Mastery' };
-const STAR = { l: 5, r: 5, qPer: 2 };
+const STAR = { l: 5, r: 5, qPer: 2, s: 5, y: 5 };
+const MAXB = 30;   // stars per book: listen 5 + read 5 + quiz 10 + speak 5 + write 5
 const CLASSES = ['7-A', '7-B', '8-A', '8-B', '9-A', '10-A', '11-A'];
 const view = document.getElementById('view');
 const pop = document.getElementById('pop');
@@ -28,7 +29,7 @@ async function findBook(id) { return (await loadLevel(id.slice(0, 2).toUpperCase
 const words = t => t.split(/\s+/).filter(Boolean).length;
 
 /* ---------- stars & progress ---------- */
-function bookStars(p) { if (!p) return 0; return (p.l ? STAR.l : 0) + (p.r ? STAR.r : 0) + (p.q || 0) * STAR.qPer; }
+function bookStars(p) { if (!p) return 0; return (p.l ? STAR.l : 0) + (p.r ? STAR.r : 0) + (p.q || 0) * STAR.qPer + (p.s ? STAR.s : 0) + (p.y ? STAR.y : 0); }
 function totalStars() { let s = 0; for (const k in prog) s += bookStars(prog[k]); return s - ((user && user.harcanan) || 0); }
 const isDone = p => p && p.l && p.r && (p.q || 0) >= 3;
 const q10 = p => Math.round((p && p.q || 0) * 2) + '/10';   // quiz score: stored on a 0–5 scale, shown out of 10
@@ -239,7 +240,7 @@ function cover(b, big) {
   return '<div class="cov' + (big ? ' big' : '') + '" style="--h:' + h + '"><span class="ce">' + esc(b.e || '📖') + '</span><span class="ct">' + esc(b.t) + '</span></div>';
 }
 function acts(p) {
-  return '<div class="acts"><i class="' + (p && p.l ? 'on' : '') + '">🎧</i><i class="' + (p && p.r ? 'on' : '') + '">📖</i><i class="' + (p && p.q ? 'on' : '') + '">✅' + (p && p.q ? '<sup>' + q10(p) + '</sup>' : '') + '</i></div>';
+  return '<div class="acts"><i class="' + (p && p.l ? 'on' : '') + '">🎧</i><i class="' + (p && p.r ? 'on' : '') + '">📖</i><i class="' + (p && p.q ? 'on' : '') + '">✅' + (p && p.q ? '<sup>' + q10(p) + '</sup>' : '') + '</i>' + (p && (p.s || p.y) ? '<i class="' + (p.s ? 'on' : '') + '">🎤</i><i class="' + (p.y ? 'on' : '') + '">✍️</i>' : '') + '</div>';
 }
 
 /* ---------- views ---------- */
@@ -309,7 +310,7 @@ async function viewHome() {
       return '<button class="lvb' + (l === lv ? ' on' : '') + (l === rec ? ' rec' : '') + '" data-l="' + l + '"><b>' + l + '</b><small>' + LV_NAME[l] + '</small><span class="bar"><span style="width:' + pc + '%"></span></span><small>' + s.d + '/' + s.n + (l === rec ? ' · 🚀' : '') + '</small></button>';
     }).join('') + '</div>' +
     '<p class="hint">🚀 — your recommended level. Every book: <b>🎧 Listen → 📖 Read → ✅ Quiz</b>.</p>' +
-    '<div class="list">' + all[lv].map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + acts(prog[b.id]) + '<small>⭐ ' + bookStars(prog[b.id]) + '/20</small></div></a>').join('') + '</div>';
+    '<div class="list">' + all[lv].map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + acts(prog[b.id]) + '<small>⭐ ' + bookStars(prog[b.id]) + '/' + MAXB + '</small></div></a>').join('') + '</div>';
   const okc = document.getElementById('okc'); if (okc) okc.onclick = () => { LS.set('kt_newcode', 0); viewHome(); };
   view.querySelectorAll('.lvb').forEach(b => b.onclick = () => { LS.set('kt_lv', b.dataset.l); viewHome(); });
   drawHomework(); drawRace();
@@ -411,11 +412,136 @@ async function viewBook(id) {
   const b = await findBook(id); if (!b) { view.innerHTML = '<p>Book not found.</p>'; return; }
   const p = prog[id] || {};
   const step = (k, ico, ttl, sub, href) => '<a class="step' + (p[k] ? ' ok' : '') + '" href="' + href + '"><span class="si">' + ico + '</span><span><b>' + ttl + '</b><small>' + sub + '</small></span><span class="sc">' + (p[k] ? '✓' : '›') + '</span></a>';
-  view.innerHTML = '<a class="back" href="#">← Books</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / 20</p></div></div>' +
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / ' + MAXB + '</p></div></div>' +
     '<div class="steps">' + step('l', '🎧', '1. Listen', 'Listen to the whole book · +5 ⭐', '#listen/' + id) +
     step('r', '📖', '2. Read', 'Read it yourself, tap new words · +5 ⭐', '#read/' + id) +
-    '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>10 questions: 5 about the story + 5 new words · +1 ⭐ for each correct answer' + (p.q ? ' · best: ' + q10(p) : '') + '</small></span><span class="sc">' + (p.q ? q10(p) : '›') + '</span></a></div>';
+    '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>10 questions: 5 about the story + 5 new words · +1 ⭐ for each correct answer' + (p.q ? ' · best: ' + q10(p) : '') + '</small></span><span class="sc">' + (p.q ? q10(p) : '›') + '</span></a>' +
+    '<p class="hint bonus">⭐ Bonus steps</p>' +
+    step('s', '🎤', '4. Speak', 'Read 5 sentences aloud — the app listens · +5 ⭐', '#speak/' + id) +
+    step('y', '✍️', '5. Write', 'What is this book about? Write 2–3 sentences · +5 ⭐', '#write/' + id) + '</div>';
 }
+
+/* ---------- speak: read sentences aloud, speech recognition checks them ---------- */
+const wordsOf = t => (String(t).toLowerCase().replace(/[’']/g, "'").match(/[a-z0-9']+/g) || []);
+async function viewSpeak(id) {
+  const b = await findBook(id); if (!b) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const back = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a>';
+  if (!SR) { view.innerHTML = back + '<div class="card"><h2>🎤 Speak</h2><p>This browser cannot listen to your voice. Please open the library in <b>Chrome</b> (Android) or <b>Safari</b> (iPhone) and allow the microphone.</p></div>'; return; }
+  const all = (b.x.replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+/g) || []).map(x => x.trim()).filter(x => { const n = wordsOf(x).length; return n >= 4 && n <= 14 && !/["“”]/.test(x); });
+  const pick = all.length <= 5 ? all : [0, 1, 2, 3, 4].map(k => all[Math.floor((k + 0.5) * all.length / 5)]);
+  if (!pick.length) { view.innerHTML = back + '<p>No sentences to practise in this book.</p>'; return; }
+  let i = 0, passed = 0, rec = null;
+  const draw = res => {
+    if (i >= pick.length) {
+      const ok = passed >= Math.min(3, pick.length); if (ok) award(id, 's');
+      view.innerHTML = back + '<div class="qend"><div class="big">' + (ok ? '🎉 Great speaking!' : '💪 Keep practising!') + '</div><p class="score">' + passed + ' / ' + pick.length + '</p><p class="hint">' + (ok ? 'You read the sentences clearly.' : 'Read at least 3 sentences clearly to get the bonus. Listen first, then speak slowly.') + '</p><p><button id="again" class="btn sec">↻ Try again</button> <a class="btn" href="#book/' + id + '">Done →</a></p></div>';
+      document.getElementById('again').onclick = () => viewSpeak(id); return;
+    }
+    const target = pick[i], tw = wordsOf(target);
+    let marks = esc(target), pc = 0;
+    if (res) {      // colour each word: green if the app heard it, red if not
+      const pool = wordsOf(res); let hit = 0;
+      marks = target.split(/(\s+)/).map(t => { const w = wordsOf(t)[0]; if (!w) return esc(t); const j = pool.indexOf(w); if (j >= 0) { pool.splice(j, 1); hit++; return '<span class="sg">' + esc(t) + '</span>'; } return '<span class="sr">' + esc(t) + '</span>'; }).join('');
+      pc = Math.round(hit / tw.length * 100);
+    }
+    view.innerHTML = back + '<div class="quiz"><div class="plang"><span class="qtag">🎤 Read aloud · sentence ' + (i + 1) + ' of ' + pick.length + '</span></div>' +
+      '<div class="qn">' + pick.map((_, k) => '<i class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></i>').join('') + '</div>' +
+      '<p class="spk-t">' + marks + '</p>' +
+      (res ? '<p class="fbm ' + (pc >= 70 ? 'g' : 'r') + '">' + (pc >= 70 ? '✓ ' + pc + '% — well done!' : '✗ ' + pc + '% — try again') + '</p><p class="hint">The app heard: “' + esc(res) + '”</p>' : '<p class="hint">Press 🔊 to listen, then press 🎤 and read the sentence aloud.</p>') +
+      '<div class="spk-b"><button id="ls" class="btn sec">🔊 Listen</button><button id="mic" class="btn">🎤 Speak</button>' + (res ? '<button id="nx" class="btn ' + (pc >= 70 ? 'ok' : 'sec') + '">' + (pc >= 70 ? 'Next →' : 'Skip →') + '</button>' : '') + '</div></div>';
+    document.getElementById('ls').onclick = () => { speechSynthesis.cancel(); say(target); };
+    document.getElementById('mic').onclick = e => {
+      if (rec) { rec.stop(); return; }
+      speechSynthesis.cancel(); rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
+      e.target.textContent = '⏺ Listening… tap to stop'; e.target.classList.add('rec');
+      const fit = t => { const h = wordsOf(t); return tw.filter(w => h.includes(w)).length; };
+      let got = '';
+      rec.onresult = ev => { got = [...ev.results[0]].map(a => a.transcript).sort((a, c) => fit(c) - fit(a))[0] || ''; };
+      rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('<b>🎤</b><span>Please allow the microphone</span>'); };
+      rec.onend = () => { rec = null; draw(got || res); };
+      rec.start();
+    };
+    const nx = document.getElementById('nx'); if (nx) nx.onclick = () => { if (pc >= 70) passed++; i++; draw(); };
+  };
+  draw();
+}
+
+/* ---------- write: 2–3 sentences about the book, the teacher reads them ---------- */
+async function viewWrite(id) {
+  const b = await findBook(id); if (!b) return;
+  const old = LS.get('kt_yaz', {})[id];
+  view.innerHTML = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a><div class="card"><h2>✍️ What is this book about?</h2>' +
+    '<p class="hint">Write 2–3 sentences in English with your own words: what happens, who is in the story, what you liked. Your teacher will read it.</p>' +
+    (old && (old.not || old.yorum) ? '<div class="fbk">👩‍🏫 Teacher: ' + (old.not ? '⭐'.repeat(old.not) : '') + (old.yorum ? ' “' + esc(old.yorum) + '”' : '') + '</div>' : '') +
+    '<textarea id="wt" rows="6" maxlength="2000" placeholder="This book is about…">' + esc(old ? old.metin : '') + '</textarea>' +
+    '<p class="hint" id="wc2"></p><button id="ws" class="btn big">✍️ Send to my teacher</button><p id="we" class="err"></p></div>';
+  const ta = document.getElementById('wt'), wc = document.getElementById('wc2');
+  const cnt = () => { const n = wordsOf(ta.value).length; wc.textContent = n + ' words' + (n < 12 ? ' · write at least 12' : ' ✓'); };
+  ta.oninput = cnt; cnt();
+  document.getElementById('ws').onclick = async e => {
+    const t = ta.value.trim(), er = document.getElementById('we'), w = wordsOf(t);
+    if (w.length < 12) { er.textContent = 'Please write at least 12 words.'; return; }
+    const bw = wordsOf(b.x), grams = new Set(); for (let k = 0; k + 5 <= bw.length; k++) grams.add(bw.slice(k, k + 5).join(' '));
+    let copied = 0, total = 0; for (let k = 0; k + 5 <= w.length; k++) { total++; if (grams.has(w.slice(k, k + 5).join(' '))) copied++; }
+    if (total && copied / total > 0.5) { er.textContent = 'This looks copied from the book. Please write with your own words.'; return; }
+    if (!online()) { er.textContent = 'You need the internet to send your writing.'; return; }
+    e.target.disabled = true; e.target.textContent = '…';
+    try {
+      const r = await api('yaz', { kod: user.kod, kitap: id, metin: t }); if (!r.ok) throw 0;
+      const M = LS.get('kt_yaz', {}); M[id] = { metin: t, not: old ? old.not : 0, yorum: old ? old.yorum : '' }; LS.set('kt_yaz', M);
+      award(id, 'y'); toast('<b>✍️</b><span>Sent to your teacher!</span>'); location.hash = '#book/' + id;
+    } catch (x) { er.textContent = 'Could not send. Check the internet and try again.'; e.target.disabled = false; e.target.textContent = '✍️ Send to my teacher'; }
+  };
+}
+async function loadMyWritings() {
+  if (!online()) return;
+  try { const r = await api('yazilarim', { kod: user.kod }); if (r.ok) { const M = {}; (r.yazilar || []).forEach(x => M[x.kitap] = x); LS.set('kt_yaz', M); } } catch (e) {}
+}
+
+/* ---------- weekly report for parents ---------- */
+function weekStats(ev, titleOf) {
+  const kit = {}, daysSet = new Set(); let y = 0;
+  ev.forEach(o => { const b = kit[o.k] = kit[o.k] || {}; if (o.t === 'q') b.q = Math.max(b.q || 0, o.p); else if (o.t) b[o.t] = 1; y += o.y || 0; daysSet.add(ymd(new Date(o.z))); });
+  const books = Object.keys(kit).filter(k => titleOf(k));
+  const qs = books.filter(k => kit[k].q), avg = qs.length ? Math.round(qs.reduce((a, k) => a + kit[k].q, 0) / qs.length * 20) : null;
+  return { kit, books, y, days: daysSet.size, avg };
+}
+function reportHtml(name, sinif, from, st, titleOf, fullKit) {
+  const f = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), d0 = new Date(from), d1 = new Date(d0.getTime() + 6 * 864e5);
+  const done = st.books.filter(k => isDone(fullKit[k]) && (st.kit[k].l || st.kit[k].r || st.kit[k].q));   // finished = completed with this week's work
+  return '<div class="rep"><div class="rh"><img src="logo.png" alt=""><div><b>English Library · Weekly report</b><small>' + f(d0) + ' – ' + f(d1) + '</small></div></div>' +
+    '<h2>' + esc(name) + (sinif && sinif !== 'Other' ? ' · ' + esc(sinif) : '') + '</h2>' +
+    '<div class="stats"><div><b>' + st.days + '/7</b>days reading</div><div><b>' + done.length + '</b>books finished</div><div><b>' + st.y + '</b>stars earned</div><div><b>' + (st.avg == null ? '—' : st.avg + '%') + '</b>quiz average</div></div>' +
+    (st.books.length ? '<table class="rt"><tr><th>Book</th><th>Level</th><th>🎧</th><th>📖</th><th>Quiz</th><th>🎤</th><th>✍️</th></tr>' + st.books.map(k => { const b = titleOf(k), p = st.kit[k]; return '<tr><td>' + esc(b.t) + '</td><td>' + b.l + '</td><td>' + (p.l ? '✓' : '') + '</td><td>' + (p.r ? '✓' : '') + '</td><td>' + (p.q ? q10(p) : '') + '</td><td>' + (p.s ? '✓' : '') + '</td><td>' + (p.y ? '✓' : '') + '</td></tr>'; }).join('') + '</table>'
+      : '<p class="empty">No reading this week.</p>') +
+    '<p class="rf">' + (st.days >= 5 ? '🌟 Excellent — reading almost every day!' : st.days >= 3 ? '👍 Good work. A little more every day!' : '📚 Let’s read more next week — 15 minutes a day is enough.') + '</p></div>';
+}
+async function viewReport() {
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>🔔 Weekly report</h1></div><p class="hint">Loading…</p>';
+  if (!online()) { view.querySelector('.hint').textContent = 'The report needs the internet.'; return; }
+  const title = {}; for (const l of LEVELS) (await loadLevel(l)).forEach(b => title[b.id] = b);
+  let last = false;
+  const draw = async () => {
+    let r; try { r = await api('rapor', { kod: user.kod, gecen: last }); } catch (e) { r = null; }
+    if (!r || !r.ok) { view.innerHTML = '<a class="back" href="#">← Books</a><p>The report is not available yet.</p>'; return; }
+    const st = weekStats(r.olaylar, k => title[k]), done = st.books.filter(k => isDone(prog[k]) && (st.kit[k].l || st.kit[k].r || st.kit[k].q));
+    const text = 'English Library — weekly report\n' + user.ad + (user.sinif ? ' (' + user.sinif + ')' : '') +
+      '\n📅 Days reading: ' + st.days + '/7\n✅ Books finished: ' + done.length + (done.length ? ' — ' + done.map(k => title[k].t).join(', ') : '') +
+      '\n⭐ Stars this week: ' + st.y + '\n🎯 Quiz average: ' + (st.avg == null ? '—' : st.avg + '%') + '\n🔥 Streak: ' + streakInfo().cur + ' days\nhttps://arzykulkg.github.io/book/';
+    view.innerHTML = '<p class="noprint"><a class="back" href="#">← Books</a></p><div class="tabs noprint"><button data-w="0" class="' + (!last ? 'on' : '') + '">This week</button><button data-w="1" class="' + (last ? 'on' : '') + '">Last week</button></div>' +
+      reportHtml(user.ad, user.sinif, r.hafta, st, k => title[k], prog) +
+      '<p class="noprint spk-b"><button id="sh" class="btn">📤 Send to parents</button><button id="pr" class="btn sec">🖨 Print / PDF</button></p>';
+    view.querySelectorAll('[data-w]').forEach(x => x.onclick = () => { last = x.dataset.w === '1'; draw(); });
+    document.getElementById('pr').onclick = () => print();
+    document.getElementById('sh').onclick = async () => {
+      if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    };
+  };
+  draw();
+}
+
 
 async function viewText(id, mode) {
   const b = await findBook(id); if (!b) return;
@@ -492,8 +618,10 @@ async function viewMyBooks() {
   const done = all.filter(b => isDone(prog[b.id])), busy = all.filter(b => !isDone(prog[b.id]));
   const qd = all.filter(b => prog[b.id].q), avg = qd.length ? Math.round(qd.reduce((a, b) => a + prog[b.id].q, 0) / qd.length * 20) : null;
   const next = p => !p.l ? '🎧 Listen' : !p.r ? '📖 Read' : '✅ Quiz';
-  const row = b => '<a class="hwi' + (isDone(prog[b.id]) ? ' ok' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<span class="hwt"><b>' + esc(b.t) + '</b><small>' + b.l + ' · ⭐ ' + bookStars(prog[b.id]) + '/20' + (prog[b.id].q ? ' · quiz ' + q10(prog[b.id]) : '') + '</small>' + acts(prog[b.id]) + '</span><span class="hws">' + (isDone(prog[b.id]) ? '✅' : next(prog[b.id])) + '</span></a>';
-  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>📚 My books</h1><p>Everything you have read. Show this page to your teacher or parents!</p></div>' +
+  await loadMyWritings(); const YZ = LS.get('kt_yaz', {});
+  const fb = id => { const x = YZ[id]; return x && (x.not || x.yorum) ? '<small class="fbk">👩‍🏫 ' + (x.not ? '⭐'.repeat(x.not) : '') + (x.yorum ? ' “' + esc(x.yorum) + '”' : '') + '</small>' : ''; };
+  const row = b => '<a class="hwi' + (isDone(prog[b.id]) ? ' ok' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<span class="hwt"><b>' + esc(b.t) + '</b><small>' + b.l + ' · ⭐ ' + bookStars(prog[b.id]) + '/' + MAXB + (prog[b.id].q ? ' · quiz ' + q10(prog[b.id]) : '') + '</small>' + acts(prog[b.id]) + fb(b.id) + '</span><span class="hws">' + (isDone(prog[b.id]) ? '✅' : next(prog[b.id])) + '</span></a>';
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>📚 My books</h1><p>Everything you have read. Show this page to your teacher or parents!</p></div><p><a class="btn sec" href="#report">🔔 Weekly report for parents</a></p>' +
     '<div class="stats"><div><b>' + done.length + '</b>books finished ✅</div><div><b>' + busy.length + '</b>in progress</div><div><b>' + (avg == null ? '—' : avg + '%') + '</b>average quiz</div><div><b>' + totalStars() + '</b>stars ⭐</div></div>' +
     (busy.length ? '<section class="card"><h2>⏳ Not finished yet</h2><p class="hint">Do the missing step to finish the book.</p>' + busy.map(row).join('') + '</section>' : '') +
     (done.length ? '<section class="card"><h2>✅ Finished</h2>' + done.map(row).join('') + '</section>' : '') +
@@ -606,7 +734,7 @@ async function viewTeacher(sub) {
   view.innerHTML = '<p class="hint">Loading…</p>';
   let r; try { r = await api('panel', { admin: adm }); } catch (e) { view.innerHTML = '<p>No connection.</p>'; return; }
   if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(sub); return; }
-  const v2 = r.v === 2, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
+  const v2 = r.v >= 2, v3 = r.v >= 3, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const title = {}; LEVELS.forEach(l => all[l].forEach(b => title[b.id] = b));
   const MARK = p => p == null ? '—' : p >= 80 ? 5 : p >= 60 ? 4 : p >= 40 ? 3 : 2;
@@ -638,7 +766,7 @@ async function viewTeacher(sub) {
     view.innerHTML = '<div class="hero"><h1>👩‍🏫 Teacher Panel</h1><p>' + rows.length + ' students · ⭐ ' + rows.reduce((a, s) => a + s.yildiz, 0) + ' · ✅ ' + rows.reduce((a, s) => a + s.done, 0) + ' books finished</p></div>' + (v2 ? '' : OLD) +
       (dups.length ? '<div class="warn"><b>⚠️ Possible double accounts</b> — the same student registered twice. Merging moves all books and stars into the account with more stars; the old code keeps working and leads to the merged account.' +
         dups.map((g, i) => '<div class="dup">' + g.map(s => esc(s.ad) + ' (' + esc(s.sinif || '—') + ', ' + esc(s.kod) + ', ⭐ ' + s.yildiz + ')').join(' + ') + ' <button class="btn sm" data-g="' + i + '">🔗 Merge</button></div>').join('') + '</div>' : '') +
-      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button></div>' +
+      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button><button id="wrb">✍️ Writing' + (() => { const n = (r.yazilar || []).filter(x => !x.not && !x.yorum).length; return n ? ' <span class="cnt">' + n + '</span>' : ''; })() + '</button><button id="rpb">🔔 Parent reports</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Class</th><th>Students</th><th>Active</th><th>⭐ ' + pname + '</th><th>✅ Books</th></tr></thead><tbody class="ct">' + cs.map((c, i) => '<tr data-c="' + esc(c.c) + '"><td>' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</td><td><b>' + esc(c.c) + '</b></td><td>' + c.n + '</td><td>' + c.act + '</td><td>' + c.y + '</td><td>' + c.d + '</td></tr>').join('') + '</tbody></table></div>' +
       '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody class="st">' +
@@ -647,6 +775,8 @@ async function viewTeacher(sub) {
     view.querySelectorAll('tbody.ct tr').forEach(b => b.onclick = () => draw(b.dataset.c));
     view.querySelectorAll('.tabs button[data-p]').forEach(b => b.onclick = () => { per = b.dataset.p; LS.set('kt_per', per); calc(); draw(f); });
     document.getElementById('hwb').onclick = () => homework();
+    document.getElementById('wrb').onclick = () => writings(f);
+    document.getElementById('rpb').onclick = () => reports(f);
     view.querySelectorAll('.dup button').forEach(b => b.onclick = async () => {
       const g = dups[+b.dataset.g], keep = g[0];
       if (!v2) { alert('Update the server script first.'); return; }
@@ -706,6 +836,40 @@ async function viewTeacher(sub) {
     };
     view.querySelectorAll('.hdel').forEach(b => b.onclick = async () => { if (!confirm('Delete this homework?')) return; b.disabled = true; try { await api('odev_sil', { admin: adm, id: b.dataset.id }); await reload(); } catch (e) { b.disabled = false; } });
   };
+  // students' writings: read them, give a mark 1–5 and a comment
+  const writings = f => {
+    const byKod = {}; r.ogrenciler.forEach(s => byKod[s.kod] = s);
+    let list = (r.yazilar || []).filter(x => byKod[x.kod] && (!f || byKod[x.kod].sinif === f)).sort((a, b) => (!!a.not || !!a.yorum) - (!!b.not || !!b.yorum) || String(b.z).localeCompare(String(a.z)));
+    view.innerHTML = '<a class="back" href="#teacher" id="bk">← Panel</a><div class="hero"><h1>✍️ Writing</h1><p>' + list.length + ' texts' + (f ? ' · ' + esc(f) : '') + '. Give a mark and a short comment — the student sees it in “My books”.</p></div>' + (v3 ? '' : '<div class="warn">⚠️ Update the server script to use writing.</div>') +
+      '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '</div>' +
+      (list.length ? list.map(x => { const s = byKod[x.kod], b = title[x.kitap]; return '<div class="box wrc" data-id="' + esc(x.id) + '"><div class="hwh">' + (b ? cover(b) : '') + '<div><b>' + esc(s.ad) + ' · ' + esc(s.sinif || '') + '</b><small>' + esc(b ? b.t + ' · ' + b.l : x.kitap) + ' · ' + fmt(x.z) + ' · ' + wordsOf(x.metin).length + ' words</small></div></div>' +
+        '<p class="wtx">' + esc(x.metin) + '</p><div class="wmk">' + [1, 2, 3, 4, 5].map(n => '<button data-n="' + n + '" class="' + (x.not === n ? 'on' : '') + '">' + n + '</button>').join('') + '<input class="wcm" maxlength="500" placeholder="Comment (optional), e.g. Great! Check the past tense." value="' + esc(x.yorum) + '"><button class="btn sm wsv">Save</button><span class="wok"></span></div></div>'; }).join('') : '<p class="empty">No writing yet.</p>');
+    document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };
+    view.querySelectorAll('.tabs [data-f]').forEach(b => b.onclick = () => writings(b.dataset.f));
+    view.querySelectorAll('.wrc').forEach(card => {
+      let mark = (r.yazilar.find(x => x.id === card.dataset.id) || {}).not || 0;
+      card.querySelectorAll('.wmk [data-n]').forEach(b => b.onclick = () => { mark = +b.dataset.n; card.querySelectorAll('.wmk [data-n]').forEach(x => x.classList.toggle('on', +x.dataset.n === mark)); });
+      card.querySelector('.wsv').onclick = async e => {
+        const yorum = card.querySelector('.wcm').value.trim(), ok = card.querySelector('.wok'); e.target.disabled = true;
+        try { const x = await api('yaz_not', { admin: adm, id: card.dataset.id, not: mark, yorum }); if (!x.ok) throw 0; const w = r.yazilar.find(y => y.id === card.dataset.id); w.not = mark; w.yorum = yorum; ok.textContent = '✓ Saved'; }
+        catch (x) { ok.textContent = 'Not saved'; } e.target.disabled = false;
+      };
+    });
+  };
+  // printable weekly reports for the parents of one class
+  const reports = (f, last) => {
+    const ws = new Date(); ws.setHours(0, 0, 0, 0); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7) - (last ? 7 : 0));
+    const we = new Date(ws.getTime() + 7 * 864e5);
+    const list = r.ogrenciler.filter(s => !f || s.sinif === f).sort((a, b) => String(a.ad).localeCompare(b.ad));
+    view.innerHTML = '<p class="noprint"><a class="back" href="#teacher" id="bk">← Panel</a></p><div class="hero noprint"><h1>🔔 Parent reports</h1><p>One page per student' + (f ? ' · ' + esc(f) : '') + '. Print them or save as PDF and send to parents.</p></div>' +
+      '<div class="tabs noprint"><button data-l="0" class="' + (!last ? 'on' : '') + '">This week</button><button data-l="1" class="' + (last ? 'on' : '') + '">Last week</button></div>' +
+      '<div class="tabs noprint"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="prr">🖨 Print / PDF</button></div>' +
+      list.map(s => reportHtml(s.ad, s.sinif, ws.toISOString(), weekStats((s.olaylar || []).filter(o => { const t = new Date(o.z); return t >= ws && t < we; }), k => title[k]), k => title[k], full[s.kod].kitap)).join('');
+    document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };
+    document.getElementById('prr').onclick = () => print();
+    view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => reports(f, b.dataset.l === '1'));
+    view.querySelectorAll('.tabs [data-f]').forEach(b => b.onclick = () => reports(b.dataset.f, last));
+  };
   if (sub === 'hw') homework(); else draw('');
 }
 
@@ -725,6 +889,9 @@ function route() {
   else if (h === 'medals') viewMedals();
   else if (h === 'top') viewTop();
   else if (h === 'mybooks') viewMyBooks();
+  else if (h.startsWith('speak/')) viewSpeak(h.slice(6));
+  else if (h.startsWith('write/')) viewWrite(h.slice(6));
+  else if (h === 'report') viewReport();
   else if (h.startsWith('cert/')) viewCert(h.slice(5));
   else if (h === 'shop') viewShop();
   else viewHome();

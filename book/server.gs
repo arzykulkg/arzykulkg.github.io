@@ -13,10 +13,11 @@ const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetAp
 const H_STU = ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son', 'birlesti'];
 const H_EV = ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz'];
 const H_OD = ['id', 'sinif', 'kitap', 'son', 'olusturma', 'not'];
+const H_YZ = ['id', 'zaman', 'kod', 'kitap', 'metin', 'not', 'yorum', 'notZaman'];   // writings + teacher feedback
 
 function setup() {
   const ss = book_();
-  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD);
+  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD); sheet_(ss, 'Yazilar', H_YZ);
 }
 function sheet_(ss, name, head) {
   let sh = ss.getSheetByName(name);
@@ -45,7 +46,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
     const ss = book_();
-    const S = sheet_(ss, 'Students', H_STU), E = sheet_(ss, 'Events', H_EV), O = sheet_(ss, 'Odevler', H_OD);
+    const S = sheet_(ss, 'Students', H_STU), E = sheet_(ss, 'Events', H_EV), O = sheet_(ss, 'Odevler', H_OD), Y = sheet_(ss, 'Yazilar', H_YZ);
     const rows = S.getRange(1, 1, S.getLastRow(), H_STU.length).getValues();
     const find = kod => { for (let i = 1; i < rows.length; i++) if (String(rows[i][0]) === String(kod)) return i; return -1; };
     const resolve = kod => {            // follow merges: an old code points to the account it was merged into
@@ -56,6 +57,8 @@ function doPost(e) {
     const admin = () => String(d.admin || '') === ADMIN && ADMIN !== 'CHANGE-ME';
     const odevler = sinif => O.getDataRange().getValues().slice(1).filter(r => r[0] && (!sinif || String(r[1]) === String(sinif)))
       .map(r => ({ id: String(r[0]), sinif: String(r[1]), kitap: String(r[2]), son: r[3] instanceof Date ? Utilities.formatDate(r[3], 'GMT+' + TZ_OFF, 'yyyy-MM-dd') : String(r[3]), not: String(r[5] || '') }));
+    const yazilar = kod => Y.getDataRange().getValues().slice(1).filter(r => r[0] && (!kod || String(r[2]) === String(kod)))
+      .map(r => ({ id: String(r[0]), z: r[1], kod: String(r[2]), kitap: String(r[3]), metin: String(r[4]), not: Number(r[5]) || 0, yorum: String(r[6] || '') }));
     const now = new Date().toISOString();
 
     if (d.islem === 'kayit') {
@@ -89,6 +92,27 @@ function doPost(e) {
       const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
       S.getRange(i + 1, 4, 1, 3).setValues([[String(d.avatar || '🐣'), JSON.stringify(d.satin || []), Number(d.harcanan) || 0]]);
       return out_({ ok: true });
+    }
+    if (d.islem === 'yaz') {               // a student's writing about a book
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      const metin = String(d.metin || '').trim().slice(0, 2000), kitap = String(d.kitap || '').trim();
+      if (metin.split(/\s+/).length < 5 || !kitap) return out_({ ok: false, err: 'short' });
+      const v = Y.getDataRange().getValues(); let row = -1;
+      for (let j = 1; j < v.length; j++) if (String(v[j][2]) === String(rows[i][0]) && String(v[j][3]) === kitap) row = j;
+      if (row > 0) Y.getRange(row + 1, 2, 1, 4).setValues([[now, rows[i][0], kitap, metin]]);    // rewrite keeps the teacher's earlier feedback
+      else Y.appendRow([Utilities.getUuid().slice(0, 8), now, rows[i][0], kitap, metin, '', '', '']);
+      return out_({ ok: true });
+    }
+    if (d.islem === 'yazilarim') {
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      return out_({ ok: true, yazilar: yazilar(rows[i][0]).map(x => ({ kitap: x.kitap, metin: x.metin, not: x.not, yorum: x.yorum })) });
+    }
+    if (d.islem === 'rapor') {             // weekly report for parents: this week's activity of one student
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      const from = weekStart_().getTime() - (d.gecen ? 7 * 864e5 : 0), to = from + 7 * 864e5;
+      const ev = E.getDataRange().getValues().slice(1).filter(r => String(r[1]) === String(rows[i][0]))
+        .map(r => ({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: Number(r[5]) || 0 }));
+      return out_({ ok: true, ad: rows[i][1], sinif: rows[i][2], hafta: new Date(from).toISOString(), olaylar: ev.filter(o => { const t = new Date(o.z).getTime(); return t >= from && t < to; }), tumu: ev.length });
     }
     if (d.islem === 'odevlerim') {
       return out_({ ok: true, odevler: odevler(d.sinif) });
@@ -135,7 +159,7 @@ function doPost(e) {
         const yildiz = list.reduce((a, o) => a + o.y, 0) - (Number(r[5]) || 0);
         return { kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], yildiz, kitap, son: r[7], olaylar: list };
       });
-      return out_({ ok: true, v: 2, ogrenciler, odevler: odevler('') });
+      return out_({ ok: true, v: 3, ogrenciler, odevler: odevler(''), yazilar: yazilar('') });
     }
     if (d.islem === 'birlestir') {        // move everything from account "kaynak" into account "hedef"
       const a = find(String(d.kaynak || '')), b = find(String(d.hedef || ''));
@@ -150,6 +174,15 @@ function doPost(e) {
       S.getRange(b + 1, 5, 1, 2).setValues([[JSON.stringify(satin), (Number(rows[b][5]) || 0) + (Number(rows[a][5]) || 0)]]);
       S.getRange(a + 1, 9).setValue(rows[b][0]);
       return out_({ ok: true });
+    }
+    if (d.islem === 'yaz_not') {           // teacher feedback on a writing: mark 1–5 and a comment
+      const v = Y.getDataRange().getValues();
+      for (let j = 1; j < v.length; j++) if (String(v[j][0]) === String(d.id)) {
+        const not = Math.max(0, Math.min(5, Number(d.not) || 0));
+        Y.getRange(j + 1, 6, 1, 3).setValues([[not || '', String(d.yorum || '').slice(0, 500), now]]);
+        return out_({ ok: true });
+      }
+      return out_({ ok: false });
     }
     if (d.islem === 'odev_ekle') {
       const sinif = String(d.sinif || '').trim(), kitap = String(d.kitap || '').trim();

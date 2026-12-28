@@ -210,3 +210,23 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 .lbv{font-weight:900;text-align:right;display:flex;flex-direction:column;line-height:1.2}.lbv small{color:var(--mut);font-size:12px}
 
 .qtag{margin-right:auto;font-weight:900;font-size:13px;color:var(--mut);align-self:center}
+
+/* speak */
+.bonus{margin:6px 0 -2px;font-weight:900}
+.spk-t{font:600 24px/1.5 Lora,serif;margin:10px 0}.sg{color:var(--green);font-weight:700}.sr{color:var(--red);text-decoration:underline wavy}
+.spk-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btn.rec{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+/* write */
+.card textarea{width:100%;font:600 17px/1.5 Nunito,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fbk{display:block;background:#e9f9ef;color:#0f3b22;border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:800}
+@media(prefers-color-scheme:dark){.fbk{background:#123b25;color:#d9ffe7}}
+.wtx{font:400 17px/1.55 Lora,serif;white-space:pre-wrap;margin:6px 0 10px}
+.wmk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.wmk [data-n]{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:900 16px Nunito,sans-serif;cursor:pointer}
+.wmk [data-n].on{background:#ffc83d;border-color:#e0a800;color:#4a3500}.wcm{flex:1;min-width:180px;font:600 15px Nunito,sans-serif;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.wok{font-weight:800;color:var(--green)}.cnt{background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
+/* reports */
+.rep{background:var(--card);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:var(--shadow);break-inside:avoid;page-break-inside:avoid}
+.rh{display:flex;gap:12px;align-items:center}.rh img{width:64px}.rh b{display:block;font-size:16px}.rh small{color:var(--mut);font-weight:800}
+.rep h2{margin:10px 0 6px}.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.rt th,.rt td{border-bottom:1px solid var(--line);padding:6px;text-align:left}.rt th{color:var(--mut);font-size:12px}
+.rf{font-weight:800;margin:10px 0 0}
+@media print{.rep{box-shadow:none;border:1px solid #ccc;page-break-after:always;color:#000;background:#fff}.rep:last-child{page-break-after:auto}.tabs,.hero.noprint{display:none!important}}

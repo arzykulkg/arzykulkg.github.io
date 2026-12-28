@@ -250,7 +250,7 @@ function viewLogin() {
     '<button id="new" class="btn big">Start 🚀</button><p id="e1" class="err"></p></div>' +
     '<div class="box"><h2>I have a code</h2><input id="kd" placeholder="Your code, e.g. K7P2QX" maxlength="8" autocapitalize="characters" style="text-transform:uppercase">' +
     '<button id="in" class="btn sec big">Log in</button><p id="e2" class="err"></p></div>' +
-    '<p class="tl"><a href="#ogretmen">👩‍🏫 For teachers</a></p></section>';
+    '<p class="tl"><a href="#teacher">👩‍🏫 For teachers</a></p></section>';
   let yeni = false;
   const nb = document.getElementById('new');
   nb.onclick = async () => {
@@ -576,7 +576,7 @@ async function viewTeacher(sub) {
   view.innerHTML = '<p class="hint">Loading…</p>';
   let r; try { r = await api('panel', { admin: adm }); } catch (e) { view.innerHTML = '<p>No connection.</p>'; return; }
   if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(sub); return; }
-  const v2 = r.v === 2, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new kitap.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
+  const v2 = r.v === 2, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const title = {}; LEVELS.forEach(l => all[l].forEach(b => title[b.id] = b));
   const MARK = p => p == null ? '—' : p >= 80 ? 5 : p >= 60 ? 4 : p >= 40 ? 3 : 2;
@@ -631,7 +631,7 @@ async function viewTeacher(sub) {
     view.querySelectorAll('tbody.st tr').forEach(tr => tr.onclick = () => {
       const s = S.find(x => x.kod === tr.dataset.k);
       const others = r.ogrenciler.filter(x => x.kod !== s.kod).sort((a, b) => (b.sinif === s.sinif) - (a.sinif === s.sinif) || String(a.ad).localeCompare(b.ad));
-      view.innerHTML = '<a class="back" href="#ogretmen" id="bk">← List</a><div class="hero"><h1>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</h1><p>' + esc(s.sinif || '') + ' · code ' + esc(s.kod) + ' · ⭐ ' + s.yildiz + ' · ✅ ' + s.done + ' · quiz ' + (s.avg == null ? '—' : s.avg + '%') + ' · mark ' + s.mark + '</p></div>' +
+      view.innerHTML = '<a class="back" href="#teacher" id="bk">← List</a><div class="hero"><h1>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</h1><p>' + esc(s.sinif || '') + ' · code ' + esc(s.kod) + ' · ⭐ ' + s.yildiz + ' · ✅ ' + s.done + ' · quiz ' + (s.avg == null ? '—' : s.avg + '%') + ' · mark ' + s.mark + '</p></div>' +
         LEVELS.map(l => { const bs = all[l].filter(b => s.kitap[b.id]); if (!bs.length) return ''; return '<h3>' + l + ' · ' + LV_NAME[l] + '</h3><div class="wl">' + bs.map(b => '<div class="wi"><div class="wt"><b>' + esc(b.t) + '</b></div>' + acts(s.kitap[b.id]) + '</div>').join('') + '</div>'; }).join('') +
         (s.opened ? '' : '<p class="empty">No books opened yet.</p>') +
         '<div class="box mg"><h2>🔗 Merge this account</h2><p class="hint">Did this student register twice? Move everything from <b>' + esc(s.ad) + ' (' + esc(s.kod) + ')</b> into their other account. Their old code will lead to the merged account.</p>' +
@@ -652,7 +652,7 @@ async function viewTeacher(sub) {
     const od = (r.odevler || []).slice().sort((a, b) => String(b.son).localeCompare(String(a.son)));
     const cls = [...new Set([...CLASSES, ...classes])].sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b, undefined, { numeric: true }));
     const due = new Date(Date.now() + 7 * 864e5);
-    view.innerHTML = '<a class="back" href="#ogretmen" id="bk">← Panel</a><div class="hero"><h1>📌 Homework</h1><p>Give a class a book to finish (Listen + Read + Quiz). Students see it on their home page.</p></div>' + (v2 ? '' : OLD) +
+    view.innerHTML = '<a class="back" href="#teacher" id="bk">← Panel</a><div class="hero"><h1>📌 Homework</h1><p>Give a class a book to finish (Listen + Read + Quiz). Students see it on their home page.</p></div>' + (v2 ? '' : OLD) +
       '<div class="box"><h2>➕ New homework</h2><div class="hwf"><label>Class<select id="hc">' + cls.map(c => '<option>' + esc(c) + '</option>').join('') + '</select></label>' +
       '<label>Level<select id="hl">' + LEVELS.map(l => '<option value="' + l + '">' + l + ' · ' + LV_NAME[l] + '</option>').join('') + '</select></label>' +
       '<label class="w2">Book<select id="hb"></select></label><label>Until<input id="hd" type="date" value="' + ymd(due) + '"></label>' +
@@ -684,7 +684,7 @@ function route() {
   stopPlay(); hidePop(); onFinish = null;
   const h = decodeURIComponent(location.hash.slice(1));
   updHead();
-  if (h === 'ogretmen') viewTeacher();
+  if (h === 'teacher' || h === 'ogretmen') viewTeacher();
   else if (!user) viewLogin();
   else if (h.startsWith('book/')) viewBook(h.slice(5));
   else if (h.startsWith('listen/')) viewText(h.slice(7), 'l');

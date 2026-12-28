@@ -339,10 +339,14 @@ const fmtDay = s => { const [y, m, d] = String(s).split('-'); return d && m ? d 
 
 /* ---------- class race (this week) ---------- */
 let raceCache = null;
+async function getTablo() {
+  if (raceCache && raceCache.kod === user.kod && Date.now() - raceCache.t < 120000) return raceCache.r;
+  const r = await api('tablo', { kod: user.kod }); if (!r.ok) return null;
+  raceCache = { t: Date.now(), r, kod: user.kod }; return r;
+}
 async function drawRace() {
   if (!online()) return;
-  let r = raceCache && Date.now() - raceCache.t < 120000 ? raceCache.r : null;
-  if (!r) { try { r = await api('tablo', {}); } catch (e) { return; } if (!r.ok) return; raceCache = { t: Date.now(), r }; }
+  let r; try { r = await getTablo(); } catch (e) { return; } if (!r) return;
   const el = document.getElementById('race'); if (!el) return;
   const cl = (r.siniflar || []).filter(c => c.ogrenci > 0), max = Math.max(1, ...cl.map(c => c.yildiz));
   if (!cl.length) return;
@@ -350,7 +354,36 @@ async function drawRace() {
   el.innerHTML = '<section class="card race"><h2>🏁 Class race · this week</h2><p class="hint">Every star you earn this week helps your class. The race starts again every Monday.</p>' +
     cl.map((c, i) => '<div class="rr' + (c.sinif === user.sinif ? ' me' : '') + '"><span class="rn">' + medal(i) + ' ' + esc(c.sinif) + '</span><span class="rb"><span style="width:' + Math.round(c.yildiz / max * 100) + '%"></span></span><span class="rv">⭐ ' + c.yildiz + '<small>' + c.kitap + ' 📚 · ' + c.aktif + '/' + c.ogrenci + ' 👤</small></span></div>').join('') +
     ((r.enIyi || []).length ? '<h3>🌟 Top readers this week</h3><div class="top5">' + r.enIyi.slice(0, 5).map((s, i) => '<div class="tr5"><span>' + medal(i) + '</span><span class="ta">' + esc(s.avatar || '🐣') + '</span><b>' + esc(s.ad) + '</b><small>' + esc(s.sinif) + '</small><span class="tv">⭐ ' + s.yildiz + '</span></div>').join('') + '</div>' : '') +
-    '</section>';
+    (r.herkes ? '<p class="endbtn"><a class="btn sec big" href="#top">🏆 See everyone — who is ahead of you?</a></p>' : '') + '</section>';
+}
+
+/* ---------- leaderboard for students ---------- */
+async function viewTop() {
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>🏆 Leaderboard</h1></div><p class="hint">Loading…</p>';
+  let r = null; if (online()) { try { r = await getTablo(); } catch (e) {} }
+  if (!r || !r.herkes) { view.querySelector('.hint').textContent = 'The leaderboard needs the internet.'; return; }
+  let per = LS.get('kt_tper', 'week'), who = LS.get('kt_twho', 'class');
+  const draw = () => {
+    const key = per === 'week' ? 'h' : 't', bk = per === 'week' ? 'hk' : 'tk';
+    const list = r.herkes.filter(s => who === 'all' || s.sinif === user.sinif || s.ben).sort((a, b) => b[key] - a[key] || b[bk] - a[bk]);
+    const mi = list.findIndex(s => s.ben), me = list[mi];
+    let msg = '';
+    if (me) {
+      const where = who === 'all' ? 'in the school' : 'in ' + esc(user.sinif);
+      if (mi === 0 && me[key] > 0) msg = '👑 You are <b>#1</b> ' + where + '! Keep reading to stay on top.';
+      else if (mi > 0) { const up = list[mi - 1], need = up[key] - me[key] + 1; msg = 'You are <b>#' + (mi + 1) + '</b> ' + where + '. Only <b>' + need + ' ⭐</b> more to pass <b>' + esc(up.ad) + '</b>! 🚀'; }
+      else msg = 'Read a book to get on the board! 🚀';
+    }
+    const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+    view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>🏆 Leaderboard</h1><p>' + (per === 'week' ? 'This week · starts again every Monday' : 'All time') + '</p></div>' +
+      '<div class="tabs">' + [['week', 'This week'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div><div class="tabs">' +
+      [['class', (user.sinif && user.sinif !== 'Other' ? user.sinif : 'My class')], ['all', 'All classes']].map(([k, t]) => '<button data-w="' + k + '" class="' + (who === k ? 'on' : '') + '">' + esc(t) + '</button>').join('') + '</div>' +
+      (msg ? '<div class="card mymsg">' + msg + '</div>' : '') +
+      '<div class="lb">' + list.map((s, i) => '<div class="lbr' + (s.ben ? ' me' : '') + (s[key] ? '' : ' zero') + '"><span class="lbn">' + medal(i) + '</span><span class="ta">' + esc(s.avatar || '🐣') + '</span><span class="lbw"><b>' + esc(s.ad) + (s.ben ? ' (you)' : '') + '</b><small>' + esc(s.sinif) + (s.seri ? ' · 🔥 ' + s.seri : '') + '</small></span><span class="lbv">⭐ ' + s[key] + '<small>📚 ' + s[bk] + '</small></span></div>').join('') + '</div>';
+    view.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { per = b.dataset.p; LS.set('kt_tper', per); draw(); });
+    view.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { who = b.dataset.w; LS.set('kt_twho', who); draw(); });
+  };
+  draw();
 }
 
 /* ---------- medals & certificates ---------- */
@@ -660,6 +693,7 @@ function route() {
   else if (h === 'words') viewWords();
   else if (h === 'practice') viewWords('prac');
   else if (h === 'medals') viewMedals();
+  else if (h === 'top') viewTop();
   else if (h.startsWith('cert/')) viewCert(h.slice(5));
   else if (h === 'shop') viewShop();
   else viewHome();

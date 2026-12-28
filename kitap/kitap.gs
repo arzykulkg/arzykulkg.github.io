@@ -93,25 +93,34 @@ function doPost(e) {
     if (d.islem === 'odevlerim') {
       return out_({ ok: true, odevler: odevler(d.sinif) });
     }
-    if (d.islem === 'tablo') {            // public weekly class race
+    if (d.islem === 'tablo') {            // public leaderboard: weekly class race + every student (no codes, short names)
       const from = weekStart_().getTime(), ev = E.getDataRange().getValues().slice(1);
+      const me = d.kod ? resolve(d.kod) : -1;
       const by = {}; ev.forEach(r => { (by[r[1]] = by[r[1]] || []).push(r); });
-      const sinif = {}, top = [];
-      rows.slice(1).forEach(r => {
+      const td = day_(new Date().toISOString()), dn = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
+      const sinif = {}, top = [], herkes = [];
+      rows.slice(1).forEach((r, ix) => {
         if (!r[0] || r[8]) return;
-        const list = (by[r[0]] || []).slice().sort((a, b) => new Date(a[0]) - new Date(b[0])), st = {};
-        let y = 0, k = 0;
+        const list = (by[r[0]] || []).slice().sort((a, b) => new Date(a[0]) - new Date(b[0])), st = {}, gun = {};
+        let y = 0, k = 0, Y = 0, K = 0;
         list.forEach(x => {
           const t = new Date(x[0]).getTime(), b = st[x[2]] = st[x[2]] || {}, was = isDone_(b);
           if (x[3] === 'q') b.q = Math.max(b.q || 0, Number(x[4]) || 0); else if (x[3]) b[x[3]] = 1;
-          if (t >= from) { y += Number(x[5]) || 0; if (!was && isDone_(b)) k++; }
+          const nowDone = !was && isDone_(b);
+          Y += Number(x[5]) || 0; if (nowDone) K++;
+          if (t >= from) { y += Number(x[5]) || 0; if (nowDone) k++; }
+          gun[day_(x[0])] = 1;
         });
+        let seri = 0, g = gun[td] ? dn(td) : dn(td) - 1; const set = {}; Object.keys(gun).forEach(x => { if (x) set[dn(x)] = 1; });
+        while (set[g]) { seri++; g--; }
         const c = String(r[2] || 'Other'), s = sinif[c] = sinif[c] || { sinif: c, yildiz: 0, kitap: 0, aktif: 0, ogrenci: 0 };
         s.ogrenci++; s.yildiz += y; s.kitap += k; if (y > 0) s.aktif++;
-        if (y > 0) { const p = String(r[1]).trim().split(/\s+/); top.push({ ad: p[0] + (p[1] ? ' ' + p[1][0] + '.' : ''), sinif: c, avatar: r[3], yildiz: y, kitap: k }); }
+        const p = String(r[1]).trim().split(/\s+/), ad = p[0] + (p[1] ? ' ' + p[1][0] + '.' : '');
+        if (y > 0) top.push({ ad, sinif: c, avatar: r[3], yildiz: y, kitap: k });
+        herkes.push({ ad, sinif: c, avatar: r[3], h: y, hk: k, t: Y, tk: K, seri, ben: ix + 1 === me || undefined });
       });
       top.sort((a, b) => b.yildiz - a.yildiz);
-      return out_({ ok: true, hafta: weekStart_().toISOString(), siniflar: Object.keys(sinif).map(k => sinif[k]).sort((a, b) => b.yildiz - a.yildiz), enIyi: top.slice(0, 10) });
+      return out_({ ok: true, hafta: weekStart_().toISOString(), siniflar: Object.keys(sinif).map(k => sinif[k]).sort((a, b) => b.yildiz - a.yildiz), enIyi: top.slice(0, 10), herkes });
     }
 
     /* ---------- teacher only ---------- */

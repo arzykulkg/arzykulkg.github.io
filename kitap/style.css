@@ -197,3 +197,14 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 /* practice */
 .plang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}.plang button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:800 12px Nunito,sans-serif;cursor:pointer}.plang button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .pqw{font:700 30px Lora,serif;margin:10px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* leaderboard */
+.mymsg{font-size:16px;font-weight:700}
+.lb{display:flex;flex-direction:column;gap:6px}
+.lbr{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);border:2px solid transparent}
+.lbr.me{border-color:var(--acc);background:#fff1e3}
+@media(prefers-color-scheme:dark){.lbr.me{background:#3a2a1a}}
+.lbr.zero{opacity:.55}
+.lbn{width:28px;text-align:center;font-weight:900;font-size:17px}.lbr .ta{font-size:26px}
+.lbw{flex:1;min-width:0;display:flex;flex-direction:column}.lbw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbw small{color:var(--mut);font-weight:800}
+.lbv{font-weight:900;text-align:right;display:flex;flex-direction:column;line-height:1.2}.lbv small{color:var(--mut);font-size:12px}

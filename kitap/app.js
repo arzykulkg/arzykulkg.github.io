@@ -183,7 +183,7 @@ function viewLogin() {
   view.innerHTML = '<section class="login"><div class="logo">🚀📚</div><h1>English Library</h1>' +
     '<p class="sub">Listen · Read · Take the quiz · Collect stars!</p>' +
     '<div class="box"><h2>New student</h2><input id="ad" placeholder="Your first and last name" maxlength="60" autocomplete="name">' +
-    '<select id="sn" aria-label="Your class"><option value="">Choose your class…</option><option>8-A</option><option>8-B</option><option>9-A</option><option value="Other">Other</option></select>' +
+    '<select id="sn" aria-label="Your class"><option value="">Choose your class…</option><option>7-A</option><option>7-B</option><option>8-A</option><option>8-B</option><option>9-A</option><option>10-A</option><option>11-A</option><option value="Other">Other</option></select>' +
     '<button id="new" class="btn big">Start 🚀</button><p id="e1" class="err"></p></div>' +
     '<div class="box"><h2>I have a code</h2><input id="kd" placeholder="Your code, e.g. K7P2QX" maxlength="8" autocapitalize="characters" style="text-transform:uppercase">' +
     '<button id="in" class="btn sec big">Log in</button><p id="e2" class="err"></p></div>' +
@@ -350,7 +350,7 @@ async function viewTeacher() {
   let per = LS.get('kt_per', 'all'), S = [];
   const calc = () => { S = r.ogrenciler.map(s => stat(s, startOf(per))).sort((a, b) => b.yildiz - a.yildiz); };
   calc();
-  const classes = [...new Set(r.ogrenciler.map(s => s.sinif).filter(Boolean))].sort();
+  const classes = [...new Set(r.ogrenciler.map(s => s.sinif).filter(Boolean))].sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b, undefined, { numeric: true }));
   const fmt = d => { if (!d) return '—'; const x = new Date(d); return x.toLocaleDateString('ru-RU') + ' ' + x.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
   const draw = f => {
     const rows = S.filter(s => !f || s.sinif === f);

@@ -208,3 +208,5 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 .lbn{width:28px;text-align:center;font-weight:900;font-size:17px}.lbr .ta{font-size:26px}
 .lbw{flex:1;min-width:0;display:flex;flex-direction:column}.lbw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbw small{color:var(--mut);font-weight:800}
 .lbv{font-weight:900;text-align:right;display:flex;flex-direction:column;line-height:1.2}.lbv small{color:var(--mut);font-size:12px}
+
+.qtag{margin-right:auto;font-weight:900;font-size:13px;color:var(--mut);align-self:center}

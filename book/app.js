@@ -31,6 +31,7 @@ const words = t => t.split(/\s+/).filter(Boolean).length;
 function bookStars(p) { if (!p) return 0; return (p.l ? STAR.l : 0) + (p.r ? STAR.r : 0) + (p.q || 0) * STAR.qPer; }
 function totalStars() { let s = 0; for (const k in prog) s += bookStars(prog[k]); return s - ((user && user.harcanan) || 0); }
 const isDone = p => p && p.l && p.r && (p.q || 0) >= 3;
+const q10 = p => Math.round((p && p.q || 0) * 2) + '/10';   // quiz score: stored on a 0–5 scale, shown out of 10
 function updHead() {
   const h = document.getElementById('me');
   if (!h) return;
@@ -78,7 +79,7 @@ const MEDALS = [
     .map(([n, ico, t]) => ({ id: 'b' + n, ico, t, d: 'Finish ' + (n > 1 ? n + ' books' : 'your first book') + ' (Listen + Read + Quiz)', f: s => s.done, n })),
   ...[[100, '⭐'], [500, '🌟'], [1000, '💫'], [2500, '✨']].map(([n, ico]) => ({ id: 's' + n, ico, t: n + ' stars', d: 'Earn ' + n + ' stars', f: s => s.earned, n })),
   ...[3, 7, 14, 30].map(n => ({ id: 'd' + n, ico: '🔥', t: n + '-day streak', d: 'Read on ' + n + ' days in a row', f: s => s.best, n })),
-  ...[5, 20, 50].map(n => ({ id: 'p' + n, ico: '🎯', t: n + ' perfect quizzes', d: 'Get 5/5 in ' + n + ' quizzes', f: s => s.perfect, n })),
+  ...[5, 20, 50].map(n => ({ id: 'p' + n, ico: '🎯', t: n + ' perfect quizzes', d: 'Get 10/10 in ' + n + ' quizzes', f: s => s.perfect, n })),
   ...[25, 100, 300].map(n => ({ id: 'w' + n, ico: '🧠', t: n + ' words', d: 'Learn ' + n + ' words (practise them or mark “I know it”)', f: s => s.known, n })),
   ...LEVELS.map(l => ({ id: 'L' + l, ico: '👑', t: l + ' Champion', d: 'Finish every book in level ' + l + ' (' + LV_NAME[l] + ')', lvl: l }))
 ];
@@ -238,7 +239,7 @@ function cover(b, big) {
   return '<div class="cov' + (big ? ' big' : '') + '" style="--h:' + h + '"><span class="ce">' + esc(b.e || '📖') + '</span><span class="ct">' + esc(b.t) + '</span></div>';
 }
 function acts(p) {
-  return '<div class="acts"><i class="' + (p && p.l ? 'on' : '') + '">🎧</i><i class="' + (p && p.r ? 'on' : '') + '">📖</i><i class="' + (p && p.q ? 'on' : '') + '">✅' + (p && p.q ? '<sup>' + p.q + '/5</sup>' : '') + '</i></div>';
+  return '<div class="acts"><i class="' + (p && p.l ? 'on' : '') + '">🎧</i><i class="' + (p && p.r ? 'on' : '') + '">📖</i><i class="' + (p && p.q ? 'on' : '') + '">✅' + (p && p.q ? '<sup>' + q10(p) + '</sup>' : '') + '</i></div>';
 }
 
 /* ---------- views ---------- */
@@ -302,7 +303,7 @@ async function viewHome() {
   view.innerHTML = banner +
     '<section class="hello"><div class="bigav">' + esc(user.avatar) + '</div><div><h1>Hi, ' + esc(user.ad.split(' ')[0]) + '!</h1>' +
     '<p>⭐ ' + totalStars() + ' stars · ✅ ' + Object.values(prog).filter(isDone).length + ' books finished</p>' +
-    '<p class="streak">' + (sk.cur ? '🔥 <b>' + sk.cur + '</b> day' + (sk.cur > 1 ? 's' : '') + ' in a row' + (sk.today ? ' · done for today ✓' : ' · read today to keep it!') : '🔥 Read today to start a streak!') + ' <a href="#medals">🏅 My medals</a></p></div></section>' +
+    '<p class="streak">' + (sk.cur ? '🔥 <b>' + sk.cur + '</b> day' + (sk.cur > 1 ? 's' : '') + ' in a row' + (sk.today ? ' · done for today ✓' : ' · read today to keep it!') : '🔥 Read today to start a streak!') + ' <a href="#medals">🏅 My medals</a> <a href="#mybooks">📚 My books</a></p></div></section>' +
     '<div id="hw"></div><div id="race"></div>' +
     '<div class="lvmap">' + LEVELS.map(l => { const s = stat(l); const pc = s.n ? Math.round(s.d / s.n * 100) : 0;
       return '<button class="lvb' + (l === lv ? ' on' : '') + (l === rec ? ' rec' : '') + '" data-l="' + l + '"><b>' + l + '</b><small>' + LV_NAME[l] + '</small><span class="bar"><span style="width:' + pc + '%"></span></span><small>' + s.d + '/' + s.n + (l === rec ? ' · 🚀' : '') + '</small></button>';
@@ -413,7 +414,7 @@ async function viewBook(id) {
   view.innerHTML = '<a class="back" href="#">← Books</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / 20</p></div></div>' +
     '<div class="steps">' + step('l', '🎧', '1. Listen', 'Listen to the whole book · +5 ⭐', '#listen/' + id) +
     step('r', '📖', '2. Read', 'Read it yourself, tap new words · +5 ⭐', '#read/' + id) +
-    '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>' + (b.q ? b.q.length : 5) + ' questions · +2 ⭐ for each correct answer' + (p.q ? ' · best: ' + p.q + '/5' : '') + '</small></span><span class="sc">' + (p.q ? p.q + '/5' : '›') + '</span></a></div>';
+    '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>10 questions: 5 about the story + 5 new words · +1 ⭐ for each correct answer' + (p.q ? ' · best: ' + q10(p) : '') + '</small></span><span class="sc">' + (p.q ? q10(p) : '›') + '</span></a></div>';
 }
 
 async function viewText(id, mode) {
@@ -443,31 +444,60 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 async function viewQuiz(id) {
   const b = await findBook(id); if (!b) return;
   if (!b.q || !b.q.length) { view.innerHTML = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a><p>The quiz for this book is coming soon.</p>'; return; }
+  let lang = LS.get('kt_wlang', 'ky');
+  const LN = { ky: '🇰🇬 KY', ru: '🇷🇺 RU', tr: '🇹🇷 TR' };
+  const g = b.g || {}, mean = k => { const m = split3(g[k]); return m[lang] || m.ru || m.tr || ''; };
+  // 5 questions about the story + 5 about words from this book's glossary
+  const story = b.q.map(([q, opts, c]) => ({ q, opts: shuffle(opts.map((t, k) => ({ t, ok: k === c }))) }));
+  const gk = shuffle(Object.keys(g).filter(k => mean(k)));
+  const words = gk.slice(0, 5).map((k, i) => ({ w: k, kind: i % 2 ? 'w' : 'm', keys: shuffle([k, ...shuffle(gk.filter(x => x !== k && mean(x) !== mean(k))).slice(0, 3)]) })).filter(x => x.keys.length >= 3);
+  const qs = [...story, ...words];
   let i = 0, score = 0;
-  const qs = b.q.map(([q, opts, c]) => ({ q, opts: shuffle(opts.map((t, k) => ({ t, ok: k === c }))) }));
   const draw = () => {
     if (i >= qs.length) {
-      const gain = award(id, 'q', score);
-      const msg = score === qs.length ? '🏆 Excellent!' : score >= 3 ? '👏 Good job!' : '💪 Keep trying!';
+      const gain = award(id, 'q', Math.round(score / qs.length * 10) / 2);      // stored on a 0–5 scale, shown out of 10
+      const msg = score === qs.length ? '🏆 Excellent!' : score >= qs.length * 0.6 ? '👏 Good job!' : '💪 Keep trying!';
       view.innerHTML = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a><div class="qend"><div class="big">' + msg + '</div><p class="score">' + score + ' / ' + qs.length + '</p>' +
         '<p>' + '⭐'.repeat(score) + '<span class="dim">' + '☆'.repeat(qs.length - score) + '</span></p>' + (gain ? '' : '<p class="hint">Stars are given only for your best score.</p>') +
+        (score < qs.length * 0.6 ? '<p class="hint">You need 6 of 10 to finish the book ✅. Read it again and try once more!</p>' : '') +
         '<p><button id="again" class="btn sec">↻ Try again</button> <a class="btn" href="#">Another book →</a></p></div>';
       document.getElementById('again').onclick = () => viewQuiz(id);
       return;
     }
-    const Q = qs[i];
-    view.innerHTML = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a><div class="quiz"><div class="qn">' + qs.map((_, k) => '<i class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></i>').join('') + '</div>' +
-      '<h2>' + esc(Q.q) + ' <button class="spk2" aria-label="Listen">🔊</button></h2><div class="opts">' + Q.opts.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(o.t) + '</button>').join('') + '</div><div id="fb"></div></div>';
-    view.querySelector('.spk2').onclick = () => { speechSynthesis.cancel(); say(Q.q + ' ' + Q.opts.map(o => o.t).join('. ')); };
+    const Q = qs[i], isW = !!Q.w;
+    const title = isW ? (Q.kind === 'm' ? 'What does “' + Q.w + '” mean?' : 'Which word from the story means “' + mean(Q.w) + '”?') : Q.q;
+    const opts = isW ? Q.keys.map(k => ({ t: Q.kind === 'm' ? mean(k) : k, ok: k === Q.w })) : Q.opts;
+    view.innerHTML = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a><div class="quiz"><div class="plang"><span class="qtag">' + (isW ? '🔤 Words from the story' : '📖 About the story') + '</span>' +
+      (isW ? Object.keys(LN).map(c => '<button data-l="' + c + '" class="' + (c === lang ? 'on' : '') + '">' + LN[c] + '</button>').join('') : '') + '</div>' +
+      '<div class="qn">' + qs.map((_, k) => '<i class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></i>').join('') + '</div>' +
+      '<h2>' + esc(title) + ' <button class="spk2" aria-label="Listen">🔊</button></h2><div class="opts">' + opts.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(o.t) + '</button>').join('') + '</div><div id="fb"></div></div>';
+    view.querySelectorAll('.plang button').forEach(x => x.onclick = () => { lang = x.dataset.l; LS.set('kt_wlang', lang); draw(); });
+    view.querySelector('.spk2').onclick = () => { speechSynthesis.cancel(); say(isW ? (Q.kind === 'm' ? Q.w : opts.map(o => o.t).join('. ')) : Q.q + ' ' + opts.map(o => o.t).join('. ')); };
     view.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
-      const o = Q.opts[+btn.dataset.k];
-      view.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (Q.opts[k].ok) x.classList.add('right'); });
-      if (o.ok) { score++; } else btn.classList.add('wrong');
-      document.getElementById('fb').innerHTML = '<p class="fbm ' + (o.ok ? 'g' : 'r') + '">' + (o.ok ? '✓ Correct!' : '✗ Wrong') + '</p><button id="nx" class="btn big">Next →</button>';
+      const o = opts[+btn.dataset.k];
+      view.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (opts[k].ok) x.classList.add('right'); });
+      if (o.ok) score++; else btn.classList.add('wrong');
+      if (isW) say(Q.w);
+      document.getElementById('fb').innerHTML = '<p class="fbm ' + (o.ok ? 'g' : 'r') + '">' + (o.ok ? '✓ Correct!' : '✗ Wrong') + (isW ? ' — <b>' + esc(Q.w) + '</b> = ' + esc(mean(Q.w)) : '') + '</p><button id="nx" class="btn big">Next →</button>';
+      view.querySelectorAll('.plang button').forEach(x => x.disabled = true);
       document.getElementById('nx').onclick = () => { i++; draw(); };
     });
   };
   draw();
+}
+
+/* ---------- my books: what I have read ---------- */
+async function viewMyBooks() {
+  const all = []; for (const l of LEVELS) (await loadLevel(l)).forEach(b => { if (prog[b.id]) all.push(b); });
+  const done = all.filter(b => isDone(prog[b.id])), busy = all.filter(b => !isDone(prog[b.id]));
+  const qd = all.filter(b => prog[b.id].q), avg = qd.length ? Math.round(qd.reduce((a, b) => a + prog[b.id].q, 0) / qd.length * 20) : null;
+  const next = p => !p.l ? '🎧 Listen' : !p.r ? '📖 Read' : '✅ Quiz';
+  const row = b => '<a class="hwi' + (isDone(prog[b.id]) ? ' ok' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<span class="hwt"><b>' + esc(b.t) + '</b><small>' + b.l + ' · ⭐ ' + bookStars(prog[b.id]) + '/20' + (prog[b.id].q ? ' · quiz ' + q10(prog[b.id]) : '') + '</small>' + acts(prog[b.id]) + '</span><span class="hws">' + (isDone(prog[b.id]) ? '✅' : next(prog[b.id])) + '</span></a>';
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>📚 My books</h1><p>Everything you have read. Show this page to your teacher or parents!</p></div>' +
+    '<div class="stats"><div><b>' + done.length + '</b>books finished ✅</div><div><b>' + busy.length + '</b>in progress</div><div><b>' + (avg == null ? '—' : avg + '%') + '</b>average quiz</div><div><b>' + totalStars() + '</b>stars ⭐</div></div>' +
+    (busy.length ? '<section class="card"><h2>⏳ Not finished yet</h2><p class="hint">Do the missing step to finish the book.</p>' + busy.map(row).join('') + '</section>' : '') +
+    (done.length ? '<section class="card"><h2>✅ Finished</h2>' + done.map(row).join('') + '</section>' : '') +
+    (all.length ? '' : '<p class="empty">You have not opened any books yet. Choose one on the home page!</p>');
 }
 
 const SHOP = [['🐣', 0], ['🐱', 10], ['🐶', 10], ['🐰', 20], ['🦊', 30], ['🐼', 40], ['🐯', 50], ['🦁', 60], ['🐸', 60], ['🐵', 70], ['🦄', 100], ['🐲', 120], ['🦅', 150], ['🐺', 150], ['🚀', 200], ['👑', 300], ['🧑‍🚀', 400], ['🏆', 500]];
@@ -694,6 +724,7 @@ function route() {
   else if (h === 'practice') viewWords('prac');
   else if (h === 'medals') viewMedals();
   else if (h === 'top') viewTop();
+  else if (h === 'mybooks') viewMyBooks();
   else if (h.startsWith('cert/')) viewCert(h.slice(5));
   else if (h === 'shop') viewShop();
   else viewHome();

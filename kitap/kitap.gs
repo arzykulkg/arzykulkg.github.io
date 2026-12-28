@@ -2,69 +2,155 @@
  * English Library — server (Google Apps Script).
  * Paste into the Google Sheet: Extensions → Apps Script. Set your teacher code below,
  * run setup() once, then Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
+ * Updating: paste the new code, keep your teacher code, then Deploy → Manage deployments → ✏️ Edit →
+ * Version: New version → Deploy (the web app URL stays the same).
  */
 const ADMIN = 'CHANGE-ME';   // teacher code for the Teacher Panel — change it before deploying
+const TZ_OFF = 6;            // school time zone, hours from UTC (Bishkek = +6)
+
+const H_STU = ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son', 'birlesti'];
+const H_EV = ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz'];
+const H_OD = ['id', 'sinif', 'kitap', 'son', 'olusturma', 'not'];
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
-  sheet_(ss, 'Students', ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son']);
-  sheet_(ss, 'Events', ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz']);
+  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD);
 }
 function sheet_(ss, name, head) {
   let sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < head.length) sh.getRange(1, 1, 1, head.length).setValues([head]);
   return sh;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return out_({ ok: true, app: 'English Library' }); }
+function doGet() { return out_({ ok: true, app: 'English Library', v: 2 }); }
+
+/* same person = same words in the name, in any order, ignoring case and accents */
+function norm_(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean).sort().join(' ');
+}
+function day_(iso) { const t = new Date(iso).getTime(); return isNaN(t) ? '' : new Date(t + TZ_OFF * 3600e3).toISOString().slice(0, 10); }
+function weekStart_() {
+  const loc = new Date(Date.now() + TZ_OFF * 3600e3);
+  const d = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), loc.getUTCDate()) - ((loc.getUTCDay() + 6) % 7) * 864e5;
+  return new Date(d - TZ_OFF * 3600e3);
+}
+const isDone_ = b => b && b.l && b.r && (b.q || 0) >= 3;
 
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents || '{}');
     const ss = SpreadsheetApp.getActive();
-    const S = sheet_(ss, 'Students', ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son']);
-    const E = sheet_(ss, 'Events', ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz']);
-    const rows = S.getDataRange().getValues();
+    const S = sheet_(ss, 'Students', H_STU), E = sheet_(ss, 'Events', H_EV), O = sheet_(ss, 'Odevler', H_OD);
+    const rows = S.getRange(1, 1, S.getLastRow(), H_STU.length).getValues();
     const find = kod => { for (let i = 1; i < rows.length; i++) if (String(rows[i][0]) === String(kod)) return i; return -1; };
+    const resolve = kod => {            // follow merges: an old code points to the account it was merged into
+      let i = find(String(kod || '').toUpperCase()), n = 0;
+      while (i > 0 && rows[i][8] && n++ < 10) { const j = find(rows[i][8]); if (j < 0) break; i = j; }
+      return i;
+    };
+    const admin = () => String(d.admin || '') === ADMIN && ADMIN !== 'CHANGE-ME';
+    const odevler = sinif => O.getDataRange().getValues().slice(1).filter(r => r[0] && (!sinif || String(r[1]) === String(sinif)))
+      .map(r => ({ id: String(r[0]), sinif: String(r[1]), kitap: String(r[2]), son: r[3] instanceof Date ? Utilities.formatDate(r[3], 'GMT+' + TZ_OFF, 'yyyy-MM-dd') : String(r[3]), not: String(r[5] || '') }));
     const now = new Date().toISOString();
 
     if (d.islem === 'kayit') {
       const ad = String(d.ad || '').trim().slice(0, 60), sinif = String(d.sinif || '').trim().slice(0, 20);
       if (ad.length < 2) return out_({ ok: false });
+      if (!d.yeni) {
+        const n = norm_(ad);
+        for (let i = 1; i < rows.length; i++) if (rows[i][0] && !rows[i][8] && String(rows[i][2]) === sinif && norm_(rows[i][1]) === n) return out_({ ok: false, err: 'exists' });
+      }
       let kod; do { kod = code_(); } while (find(kod) > 0);
-      S.appendRow([kod, ad, sinif, '🐣', '[]', 0, now, now]);
+      S.appendRow([kod, ad, sinif, '🐣', '[]', 0, now, now, '']);
       return out_({ ok: true, kod, ad, sinif });
     }
     if (d.islem === 'giris') {
-      const i = find(String(d.kod || '').toUpperCase()); if (i < 0) return out_({ ok: false });
-      const r = rows[i], kitap = books_(E.getDataRange().getValues(), r[0]);
-      return out_({ ok: true, kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], satin: JSON.parse(r[4] || '[]'), harcanan: Number(r[5]) || 0, ilerleme: kitap });
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      const r = rows[i], ev = E.getDataRange().getValues(), gunler = {};
+      ev.slice(1).forEach(x => { if (String(x[1]) === String(r[0])) gunler[day_(x[0])] = 1; });
+      return out_({ ok: true, kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], satin: JSON.parse(r[4] || '[]'), harcanan: Number(r[5]) || 0,
+        ilerleme: books_(ev, r[0]), gunler: Object.keys(gunler).filter(Boolean), odevler: odevler(r[2]),
+        yeniKod: String(r[0]) !== String(d.kod).toUpperCase() ? r[0] : null });
     }
     if (d.islem === 'kaydet') {
-      const i = find(d.kod); if (i < 0) return out_({ ok: false });
-      const ev = (d.olaylar || []).slice(0, 200).map(o => [o.zaman || now, d.kod, String(o.kitap || ''), String(o.tur || ''), Number(o.puan) || 0, Number(o.yildiz) || 0]);
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      const kod = rows[i][0];
+      const ev = (d.olaylar || []).slice(0, 200).map(o => [o.zaman || now, kod, String(o.kitap || ''), String(o.tur || ''), Number(o.puan) || 0, Number(o.yildiz) || 0]);
       if (ev.length) E.getRange(E.getLastRow() + 1, 1, ev.length, 6).setValues(ev);
       S.getRange(i + 1, 8).setValue(now);
-      return out_({ ok: true });
+      return out_({ ok: true, yeni: String(kod) !== String(d.kod) ? kod : null });
     }
     if (d.islem === 'profil') {
-      const i = find(d.kod); if (i < 0) return out_({ ok: false });
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
       S.getRange(i + 1, 4, 1, 3).setValues([[String(d.avatar || '🐣'), JSON.stringify(d.satin || []), Number(d.harcanan) || 0]]);
       return out_({ ok: true });
     }
+    if (d.islem === 'odevlerim') {
+      return out_({ ok: true, odevler: odevler(d.sinif) });
+    }
+    if (d.islem === 'tablo') {            // public weekly class race
+      const from = weekStart_().getTime(), ev = E.getDataRange().getValues().slice(1);
+      const by = {}; ev.forEach(r => { (by[r[1]] = by[r[1]] || []).push(r); });
+      const sinif = {}, top = [];
+      rows.slice(1).forEach(r => {
+        if (!r[0] || r[8]) return;
+        const list = (by[r[0]] || []).slice().sort((a, b) => new Date(a[0]) - new Date(b[0])), st = {};
+        let y = 0, k = 0;
+        list.forEach(x => {
+          const t = new Date(x[0]).getTime(), b = st[x[2]] = st[x[2]] || {}, was = isDone_(b);
+          if (x[3] === 'q') b.q = Math.max(b.q || 0, Number(x[4]) || 0); else if (x[3]) b[x[3]] = 1;
+          if (t >= from) { y += Number(x[5]) || 0; if (!was && isDone_(b)) k++; }
+        });
+        const c = String(r[2] || 'Other'), s = sinif[c] = sinif[c] || { sinif: c, yildiz: 0, kitap: 0, aktif: 0, ogrenci: 0 };
+        s.ogrenci++; s.yildiz += y; s.kitap += k; if (y > 0) s.aktif++;
+        if (y > 0) { const p = String(r[1]).trim().split(/\s+/); top.push({ ad: p[0] + (p[1] ? ' ' + p[1][0] + '.' : ''), sinif: c, avatar: r[3], yildiz: y, kitap: k }); }
+      });
+      top.sort((a, b) => b.yildiz - a.yildiz);
+      return out_({ ok: true, hafta: weekStart_().toISOString(), siniflar: Object.keys(sinif).map(k => sinif[k]).sort((a, b) => b.yildiz - a.yildiz), enIyi: top.slice(0, 10) });
+    }
+
+    /* ---------- teacher only ---------- */
+    if (!admin()) return out_({ ok: false });
     if (d.islem === 'panel') {
-      if (String(d.admin || '') !== ADMIN || ADMIN === 'CHANGE-ME') return out_({ ok: false });
       const ev = E.getDataRange().getValues().slice(1);
       const byKod = {};
       ev.forEach(r => { (byKod[r[1]] = byKod[r[1]] || []).push({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: Number(r[5]) || 0 }); });
-      const ogrenciler = rows.slice(1).filter(r => r[0]).map(r => {
+      const ogrenciler = rows.slice(1).filter(r => r[0] && !r[8]).map(r => {
         const list = byKod[r[0]] || [], kitap = {};
         list.forEach(o => { const b = kitap[o.k] = kitap[o.k] || {}; if (o.t === 'q') b.q = Math.max(b.q || 0, o.p); else if (o.t) b[o.t] = 1; });
         const yildiz = list.reduce((a, o) => a + o.y, 0) - (Number(r[5]) || 0);
         return { kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], yildiz, kitap, son: r[7], olaylar: list };
       });
-      return out_({ ok: true, ogrenciler });
+      return out_({ ok: true, v: 2, ogrenciler, odevler: odevler('') });
+    }
+    if (d.islem === 'birlestir') {        // move everything from account "kaynak" into account "hedef"
+      const a = find(String(d.kaynak || '')), b = find(String(d.hedef || ''));
+      if (a < 0 || b < 0 || a === b || rows[a][8] || rows[b][8]) return out_({ ok: false, err: 'bad' });
+      const n = E.getLastRow() - 1;
+      if (n > 0) {
+        const col = E.getRange(2, 2, n, 1).getValues();
+        let ch = false; col.forEach(c => { if (String(c[0]) === String(rows[a][0])) { c[0] = rows[b][0]; ch = true; } });
+        if (ch) E.getRange(2, 2, n, 1).setValues(col);
+      }
+      const satin = JSON.parse(rows[b][4] || '[]'); JSON.parse(rows[a][4] || '[]').forEach(x => { if (satin.indexOf(x) < 0) satin.push(x); });
+      S.getRange(b + 1, 5, 1, 2).setValues([[JSON.stringify(satin), (Number(rows[b][5]) || 0) + (Number(rows[a][5]) || 0)]]);
+      S.getRange(a + 1, 9).setValue(rows[b][0]);
+      return out_({ ok: true });
+    }
+    if (d.islem === 'odev_ekle') {
+      const sinif = String(d.sinif || '').trim(), kitap = String(d.kitap || '').trim();
+      if (!sinif || !kitap) return out_({ ok: false });
+      const id = Utilities.getUuid().slice(0, 8);
+      O.appendRow([id, sinif, kitap, String(d.son || ''), now, String(d.not || '').slice(0, 200)]);
+      return out_({ ok: true, id });
+    }
+    if (d.islem === 'odev_sil') {
+      const v = O.getDataRange().getValues();
+      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(d.id)) O.deleteRow(i + 1);
+      return out_({ ok: true });
     }
     return out_({ ok: false, err: 'unknown' });
   } catch (x) {

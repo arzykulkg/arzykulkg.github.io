@@ -4,6 +4,7 @@ const API = 'https://script.google.com/macros/s/AKfycbwx4geY_uqhmL9QljC5MXo93NKG
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const LV_NAME = { A1: 'Starter', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper-Int.', C1: 'Advanced', C2: 'Mastery' };
 const STAR = { l: 5, r: 5, qPer: 2 };
+const CLASSES = ['7-A', '7-B', '8-A', '8-B', '9-A', '10-A', '11-A'];
 const view = document.getElementById('view');
 const pop = document.getElementById('pop');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +12,7 @@ const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const cache = {}, DICT = {};
+const cache = {}, DICT = {}, DLV = {};
 let user = LS.get('kt_user', null);
 let prog = LS.get('kt_prog', {});
 
@@ -20,7 +21,7 @@ async function loadLevel(l) {
   if (cache[l]) return cache[l];
   try { const r = await fetch('books/' + l.toLowerCase() + '.json?v=10'); cache[l] = r.ok ? await r.json() : []; }
   catch (e) { cache[l] = []; }
-  cache[l].forEach(b => { for (const k in (b.g || {})) if (!DICT[k]) DICT[k] = b.g[k]; });
+  cache[l].forEach(b => { for (const k in (b.g || {})) { if (!DICT[k]) DICT[k] = b.g[k]; if (!DLV[k]) DLV[k] = l; } });
   return cache[l];
 }
 async function findBook(id) { return (await loadLevel(id.slice(0, 2).toUpperCase())).find(b => b.id === id); }
@@ -33,13 +34,17 @@ const isDone = p => p && p.l && p.r && (p.q || 0) >= 3;
 function updHead() {
   const h = document.getElementById('me');
   if (!h) return;
-  h.innerHTML = user ? '<a href="#shop" class="av">' + esc(user.avatar || '🐣') + '</a><a href="#shop" class="st">⭐ ' + totalStars() + '</a>' : '';
+  const sk = user ? streakInfo().cur : 0;
+  h.innerHTML = user ? (sk ? '<a href="#medals" class="fire" title="Days in a row">🔥 ' + sk + '</a>' : '') + '<a href="#shop" class="av">' + esc(user.avatar || '🐣') + '</a><a href="#shop" class="st">⭐ ' + totalStars() + '</a>' : '';
   const wc = document.getElementById('wc'); if (wc) wc.textContent = Object.keys(learn()).length || '';
 }
+let toastQ = Promise.resolve();
 function toast(html) {
-  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
-  document.body.appendChild(t); setTimeout(() => t.classList.add('on'), 20);
-  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 400); }, 2600);
+  toastQ = toastQ.then(() => new Promise(done => {
+    const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
+    document.body.appendChild(t); setTimeout(() => t.classList.add('on'), 20);
+    setTimeout(() => { t.classList.remove('on'); setTimeout(() => { t.remove(); done(); }, 400); }, 2400);
+  }));
 }
 function award(id, tur, puan) {
   const p = prog[id] = prog[id] || {};
@@ -49,8 +54,50 @@ function award(id, tur, puan) {
   LS.set('kt_prog', prog);
   queue({ kitap: id, tur, puan: puan || 0, yildiz: gain, zaman: new Date().toISOString() });
   if (gain > 0) toast('<b>+' + gain + ' ⭐</b><span>Well done!</span>');
-  updHead();
+  if (addDay()) { const c = streakInfo().cur; if (c >= 2) toast('<b>🔥 ' + c + '</b><span>' + c + ' days in a row!</span>'); }
+  updHead(); checkMedals();
   return gain;
+}
+
+/* ---------- streak (days in a row) ---------- */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const days = () => LS.get('kt_days', []);
+function addDay() { const t = today(), D = days(); if (D.includes(t)) return false; D.push(t); LS.set('kt_days', D); return true; }
+const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+function streakInfo() {
+  const set = new Set(days().map(dayNum)), t = dayNum(today());
+  let cur = 0, x = set.has(t) ? t : t - 1; while (set.has(x)) { cur++; x--; }
+  let best = 0, run = 0, prev = null; [...set].sort((a, b) => a - b).forEach(v => { run = prev !== null && v === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = v; });
+  return { cur, best, today: set.has(t) };
+}
+
+/* ---------- medals ---------- */
+const MEDALS = [
+  ...[[1, '🥉', 'First book'], [5, '📗', '5 books'], [10, '📘', '10 books'], [25, '📙', '25 books'], [50, '🏅', '50 books'], [100, '🥈', '100 books'], [200, '🥇', '200 books'], [300, '🏆', '300 books']]
+    .map(([n, ico, t]) => ({ id: 'b' + n, ico, t, d: 'Finish ' + (n > 1 ? n + ' books' : 'your first book') + ' (Listen + Read + Quiz)', f: s => s.done, n })),
+  ...[[100, '⭐'], [500, '🌟'], [1000, '💫'], [2500, '✨']].map(([n, ico]) => ({ id: 's' + n, ico, t: n + ' stars', d: 'Earn ' + n + ' stars', f: s => s.earned, n })),
+  ...[3, 7, 14, 30].map(n => ({ id: 'd' + n, ico: '🔥', t: n + '-day streak', d: 'Read on ' + n + ' days in a row', f: s => s.best, n })),
+  ...[5, 20, 50].map(n => ({ id: 'p' + n, ico: '🎯', t: n + ' perfect quizzes', d: 'Get 5/5 in ' + n + ' quizzes', f: s => s.perfect, n })),
+  ...[25, 100, 300].map(n => ({ id: 'w' + n, ico: '🧠', t: n + ' words', d: 'Learn ' + n + ' words (practise them or mark “I know it”)', f: s => s.known, n })),
+  ...LEVELS.map(l => ({ id: 'L' + l, ico: '👑', t: l + ' Champion', d: 'Finish every book in level ' + l + ' (' + LV_NAME[l] + ')', lvl: l }))
+];
+async function medalState() {
+  const vals = Object.values(prog), st = streakInfo();
+  const s = { done: vals.filter(isDone).length, earned: vals.reduce((a, p) => a + bookStars(p), 0), perfect: vals.filter(p => (p.q || 0) >= 5).length, best: st.best, known: known().length };
+  for (const l of LEVELS) await loadLevel(l);
+  return MEDALS.map(m => {
+    let v, n; if (m.lvl) { n = cache[m.lvl].length; v = cache[m.lvl].filter(b => isDone(prog[b.id])).length; } else { v = m.f(s); n = m.n; }
+    return { ...m, v: Math.min(v, n), n, got: n > 0 && v >= n };
+  });
+}
+async function checkMedals(quiet) {
+  if (!user) return [];
+  const first = localStorage.getItem('kt_medals') === null, seen = LS.get('kt_medals', {}), ms = await medalState();
+  let ch = first;
+  ms.forEach(m => { if (m.got && !seen[m.id]) { seen[m.id] = today(); ch = true; if (!quiet && !first) toast('<b>' + m.ico + '</b><span>New medal: ' + esc(m.t) + '!</span>'); } });
+  if (ch) LS.set('kt_medals', seen);
+  return ms;
 }
 
 /* ---------- sync ---------- */
@@ -59,14 +106,30 @@ async function api(islem, ek) {
   const r = await fetch(API, { method: 'POST', body: JSON.stringify({ islem, ...ek }) });
   return r.json();
 }
-function queue(ev) { const q = LS.get('kt_queue', []); q.push(ev); LS.set('kt_queue', q); flush(); }
+/* every student's unsent results are kept under their own code, so logging out or switching students never loses them */
+const QK = k => 'kt_queue:' + k;
+(function () { const old = LS.get('kt_queue', null); if (old && old.length && user) LS.set(QK(user.kod), LS.get(QK(user.kod), []).concat(old)); localStorage.removeItem('kt_queue'); })();
+function queue(ev) { if (!user) return; const q = LS.get(QK(user.kod), []); q.push(ev); LS.set(QK(user.kod), q); flush(); }
+const pending = () => user ? LS.get(QK(user.kod), []).length : 0;
 let flushing = false;
 async function flush() {
-  if (!online() || flushing) return;
-  const q = LS.get('kt_queue', []); if (!q.length) return;
+  if (!API || flushing) return;
   flushing = true;
-  try { const r = await api('kaydet', { kod: user.kod, olaylar: q }); if (r.ok) LS.set('kt_queue', LS.get('kt_queue', []).slice(q.length)); }
-  catch (e) {} finally { flushing = false; }
+  try {
+    for (const key of Object.keys(localStorage).filter(k => k.startsWith('kt_queue:'))) {
+      const kod = key.slice(9); if (kod.startsWith('L-')) continue;
+      const q = LS.get(key, []); if (!q.length) { localStorage.removeItem(key); continue; }
+      let r; try { r = await api('kaydet', { kod, olaylar: q }); } catch (e) { break; }
+      if (!r.ok) continue;
+      const rest = LS.get(key, []).slice(q.length); if (rest.length) LS.set(key, rest); else localStorage.removeItem(key);
+      if (r.yeni && user && user.kod === kod) switchCode(r.yeni);
+    }
+  } finally { flushing = false; }
+}
+function switchCode(k) {     // the teacher merged this account into another one
+  const old = user.kod; if (old === k) return;
+  const q = LS.get(QK(old), []); if (q.length) LS.set(QK(k), LS.get(QK(k), []).concat(q)); localStorage.removeItem(QK(old));
+  user.kod = k; LS.set('kt_user', user); LS.set('kt_newcode', 2);
 }
 function saveProfile() { LS.set('kt_user', user); if (online()) api('profil', { kod: user.kod, avatar: user.avatar, satin: user.satin, harcanan: user.harcanan }).catch(() => {}); updHead(); }
 
@@ -183,22 +246,32 @@ function viewLogin() {
   view.innerHTML = '<section class="login"><div class="logo">🚀📚</div><h1>English Library</h1>' +
     '<p class="sub">Listen · Read · Take the quiz · Collect stars!</p>' +
     '<div class="box"><h2>New student</h2><input id="ad" placeholder="Your first and last name" maxlength="60" autocomplete="name">' +
-    '<select id="sn" aria-label="Your class"><option value="">Choose your class…</option><option>7-A</option><option>7-B</option><option>8-A</option><option>8-B</option><option>9-A</option><option>10-A</option><option>11-A</option><option value="Other">Other</option></select>' +
+    '<select id="sn" aria-label="Your class"><option value="">Choose your class…</option>' + CLASSES.map(c => '<option>' + c + '</option>').join('') + '<option value="Other">Other</option></select>' +
     '<button id="new" class="btn big">Start 🚀</button><p id="e1" class="err"></p></div>' +
     '<div class="box"><h2>I have a code</h2><input id="kd" placeholder="Your code, e.g. K7P2QX" maxlength="8" autocapitalize="characters" style="text-transform:uppercase">' +
     '<button id="in" class="btn sec big">Log in</button><p id="e2" class="err"></p></div>' +
     '<p class="tl"><a href="#ogretmen">👩‍🏫 For teachers</a></p></section>';
-  document.getElementById('new').onclick = async e => {
+  let yeni = false;
+  const nb = document.getElementById('new');
+  nb.onclick = async () => {
     const ad = document.getElementById('ad').value.trim(), sn = document.getElementById('sn').value.trim();
     const er = document.getElementById('e1');
     if (ad.length < 2) { er.textContent = 'Enter your name.'; return; }
     if (!sn) { er.textContent = 'Choose your class.'; return; }
-    e.target.disabled = true; e.target.textContent = '…';
+    nb.disabled = true; nb.textContent = '…';
     try {
-      if (API) { const r = await api('kayit', { ad, sinif: sn }); if (!r.ok) throw 0; user = { kod: r.kod, ad: r.ad, sinif: r.sinif, avatar: '🐣', satin: [], harcanan: 0 }; }
+      if (API) {
+        const r = await api('kayit', { ad, sinif: sn, yeni });
+        if (r.err === 'exists') {
+          er.innerHTML = 'You are already registered in ' + esc(sn) + '! Log in with your code below — then you keep all your stars and books. Forgot your code? Ask your teacher.<br><button id="dif" class="btn sec sm">I am a different student with the same name</button>';
+          document.getElementById('dif').onclick = () => { yeni = true; nb.click(); };
+          document.getElementById('kd').focus(); nb.disabled = false; nb.textContent = 'Start 🚀'; return;
+        }
+        if (!r.ok) throw 0; user = { kod: r.kod, ad: r.ad, sinif: r.sinif, avatar: '🐣', satin: [], harcanan: 0 };
+      }
       else user = { kod: 'L-' + Math.random().toString(36).slice(2, 8).toUpperCase(), ad, sinif: sn, avatar: '🐣', satin: [], harcanan: 0 };
       LS.set('kt_user', user); LS.set('kt_newcode', 1); flush(); location.hash = '#'; route();
-    } catch (x) { er.textContent = 'No connection. Please try again.'; e.target.disabled = false; e.target.textContent = 'Start 🚀'; }
+    } catch (x) { er.textContent = 'No connection. Please try again.'; nb.disabled = false; nb.textContent = 'Start 🚀'; }
   };
   document.getElementById('in').onclick = async e => {
     const kod = document.getElementById('kd').value.trim().toUpperCase(); const er = document.getElementById('e2');
@@ -209,7 +282,10 @@ function viewLogin() {
       const r = await api('giris', { kod }); if (!r.ok) { er.textContent = 'This code does not exist.'; e.target.disabled = false; e.target.textContent = 'Log in'; return; }
       user = { kod: r.kod, ad: r.ad, sinif: r.sinif, avatar: r.avatar, satin: r.satin, harcanan: r.harcanan };
       for (const k in r.ilerleme) { const a = prog[k] = prog[k] || {}, b = r.ilerleme[k]; if (b.l) a.l = 1; if (b.r) a.r = 1; if (b.q) a.q = Math.max(a.q || 0, b.q); }
-      LS.set('kt_user', user); LS.set('kt_prog', prog); location.hash = '#'; route();
+      if (r.gunler) LS.set('kt_days', [...new Set(days().concat(r.gunler))]);
+      if (r.odevler) LS.set('kt_odev', r.odevler);
+      if (r.yeniKod) LS.set('kt_newcode', 2);
+      LS.set('kt_user', user); LS.set('kt_prog', prog); await checkMedals(true); flush(); location.hash = '#'; route();
     } catch (x) { er.textContent = 'No connection.'; e.target.disabled = false; e.target.textContent = 'Log in'; }
   };
 }
@@ -220,10 +296,14 @@ async function viewHome() {
   let rec = LEVELS.find(l => { const s = stat(l); return s.n && s.d / s.n < 0.7; }) || 'C2';
   const lv = LS.get('kt_lv', rec);
   let banner = '';
-  if (LS.get('kt_newcode', 0)) banner = '<div class="code">🔑 Your code: <b>' + esc(user.kod) + '</b><br><small>Write it down! Use this code to log in on another phone.</small><button id="okc" class="btn sm">Done ✓</button></div>';
+  const nc = LS.get('kt_newcode', 0);
+  if (nc) banner = '<div class="code">' + (nc === 2 ? '🔗 Your teacher joined your two accounts into one. All your stars and books are here.<br>' : '') + '🔑 Your code' + (nc === 2 ? ' is now' : '') + ': <b>' + esc(user.kod) + '</b><br><small>Write it down! Use this code to log in on another phone.</small><button id="okc" class="btn sm">Done ✓</button></div>';
+  const sk = streakInfo();
   view.innerHTML = banner +
     '<section class="hello"><div class="bigav">' + esc(user.avatar) + '</div><div><h1>Hi, ' + esc(user.ad.split(' ')[0]) + '!</h1>' +
-    '<p>⭐ ' + totalStars() + ' stars · ✅ ' + Object.values(prog).filter(isDone).length + ' books finished</p></div></section>' +
+    '<p>⭐ ' + totalStars() + ' stars · ✅ ' + Object.values(prog).filter(isDone).length + ' books finished</p>' +
+    '<p class="streak">' + (sk.cur ? '🔥 <b>' + sk.cur + '</b> day' + (sk.cur > 1 ? 's' : '') + ' in a row' + (sk.today ? ' · done for today ✓' : ' · read today to keep it!') : '🔥 Read today to start a streak!') + ' <a href="#medals">🏅 My medals</a></p></div></section>' +
+    '<div id="hw"></div><div id="race"></div>' +
     '<div class="lvmap">' + LEVELS.map(l => { const s = stat(l); const pc = s.n ? Math.round(s.d / s.n * 100) : 0;
       return '<button class="lvb' + (l === lv ? ' on' : '') + (l === rec ? ' rec' : '') + '" data-l="' + l + '"><b>' + l + '</b><small>' + LV_NAME[l] + '</small><span class="bar"><span style="width:' + pc + '%"></span></span><small>' + s.d + '/' + s.n + (l === rec ? ' · 🚀' : '') + '</small></button>';
     }).join('') + '</div>' +
@@ -231,6 +311,66 @@ async function viewHome() {
     '<div class="list">' + all[lv].map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + acts(prog[b.id]) + '<small>⭐ ' + bookStars(prog[b.id]) + '/20</small></div></a>').join('') + '</div>';
   const okc = document.getElementById('okc'); if (okc) okc.onclick = () => { LS.set('kt_newcode', 0); viewHome(); };
   view.querySelectorAll('.lvb').forEach(b => b.onclick = () => { LS.set('kt_lv', b.dataset.l); viewHome(); });
+  drawHomework(); drawRace();
+}
+
+/* ---------- homework from the teacher ---------- */
+let hwAt = 0;
+async function drawHomework() {
+  const box = () => document.getElementById('hw');
+  const render = async () => {
+    const el = box(); if (!el) return;
+    const list = LS.get('kt_odev', []).filter(o => o.sinif === user.sinif).sort((a, b) => String(a.son).localeCompare(String(b.son)));
+    if (!list.length) { el.innerHTML = ''; return; }
+    const t = today(), items = [];
+    for (const o of list) {
+      const b = await findBook(o.kitap); if (!b) continue;
+      const p = prog[b.id], d = isDone(p), late = !d && o.son && o.son < t;
+      items.push('<a class="hwi' + (d ? ' ok' : late ? ' late' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<span class="hwt"><b>' + esc(b.t) + '</b><small>' + b.l + (o.son ? ' · until ' + esc(fmtDay(o.son)) : '') + (o.not ? ' · ' + esc(o.not) : '') + '</small>' + acts(p) + '</span><span class="hws">' + (d ? '✅' : late ? '⏰ Late' : '📌') + '</span></a>');
+    }
+    if (box()) box().innerHTML = '<section class="card hwbox"><h2>📌 Homework from your teacher</h2>' + items.join('') + '</section>';
+  };
+  await render();
+  if (online() && Date.now() - hwAt > 120000) {
+    try { const r = await api('odevlerim', { sinif: user.sinif }); if (r.ok) { hwAt = Date.now(); LS.set('kt_odev', r.odevler || []); await render(); } } catch (e) {}
+  }
+}
+const fmtDay = s => { const [y, m, d] = String(s).split('-'); return d && m ? d + '.' + m : s; };
+
+/* ---------- class race (this week) ---------- */
+let raceCache = null;
+async function drawRace() {
+  if (!online()) return;
+  let r = raceCache && Date.now() - raceCache.t < 120000 ? raceCache.r : null;
+  if (!r) { try { r = await api('tablo', {}); } catch (e) { return; } if (!r.ok) return; raceCache = { t: Date.now(), r }; }
+  const el = document.getElementById('race'); if (!el) return;
+  const cl = (r.siniflar || []).filter(c => c.ogrenci > 0), max = Math.max(1, ...cl.map(c => c.yildiz));
+  if (!cl.length) return;
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+  el.innerHTML = '<section class="card race"><h2>🏁 Class race · this week</h2><p class="hint">Every star you earn this week helps your class. The race starts again every Monday.</p>' +
+    cl.map((c, i) => '<div class="rr' + (c.sinif === user.sinif ? ' me' : '') + '"><span class="rn">' + medal(i) + ' ' + esc(c.sinif) + '</span><span class="rb"><span style="width:' + Math.round(c.yildiz / max * 100) + '%"></span></span><span class="rv">⭐ ' + c.yildiz + '<small>' + c.kitap + ' 📚 · ' + c.aktif + '/' + c.ogrenci + ' 👤</small></span></div>').join('') +
+    ((r.enIyi || []).length ? '<h3>🌟 Top readers this week</h3><div class="top5">' + r.enIyi.slice(0, 5).map((s, i) => '<div class="tr5"><span>' + medal(i) + '</span><span class="ta">' + esc(s.avatar || '🐣') + '</span><b>' + esc(s.ad) + '</b><small>' + esc(s.sinif) + '</small><span class="tv">⭐ ' + s.yildiz + '</span></div>').join('') + '</div>' : '') +
+    '</section>';
+}
+
+/* ---------- medals & certificates ---------- */
+async function viewMedals() {
+  const ms = await checkMedals(), seen = LS.get('kt_medals', {}), got = ms.filter(m => m.got).length, sk = streakInfo();
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>🏅 My medals</h1><p>' + got + ' of ' + ms.length + ' medals · 🔥 ' + sk.cur + ' days in a row now · best: ' + sk.best + '</p></div>' +
+    '<div class="medals">' + ms.map(m => '<div class="md' + (m.got ? ' got' : '') + '"><span class="mi">' + m.ico + '</span><b>' + esc(m.t) + '</b><small>' + esc(m.d) + '</small>' +
+      (m.got ? '<small class="mdd">✓ ' + esc(seen[m.id] ? fmtDate(seen[m.id]) : '') + '</small><a class="btn sm" href="#cert/' + m.id + '">🖨 Certificate</a>' : '<span class="bar"><span style="width:' + Math.round(m.v / m.n * 100) + '%"></span></span><small>' + m.v + ' / ' + m.n + '</small>') + '</div>').join('') + '</div>';
+}
+const fmtDate = s => { const [y, m, d] = String(s).split('-'); return d ? d + '.' + m + '.' + y : s; };
+async function viewCert(id) {
+  const ms = await checkMedals(true), m = ms.find(x => x.id === id);
+  if (!m || !m.got) { view.innerHTML = '<a class="back" href="#medals">← Medals</a><p>This medal is not earned yet.</p>'; return; }
+  const seen = LS.get('kt_medals', {});
+  view.innerHTML = '<p class="noprint"><a class="back" href="#medals">← Medals</a> <button id="pr" class="btn">🖨 Print / Save as PDF</button></p>' +
+    '<div class="cert"><div class="cin"><img class="clogo" src="logo.png" alt="Indigo Prime Academy"><div class="cs">English Library · Indigo Prime Academy</div><h1>Certificate of Achievement</h1><p class="cp">This certificate is proudly presented to</p>' +
+    '<div class="cn">' + esc(user.ad) + '</div><p class="cp">' + (user.sinif && user.sinif !== 'Other' ? 'Class ' + esc(user.sinif) + ' · ' : '') + 'for earning the medal</p>' +
+    '<div class="cm"><span>' + m.ico + '</span>' + esc(m.t) + '</div><p class="cp">' + esc(m.d) + '</p>' +
+    '<div class="cf"><div><b>' + esc(fmtDate(seen[id] || today())) + '</b><small>Date</small></div><div class="sig"><b>Kamalidin Hodjaev</b><small>English teacher</small></div></div></div></div>';
+  document.getElementById('pr').onclick = () => print();
 }
 
 async function viewBook(id) {
@@ -310,70 +450,200 @@ function viewShop() {
     if (totalStars() < c) { toast('<b>Not enough ⭐</b><span>Read more books!</span>'); return; }
     user.satin.push(e); user.harcanan = (user.harcanan || 0) + c; user.avatar = e; saveProfile(); toast('<b>' + e + '</b><span>It’s yours!</span>'); viewShop();
   });
-  document.getElementById('out').onclick = () => { if (!confirm('Log out? Have you written down your code: ' + user.kod)) return; localStorage.removeItem('kt_user'); localStorage.removeItem('kt_prog'); localStorage.removeItem('kt_queue'); user = null; prog = {}; location.hash = '#'; route(); };
+  document.getElementById('out').onclick = async () => {
+    await flush(); const p = pending();
+    const msg = (p ? '⚠️ ' + p + ' of your newest result' + (p > 1 ? 's are' : ' is') + ' not sent yet (no internet). Nothing is lost: it stays on this phone and is sent automatically next time this phone is online and the app is open.\n\n' : '') +
+      'Log out? Have you written down your code: ' + user.kod;
+    if (!confirm(msg)) return;
+    ['kt_user', 'kt_prog', 'kt_days', 'kt_medals', 'kt_odev', 'kt_newcode'].forEach(k => localStorage.removeItem(k));
+    user = null; prog = {}; location.hash = '#'; route();
+  };
 }
 
-function viewWords() {
+function viewWords(tab) {
+  tab = tab || 'list';
   const L = learn(), K = known(), keys = Object.keys(L);
-  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>My words</h1></div><div class="stats"><div><b>' + keys.length + '</b>to learn</div><div><b>' + K.length + '</b>words I know</div></div>' +
-    (keys.length ? '<div class="fc" id="fc"></div>' : '') + '<div class="wl">' + (keys.length ? keys.map(k => '<div class="wi"><button class="ib sp" data-k="' + esc(k) + '">🔊</button><div class="wt"><b>' + esc(k) + '</b><div>🇹🇷 ' + esc(L[k].tr) + ' · 🇷🇺 ' + esc(L[k].ru) + ' · 🇰🇬 ' + esc(L[k].ky) + '</div></div><button class="ib ok" data-k="' + esc(k) + '">✅</button><button class="ib rm" data-k="' + esc(k) + '">✕</button></div>').join('') : '<p class="empty">No words yet. While reading, tap a word and press “+ Learn”.</p>') + '</div>';
+  view.innerHTML = '<a class="back" href="#">← Books</a><div class="hero"><h1>📝 My words</h1></div><div class="stats"><div><b>' + keys.length + '</b>to learn</div><div><b>' + K.length + '</b>words I know</div></div>' +
+    '<div class="tabs"><a class="tb2' + (tab === 'list' ? ' on' : '') + '" href="#words">📋 Word list</a><a class="tb2' + (tab === 'prac' ? ' on' : '') + '" href="#practice">🎯 Practice</a></div><div id="wv"></div>';
+  if (tab === 'prac') { practice(); return; }
+  document.getElementById('wv').innerHTML = '<div class="wl">' + (keys.length ? keys.map(k => '<div class="wi"><button class="ib sp" data-k="' + esc(k) + '">🔊</button><div class="wt"><b>' + esc(k) + '</b><div>🇹🇷 ' + esc(L[k].tr) + ' · 🇷🇺 ' + esc(L[k].ru) + ' · 🇰🇬 ' + esc(L[k].ky) + '</div></div><button class="ib ok" data-k="' + esc(k) + '" title="I know it">✅</button><button class="ib rm" data-k="' + esc(k) + '" title="Remove">✕</button></div>').join('') : '<p class="empty">No words yet. While reading, tap a word and press “+ Learn”.</p>') + '</div>';
   view.querySelectorAll('.sp').forEach(b => b.onclick = () => say(b.dataset.k));
-  view.querySelectorAll('.wi .ok').forEach(b => b.onclick = () => { const L2 = learn(); delete L2[b.dataset.k]; LS.set('kt_learn', L2); const K2 = known(); if (!K2.includes(b.dataset.k)) K2.push(b.dataset.k); LS.set('kt_known', K2); updHead(); viewWords(); });
+  view.querySelectorAll('.wi .ok').forEach(b => b.onclick = () => { markKnown(b.dataset.k); viewWords(); });
   view.querySelectorAll('.rm').forEach(b => b.onclick = () => { const L2 = learn(); delete L2[b.dataset.k]; LS.set('kt_learn', L2); updHead(); viewWords(); });
-  if (keys.length) { const fc = document.getElementById('fc'); const next = () => { const k = keys[Math.floor(Math.random() * keys.length)]; fc.innerHTML = '<div class="hint">Test yourself</div><div class="big">' + esc(k) + '</div><div id="ans" hidden><p>🇹🇷 ' + esc(L[k].tr) + '<br>🇷🇺 ' + esc(L[k].ru) + '<br>🇰🇬 ' + esc(L[k].ky) + '</p></div><button class="btn sec" id="show">Show meaning</button> <button class="btn" id="nx">Next →</button>'; document.getElementById('show').onclick = () => { document.getElementById('ans').hidden = false; say(k); }; document.getElementById('nx').onclick = next; }; next(); }
+}
+function markKnown(k) { const L = learn(); delete L[k]; LS.set('kt_learn', L); const K = known(); if (!K.includes(k)) K.push(k); LS.set('kt_known', K); const B = LS.get('kt_wbox', {}); delete B[k]; LS.set('kt_wbox', B); updHead(); checkMedals(); }
+
+/* word practice: 3 kinds of questions, a word is learned after 3 correct answers in a row */
+async function practice() {
+  const wv = document.getElementById('wv');
+  if (!Object.keys(learn()).length) { wv.innerHTML = '<p class="empty">Add some words first: while reading, tap a word and press “+ Learn”. Then practise them here.</p>'; return; }
+  wv.innerHTML = '<p class="hint">Loading…</p>';
+  for (const l of LEVELS) await loadLevel(l);
+  const LN = { ky: '🇰🇬 KY', ru: '🇷🇺 RU', tr: '🇹🇷 TR' };
+  let lang = LS.get('kt_wlang', 'ky'), n = 0, ok = 0, mastered = [];
+  const TOTAL = 10;
+  const meanOf = (k, L) => (L[k] && L[k][lang]) || (DICT[k] ? split3(DICT[k])[lang] : '');
+  const pickOthers = (k, need, L, kind) => {
+    // wrong answers come first from the student's own words, then from dictionary words of the levels they read
+    const lv = new Set([LS.get('kt_lv', 'A1'), ...Object.keys(prog).map(id => id.slice(0, 2).toUpperCase())]);
+    const pool = [...new Set([...shuffle(Object.keys(L)), ...shuffle(known()), ...shuffle(Object.keys(DICT).filter(w => lv.has(DLV[w]) && w.length <= k.length + 4))])]
+      .filter(w => w !== k && meanOf(w, L) && meanOf(w, L) !== meanOf(k, L));
+    const out = []; for (const w of pool) { if (out.length >= need) break; if (kind === 'm' && out.some(x => meanOf(x, L) === meanOf(w, L))) continue; out.push(w); }
+    return out;
+  };
+  const next = () => {
+    const L = learn(), keys = Object.keys(L).filter(k => meanOf(k, L));
+    if (n >= TOTAL || !keys.length) {
+      wv.innerHTML = '<div class="qend"><div class="big">' + (ok >= n * 0.8 ? '🏆 Excellent!' : ok >= n / 2 ? '👏 Good job!' : '💪 Keep practising!') + '</div><p class="score">' + ok + ' / ' + n + '</p>' +
+        (mastered.length ? '<p class="hint">🎉 You learned: <b>' + mastered.map(esc).join(', ') + '</b></p>' : '') +
+        '<p><button id="pa" class="btn">↻ Practise again</button> <a class="btn sec" href="#words">📋 Word list</a></p></div>';
+      document.getElementById('pa').onclick = () => practice(); updHead(); return;
+    }
+    const B = LS.get('kt_wbox', {});
+    const w8 = keys.flatMap(k => Array(4 - Math.min(3, B[k] || 0)).fill(k));      // weaker words come more often
+    const k = w8[Math.floor(Math.random() * w8.length)], kind = ['m', 'w', 'a'][Math.floor(Math.random() * 3)];
+    const opts = shuffle([k, ...pickOthers(k, 3, L, kind)]);
+    const label = x => kind === 'm' ? meanOf(x, L) : x;
+    const q = kind === 'm' ? 'What does this word mean?<div class="pqw">' + esc(k) + ' <button class="spk2" id="ps">🔊</button></div>'
+      : kind === 'w' ? 'Which English word means…<div class="pqw">' + esc(meanOf(k, L)) + '</div>'
+      : 'Listen and choose the word<div class="pqw"><button class="btn" id="ps">🔊 Listen</button></div>';
+    wv.innerHTML = '<div class="quiz"><div class="plang">' + Object.keys(LN).map(c => '<button data-l="' + c + '" class="' + (c === lang ? 'on' : '') + '">' + LN[c] + '</button>').join('') + '</div>' +
+      '<div class="qn">' + Array.from({ length: TOTAL }, (_, i) => '<i class="' + (i < n ? 'd' : i === n ? 'c' : '') + '"></i>').join('') + '</div>' +
+      '<h2>' + q + '</h2><div class="opts">' + opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + esc(label(o)) + '</button>').join('') + '</div><div id="fb"></div>' +
+      '<p class="hint">' + '●'.repeat(Math.min(3, B[k] || 0)) + '○'.repeat(3 - Math.min(3, B[k] || 0)) + ' — 3 correct answers in a row and the word is learned.</p></div>';
+    wv.querySelectorAll('.plang button').forEach(b => b.onclick = () => { lang = b.dataset.l; LS.set('kt_wlang', lang); next(); });
+    const ps = document.getElementById('ps'); if (ps) ps.onclick = () => { speechSynthesis.cancel(); say(k); };
+    if (kind !== 'w') say(k);
+    wv.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
+      const pick = opts[+btn.dataset.i], good = pick === k, B2 = LS.get('kt_wbox', {});
+      wv.querySelectorAll('.opt').forEach((x, i) => { x.disabled = true; if (opts[i] === k) x.classList.add('right'); });
+      n++;
+      if (good) { ok++; B2[k] = (B2[k] || 0) + 1; } else { btn.classList.add('wrong'); B2[k] = 0; }
+      LS.set('kt_wbox', B2);
+      let extra = '';
+      if (good && B2[k] >= 3) { markKnown(k); mastered.push(k); extra = ' 🎉 You learned “' + esc(k) + '”!'; }
+      document.getElementById('fb').innerHTML = '<p class="fbm ' + (good ? 'g' : 'r') + '">' + (good ? '✓ Correct!' + extra : '✗ It is: ' + esc(k) + ' — ' + esc(meanOf(k, L))) + '</p><button id="nx" class="btn big">Next →</button>';
+      if (kind === 'w' && good) say(k);
+      document.getElementById('nx').onclick = next;
+    });
+  };
+  next();
 }
 
 /* ---------- teacher ---------- */
-async function viewTeacher() {
+const normName = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean).sort().join(' ');
+async function viewTeacher(sub) {
   const adm = LS.get('kt_admin', '');
   if (!API) { view.innerHTML = '<a class="back" href="#">← Back</a><div class="hero"><h1>👩‍🏫 Teacher Panel</h1><p>The server is not connected yet.</p></div>'; return; }
   if (!adm) {
     view.innerHTML = '<a class="back" href="#">← Back</a><section class="login"><div class="box"><h2>👩‍🏫 Teacher code</h2><input id="ak" type="password" placeholder="Teacher code"><button id="ago" class="btn big">Log in</button><p id="ae" class="err"></p></div></section>';
-    document.getElementById('ago').onclick = async () => { const k = document.getElementById('ak').value.trim(); try { const r = await api('panel', { admin: k }); if (!r.ok) { document.getElementById('ae').textContent = 'Wrong code.'; return; } LS.set('kt_admin', k); viewTeacher(); } catch (e) { document.getElementById('ae').textContent = 'No connection.'; } };
+    document.getElementById('ago').onclick = async () => { const k = document.getElementById('ak').value.trim(); try { const r = await api('panel', { admin: k }); if (!r.ok) { document.getElementById('ae').textContent = 'Wrong code.'; return; } LS.set('kt_admin', k); viewTeacher(sub); } catch (e) { document.getElementById('ae').textContent = 'No connection.'; } };
     return;
   }
   view.innerHTML = '<p class="hint">Loading…</p>';
   let r; try { r = await api('panel', { admin: adm }); } catch (e) { view.innerHTML = '<p>No connection.</p>'; return; }
-  if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(); return; }
+  if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(sub); return; }
+  const v2 = r.v === 2, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new kitap.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const title = {}; LEVELS.forEach(l => all[l].forEach(b => title[b.id] = b));
   const MARK = p => p == null ? '—' : p >= 80 ? 5 : p >= 60 ? 4 : p >= 40 ? 3 : 2;
+  const isBook = k => !!title[k];
   const stat = (s, from) => {
     const ev = (s.olaylar || []).filter(o => !from || new Date(o.z) >= from), kit = {};
     ev.forEach(o => { const b = kit[o.k] = kit[o.k] || {}; if (o.t === 'q') b.q = Math.max(b.q || 0, o.p); else if (o.t) b[o.t] = 1; });
-    const ks = Object.keys(kit), qs = ks.filter(k => kit[k].q).map(k => kit[k].q);
+    const ks = Object.keys(kit).filter(isBook), qs = ks.filter(k => kit[k].q).map(k => kit[k].q);
     const avg = qs.length ? Math.round(qs.reduce((x, y) => x + y, 0) / qs.length / 5 * 100) : null;
     const lvls = LEVELS.filter(l => ks.some(k => k.startsWith(l.toLowerCase())));
     return { ...s, kitap: kit, yildiz: ev.reduce((x, o) => x + o.y, 0), done: ks.filter(k => isDone(kit[k])).length, opened: ks.length, quizzes: qs.length, avg, mark: MARK(avg), lvl: lvls[lvls.length - 1] || '—', son: ev.length ? ev.reduce((m, x) => (x.z > m ? x.z : m), '') : (from ? '' : s.son) };
   };
   const startOf = per => { const d = new Date(); d.setHours(0, 0, 0, 0); if (per === 'week') { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; } if (per === 'month') { d.setDate(1); return d; } return null; };
   let per = LS.get('kt_per', 'all'), S = [];
+  const full = {}; r.ogrenciler.forEach(s => full[s.kod] = stat(s, null));
   const calc = () => { S = r.ogrenciler.map(s => stat(s, startOf(per))).sort((a, b) => b.yildiz - a.yildiz); };
   calc();
   const classes = [...new Set(r.ogrenciler.map(s => s.sinif).filter(Boolean))].sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b, undefined, { numeric: true }));
   const fmt = d => { if (!d) return '—'; const x = new Date(d); return x.toLocaleDateString('ru-RU') + ' ' + x.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
+  const merge = async (kaynak, hedef) => { const x = await api('birlestir', { admin: adm, kaynak, hedef }); if (!x.ok) throw new Error(x.err || 'failed'); };
+  // possible duplicate accounts: same class + same words in the name
+  const groups = {}; r.ogrenciler.forEach(s => { const k = (s.sinif || '') + '|' + normName(s.ad); (groups[k] = groups[k] || []).push(full[s.kod]); });
+  const dups = Object.values(groups).filter(g => g.length > 1).map(g => g.sort((a, b) => b.yildiz - a.yildiz));
+
   const draw = f => {
     const rows = S.filter(s => !f || s.sinif === f);
-    view.innerHTML = '<div class="hero"><h1>👩‍🏫 Teacher Panel</h1><p>' + rows.length + ' students · ⭐ ' + rows.reduce((a, s) => a + s.yildiz, 0) + ' · ✅ ' + rows.reduce((a, s) => a + s.done, 0) + ' books finished</p></div>' +
-      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div><div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
-      '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody>' +
+    const pname = { week: 'this week', month: 'this month', all: 'all time' }[per];
+    const cs = classes.map(c => { const x = S.filter(s => s.sinif === c); return { c, n: x.length, act: x.filter(s => s.yildiz > 0).length, y: x.reduce((a, s) => a + s.yildiz, 0), d: x.reduce((a, s) => a + s.done, 0) }; }).sort((a, b) => b.y - a.y);
+    view.innerHTML = '<div class="hero"><h1>👩‍🏫 Teacher Panel</h1><p>' + rows.length + ' students · ⭐ ' + rows.reduce((a, s) => a + s.yildiz, 0) + ' · ✅ ' + rows.reduce((a, s) => a + s.done, 0) + ' books finished</p></div>' + (v2 ? '' : OLD) +
+      (dups.length ? '<div class="warn"><b>⚠️ Possible double accounts</b> — the same student registered twice. Merging moves all books and stars into the account with more stars; the old code keeps working and leads to the merged account.' +
+        dups.map((g, i) => '<div class="dup">' + g.map(s => esc(s.ad) + ' (' + esc(s.sinif || '—') + ', ' + esc(s.kod) + ', ⭐ ' + s.yildiz + ')').join(' + ') + ' <button class="btn sm" data-g="' + i + '">🔗 Merge</button></div>').join('') + '</div>' : '') +
+      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button></div>' +
+      '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Class</th><th>Students</th><th>Active</th><th>⭐ ' + pname + '</th><th>✅ Books</th></tr></thead><tbody class="ct">' + cs.map((c, i) => '<tr data-c="' + esc(c.c) + '"><td>' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</td><td><b>' + esc(c.c) + '</b></td><td>' + c.n + '</td><td>' + c.act + '</td><td>' + c.y + '</td><td>' + c.d + '</td></tr>').join('') + '</tbody></table></div>' +
+      '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
+      '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody class="st">' +
       rows.map((s, k) => '<tr data-k="' + esc(s.kod) + '"><td>' + (k + 1) + '</td><td>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</td><td>' + esc(s.sinif || '') + '</td><td>' + s.yildiz + '</td><td>' + s.done + '</td><td>' + s.opened + '</td><td>' + s.quizzes + '</td><td>' + (s.avg == null ? '—' : s.avg + '%') + '</td><td><b class="mk m' + s.mark + '">' + s.mark + '</b></td><td>' + s.lvl + '</td><td>' + fmt(s.son) + '</td></tr>').join('') + '</tbody></table></div><p class="hint">Tap a student’s name for full details.</p>';
     view.querySelectorAll('.tabs button[data-f]').forEach(b => b.onclick = () => draw(b.dataset.f));
+    view.querySelectorAll('tbody.ct tr').forEach(b => b.onclick = () => draw(b.dataset.c));
     view.querySelectorAll('.tabs button[data-p]').forEach(b => b.onclick = () => { per = b.dataset.p; LS.set('kt_per', per); calc(); draw(f); });
+    document.getElementById('hwb').onclick = () => homework();
+    view.querySelectorAll('.dup button').forEach(b => b.onclick = async () => {
+      const g = dups[+b.dataset.g], keep = g[0];
+      if (!v2) { alert('Update the server script first.'); return; }
+      if (!confirm('Merge into ' + keep.ad + ' (' + keep.kod + ')?\n\n' + g.slice(1).map(s => s.kod + ' → ' + keep.kod).join('\n'))) return;
+      b.disabled = true; try { for (const s of g.slice(1)) await merge(s.kod, keep.kod); viewTeacher(); } catch (e) { alert('Could not merge: ' + e.message); b.disabled = false; }
+    });
     document.getElementById('lo').onclick = () => { LS.set('kt_admin', ''); location.hash = '#'; };
     document.getElementById('csv').onclick = () => {
       const lines = [['Name', 'Class', 'Code', 'Stars', 'Books done', 'Opened', 'Quizzes', 'Quiz %', 'Mark', 'Level', 'Last'].join(',')].concat(rows.map(s => ['"' + s.ad.replace(/"/g, '""') + '"', s.sinif || '', s.kod, s.yildiz, s.done, s.opened, s.quizzes, s.avg ?? '', s.mark, s.lvl, fmt(s.son)].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = 'english-library.csv'; a.click();
     };
-    view.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => {
+    view.querySelectorAll('tbody.st tr').forEach(tr => tr.onclick = () => {
       const s = S.find(x => x.kod === tr.dataset.k);
+      const others = r.ogrenciler.filter(x => x.kod !== s.kod).sort((a, b) => (b.sinif === s.sinif) - (a.sinif === s.sinif) || String(a.ad).localeCompare(b.ad));
       view.innerHTML = '<a class="back" href="#ogretmen" id="bk">← List</a><div class="hero"><h1>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</h1><p>' + esc(s.sinif || '') + ' · code ' + esc(s.kod) + ' · ⭐ ' + s.yildiz + ' · ✅ ' + s.done + ' · quiz ' + (s.avg == null ? '—' : s.avg + '%') + ' · mark ' + s.mark + '</p></div>' +
         LEVELS.map(l => { const bs = all[l].filter(b => s.kitap[b.id]); if (!bs.length) return ''; return '<h3>' + l + ' · ' + LV_NAME[l] + '</h3><div class="wl">' + bs.map(b => '<div class="wi"><div class="wt"><b>' + esc(b.t) + '</b></div>' + acts(s.kitap[b.id]) + '</div>').join('') + '</div>'; }).join('') +
-        (s.opened ? '' : '<p class="empty">No books opened yet.</p>');
+        (s.opened ? '' : '<p class="empty">No books opened yet.</p>') +
+        '<div class="box mg"><h2>🔗 Merge this account</h2><p class="hint">Did this student register twice? Move everything from <b>' + esc(s.ad) + ' (' + esc(s.kod) + ')</b> into their other account. Their old code will lead to the merged account.</p>' +
+        '<select id="mt"><option value="">Choose the other account…</option>' + others.map(x => '<option value="' + esc(x.kod) + '">' + esc(x.ad) + ' · ' + esc(x.sinif || '—') + ' · ' + esc(x.kod) + ' · ⭐ ' + full[x.kod].yildiz + '</option>').join('') + '</select>' +
+        '<button id="mg" class="btn">🔗 Merge into this account</button></div>';
       document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };
+      document.getElementById('mg').onclick = async e => {
+        const to = document.getElementById('mt').value; if (!to) return;
+        if (!v2) { alert('Update the server script first.'); return; }
+        const t = r.ogrenciler.find(x => x.kod === to);
+        if (!confirm('Move all books and stars of ' + s.ad + ' (' + s.kod + ') into ' + t.ad + ' (' + t.kod + ')?')) return;
+        e.target.disabled = true; try { await merge(s.kod, to); viewTeacher(); } catch (x) { alert('Could not merge: ' + x.message); e.target.disabled = false; }
+      };
     });
   };
-  draw('');
+
+  const homework = () => {
+    const od = (r.odevler || []).slice().sort((a, b) => String(b.son).localeCompare(String(a.son)));
+    const cls = [...new Set([...CLASSES, ...classes])].sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b, undefined, { numeric: true }));
+    const due = new Date(Date.now() + 7 * 864e5);
+    view.innerHTML = '<a class="back" href="#ogretmen" id="bk">← Panel</a><div class="hero"><h1>📌 Homework</h1><p>Give a class a book to finish (Listen + Read + Quiz). Students see it on their home page.</p></div>' + (v2 ? '' : OLD) +
+      '<div class="box"><h2>➕ New homework</h2><div class="hwf"><label>Class<select id="hc">' + cls.map(c => '<option>' + esc(c) + '</option>').join('') + '</select></label>' +
+      '<label>Level<select id="hl">' + LEVELS.map(l => '<option value="' + l + '">' + l + ' · ' + LV_NAME[l] + '</option>').join('') + '</select></label>' +
+      '<label class="w2">Book<select id="hb"></select></label><label>Until<input id="hd" type="date" value="' + ymd(due) + '"></label>' +
+      '<label class="w2">Note (optional)<input id="hn" maxlength="200" placeholder="e.g. Learn 5 new words"></label></div><button id="ha" class="btn">➕ Give homework</button><p id="he" class="err"></p></div>' +
+      (od.length ? od.map(o => {
+        const b = title[o.kitap], st = r.ogrenciler.filter(x => x.sinif === o.sinif).map(x => ({ s: x, p: full[x.kod].kitap[o.kitap] }));
+        const nd = st.filter(x => isDone(x.p)).length, ns = st.filter(x => x.p && !isDone(x.p)).length;
+        return '<div class="box hwc"><div class="hwh">' + (b ? cover(b) : '') + '<div><b>' + esc(b ? b.t : o.kitap) + '</b><small>' + esc(o.sinif) + (b ? ' · ' + b.l : '') + (o.son ? ' · until ' + esc(fmtDate(o.son)) : '') + (o.not ? ' · ' + esc(o.not) : '') + '</small>' +
+          '<small>✅ ' + nd + ' done · 🟡 ' + ns + ' started · ⬜ ' + (st.length - nd - ns) + ' not started</small></div><button class="ib hdel" data-id="' + esc(o.id) + '" title="Delete">🗑</button></div>' +
+          '<div class="wl">' + st.sort((a, c) => isDone(c.p) - isDone(a.p) || !!c.p - !!a.p).map(x => '<div class="wi"><span>' + (isDone(x.p) ? '✅' : x.p ? '🟡' : '⬜') + '</span><div class="wt"><b>' + esc(x.s.ad) + '</b></div>' + acts(x.p) + '</div>').join('') + '</div></div>';
+      }).join('') : '<p class="empty">No homework yet.</p>');
+    document.getElementById('bk').onclick = e => { e.preventDefault(); draw(''); };
+    const fill = () => { const l = document.getElementById('hl').value; document.getElementById('hb').innerHTML = all[l].map(b => '<option value="' + b.id + '">' + esc(b.t) + '</option>').join(''); };
+    document.getElementById('hl').onchange = fill; fill();
+    const reload = async () => { const x = await api('panel', { admin: adm }); if (x.ok) r.odevler = x.odevler || []; homework(); };
+    document.getElementById('ha').onclick = async e => {
+      if (!v2) { document.getElementById('he').textContent = 'Update the server script first.'; return; }
+      e.target.disabled = true;
+      try { const x = await api('odev_ekle', { admin: adm, sinif: document.getElementById('hc').value, kitap: document.getElementById('hb').value, son: document.getElementById('hd').value, not: document.getElementById('hn').value.trim() }); if (!x.ok) throw 0; await reload(); }
+      catch (x) { document.getElementById('he').textContent = 'Could not save. Try again.'; e.target.disabled = false; }
+    };
+    view.querySelectorAll('.hdel').forEach(b => b.onclick = async () => { if (!confirm('Delete this homework?')) return; b.disabled = true; try { await api('odev_sil', { admin: adm, id: b.dataset.id }); await reload(); } catch (e) { b.disabled = false; } });
+  };
+  if (sub === 'hw') homework(); else draw('');
 }
 
 /* ---------- router ---------- */
@@ -388,6 +658,9 @@ function route() {
   else if (h.startsWith('read/')) viewText(h.slice(5), 'r');
   else if (h.startsWith('quiz/')) viewQuiz(h.slice(5));
   else if (h === 'words') viewWords();
+  else if (h === 'practice') viewWords('prac');
+  else if (h === 'medals') viewMedals();
+  else if (h.startsWith('cert/')) viewCert(h.slice(5));
   else if (h === 'shop') viewShop();
   else viewHome();
   window.scrollTo(0, 0);

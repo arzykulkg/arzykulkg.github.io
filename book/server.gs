@@ -199,6 +199,16 @@ function doPost(e) {
       }
       return out_({ ok: false });
     }
+    if (d.islem === 'kod_degis') {         // give a student a new code; all their history moves with it
+      const a = find(String(d.eski || '')), yeni = String(d.yeni || '').trim().toUpperCase();
+      if (a < 0 || !/^[A-Z0-9]{4,8}$/.test(yeni)) return out_({ ok: false, err: 'bad' });
+      if (find(yeni) > 0) return out_({ ok: false, err: 'taken' });
+      const eski = String(rows[a][0]);
+      const move = (sh, col) => { const n = sh.getLastRow() - 1; if (n < 1) return; const r = sh.getRange(2, col, n, 1), v = r.getValues(); let ch = false; v.forEach(c => { if (String(c[0]) === eski) { c[0] = yeni; ch = true; } }); if (ch) r.setValues(v); };
+      move(E, 2); move(Y, 3); move(S, 9);     // events, writings, accounts merged into this one
+      S.getRange(a + 1, 1).setValue(yeni);
+      return out_({ ok: true, kod: yeni });
+    }
     if (d.islem === 'suran_ok') {
       const v = SR.getDataRange().getValues();
       for (let j = 1; j < v.length; j++) if (String(v[j][0]) === String(d.id)) SR.getRange(j + 1, 5).setValue(now);

@@ -831,8 +831,17 @@ async function viewTeacher(sub) {
         '<div class="box mg"><h2>🔗 Merge this account</h2><p class="hint">Did this student register twice? Move everything from <b>' + esc(s.ad) + ' (' + esc(s.kod) + ')</b> into their other account. Their old code will lead to the merged account.</p>' +
         '<select id="mt"><option value="">Choose the other account…</option>' + others.map(x => '<option value="' + esc(x.kod) + '">' + esc(x.ad) + ' · ' + esc(x.sinif || '—') + ' · ' + esc(x.kod) + ' · ⭐ ' + full[x.kod].yildiz + '</option>').join('') + '</select>' +
         '<button id="mg" class="btn">🔗 Merge into this account</button></div>' +
+        '<div class="box mg"><h2>🔑 Change the code</h2><p class="hint">Give this student a new code (4–8 letters or numbers). All books and stars stay. The old code stops working.</p><input id="nk" maxlength="8" placeholder="New code" style="text-transform:uppercase"><button id="nkb" class="btn">🔑 Save the new code</button><p id="nke" class="err"></p></div>' +
         '<div class="box mg"><h2>🗑 Delete this student</h2><p class="hint">Removes <b>' + esc(s.ad) + ' (' + esc(s.kod) + ')</b> from the list, the leaderboard and the class race, and the code stops working. Nothing is erased: you can bring the student back from “Deleted students” at the bottom of the list.</p><button id="del" class="btn red">🗑 Delete</button></div>';
       document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };
+      document.getElementById('nkb').onclick = async e => {
+        const k = document.getElementById('nk').value.trim().toUpperCase(), er = document.getElementById('nke');
+        if (!/^[A-Z0-9]{4,8}$/.test(k)) { er.textContent = 'Use 4–8 letters or numbers.'; return; }
+        if (!confirm('Change the code of ' + s.ad + ' from ' + s.kod + ' to ' + k + '?')) return;
+        e.target.disabled = true;
+        try { const x = await api('kod_degis', { admin: adm, eski: s.kod, yeni: k }); if (!x.ok) { er.textContent = x.err === 'taken' ? 'This code is already used by another student.' : x.err === 'unknown' ? 'Update the server script first.' : 'Could not change the code.'; e.target.disabled = false; return; } viewTeacher(); }
+        catch (x) { er.textContent = 'No connection.'; e.target.disabled = false; }
+      };
       document.getElementById('del').onclick = async e => {
         if (!v4) { alert('Update the server script first.'); return; }
         if (!confirm('Delete ' + s.ad + ' (' + s.sinif + ', ' + s.kod + ')?\n\nYou can restore the student later from “Deleted students”.')) return;

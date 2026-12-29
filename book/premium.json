@@ -1,0 +1,213 @@
+{
+ "price": {
+  "month": 300,
+  "year": 2500,
+  "cur": "som"
+ },
+ "trial": 3,
+ "contact": "0555 859 282",
+ "sections": [
+  {
+   "id": "reading",
+   "ico": "📖",
+   "t": "Reading tests",
+   "items": [
+    {
+     "id": "ir-01",
+     "t": "The Secret Life of Urban Bees",
+     "band": "5.5–7",
+     "n": 13,
+     "mins": 20
+    },
+    {
+     "id": "ir-02",
+     "t": "Sleep and the Teenage Brain",
+     "band": "5.5–7",
+     "n": 13,
+     "mins": 20
+    },
+    {
+     "id": "ir-03",
+     "t": "The Caravanserais of the Silk Road",
+     "band": "5–6.5",
+     "n": 13,
+     "mins": 20
+    },
+    {
+     "id": "ir-04",
+     "t": "Is It Ever Too Late to Learn a Language?",
+     "band": "6–7.5",
+     "n": 13,
+     "mins": 20
+    }
+   ]
+  },
+  {
+   "id": "listening",
+   "ico": "🎧",
+   "t": "Listening tests",
+   "items": [
+    {
+     "id": "il-01",
+     "t": "Sports Centre & City Museum",
+     "band": "5–6.5",
+     "n": 20,
+     "mins": 25
+    },
+    {
+     "id": "il-02",
+     "t": "Homestay & Student Presentation",
+     "band": "5.5–7",
+     "n": 20,
+     "mins": 25
+    }
+   ]
+  },
+  {
+   "id": "w1",
+   "ico": "📊",
+   "t": "Writing Task 1",
+   "items": [
+    {
+     "id": "iw1-01",
+     "t": "Free-time activities of young people",
+     "mins": 20,
+     "kind": "bar"
+    },
+    {
+     "id": "iw1-02",
+     "t": "Visitors to three attractions",
+     "mins": 20,
+     "kind": "line"
+    },
+    {
+     "id": "iw1-03",
+     "t": "A student's monthly budget",
+     "mins": 20,
+     "kind": "pie"
+    },
+    {
+     "id": "iw1-04",
+     "t": "Daily water use in two cities",
+     "mins": 20,
+     "kind": "table"
+    }
+   ]
+  },
+  {
+   "id": "w2",
+   "ico": "✍️",
+   "t": "Writing Task 2",
+   "items": [
+    {
+     "id": "iw2-01",
+     "t": "Should students study only useful subjects?",
+     "mins": 40,
+     "kind": "Discuss both views + opinion"
+    },
+    {
+     "id": "iw2-02",
+     "t": "Should schools ban smartphones?",
+     "mins": 40,
+     "kind": "Agree / disagree"
+    },
+    {
+     "id": "iw2-03",
+     "t": "Traffic congestion: causes and solutions",
+     "mins": 40,
+     "kind": "Problem / solution"
+    },
+    {
+     "id": "iw2-04",
+     "t": "Working from home",
+     "mins": 40,
+     "kind": "Advantages / disadvantages"
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "ico": "🗣",
+   "t": "Speaking mock tests",
+   "items": [
+    {
+     "id": "is-01",
+     "t": "Home & a place you like",
+     "topic": "Your home"
+    },
+    {
+     "id": "is-02",
+     "t": "Studies & a skill you learned",
+     "topic": "Work or studies"
+    },
+    {
+     "id": "is-03",
+     "t": "Free time & a book you read",
+     "topic": "Reading"
+    },
+    {
+     "id": "is-04",
+     "t": "Technology & a useful app",
+     "topic": "Mobile phones"
+    },
+    {
+     "id": "is-05",
+     "t": "Food & a special meal",
+     "topic": "Food"
+    },
+    {
+     "id": "is-06",
+     "t": "Travel & a trip you remember",
+     "topic": "Travel"
+    }
+   ]
+  },
+  {
+   "id": "vocab",
+   "ico": "🔤",
+   "t": "Topic vocabulary",
+   "items": [
+    {
+     "id": "iv-01",
+     "t": "Education",
+     "n": 15
+    },
+    {
+     "id": "iv-02",
+     "t": "Environment",
+     "n": 15
+    },
+    {
+     "id": "iv-03",
+     "t": "Technology",
+     "n": 15
+    },
+    {
+     "id": "iv-04",
+     "t": "Health",
+     "n": 15
+    },
+    {
+     "id": "iv-05",
+     "t": "Work & Careers",
+     "n": 15
+    },
+    {
+     "id": "iv-06",
+     "t": "Travel & Tourism",
+     "n": 15
+    },
+    {
+     "id": "iv-07",
+     "t": "Media & Advertising",
+     "n": 15
+    },
+    {
+     "id": "iv-08",
+     "t": "Cities & Society",
+     "n": 15
+    }
+   ]
+  }
+ ]
+}

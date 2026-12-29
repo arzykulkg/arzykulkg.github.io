@@ -15,10 +15,15 @@ const H_EV = ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz'];
 const H_OD = ['id', 'sinif', 'kitap', 'son', 'olusturma', 'not'];
 const H_SR = ['id', 'zaman', 'ad', 'sinif', 'durum'];   // 'I forgot my code' requests
 const H_YZ = ['id', 'zaman', 'kod', 'kitap', 'metin', 'not', 'yorum', 'notZaman'];   // writings + teacher feedback
+const H_PR = ['kod', 'bitis', 'deneme', 'tolomdor'];   // Premium: paid until, free trial date, payment log
+/* Premium content lives in a PRIVATE Google Drive folder (never on GitHub). The server gives a file only to a student whose Premium is active. */
+const PREM_FOLDER = '1ZkYrSDnqoLeBjmHx9rs2pbr-m55Ba_Yn';
+const TRIAL_DAYS = 3;
 
 function setup() {
   const ss = book_();
-  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD); sheet_(ss, 'Yazilar', H_YZ); sheet_(ss, 'Suranlar', H_SR);
+  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD); sheet_(ss, 'Yazilar', H_YZ); sheet_(ss, 'Suranlar', H_SR); sheet_(ss, 'Premium', H_PR);
+  DriveApp.getFolderById(PREM_FOLDER).getName();   // asks for Drive permission once
 }
 function sheet_(ss, name, head) {
   let sh = ss.getSheetByName(name);
@@ -27,7 +32,7 @@ function sheet_(ss, name, head) {
   return sh;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return out_({ ok: true, app: 'English Library', v: 2 }); }
+function doGet() { return out_({ ok: true, app: 'English Library', v: 6 }); }
 
 /* same person = same words in the name, in any order, ignoring case and accents */
 function norm_(s) {
@@ -61,6 +66,23 @@ function doPost(e) {
     const yazilar = kod => Y.getDataRange().getValues().slice(1).filter(r => r[0] && (!kod || String(r[2]) === String(kod)))
       .map(r => ({ id: String(r[0]), z: r[1], kod: String(r[2]), kitap: String(r[3]), metin: String(r[4]), not: Number(r[5]) || 0, yorum: String(r[6] || '') }));
     const now = new Date().toISOString();
+    const P = sheet_(ss, 'Premium', H_PR), pv = P.getDataRange().getValues();
+    const prow = kod => { for (let i = 1; i < pv.length; i++) if (String(pv[i][0]) === String(kod)) return i; return -1; };
+    const pdate = v => { const t = v ? new Date(v) : null; return t && !isNaN(t) ? t : null; };
+    const premOf = kod => { const i = prow(kod), b = i > 0 ? pdate(pv[i][1]) : null; return { bitis: b ? b.toISOString() : '', aktif: !!(b && b > new Date()), denendi: !!(i > 0 && pv[i][2]) }; };
+    const pput = (kod, bitis, deneme, log) => {     // insert or update one student's Premium row
+      let i = prow(kod);
+      if (i < 0) { pv.push([kod, '', '', '[]']); i = pv.length - 1; P.appendRow([kod, '', '', '[]']); }
+      const L = JSON.parse(pv[i][3] || '[]'); if (log) L.push(log);
+      pv[i] = [kod, bitis.toISOString(), deneme || pv[i][2] || '', JSON.stringify(L.slice(-50))];
+      P.getRange(i + 1, 1, 1, 4).setValues([pv[i]]);
+    };
+    const pmove = (from, to) => {                   // keep Premium when accounts are merged or a code changes
+      const a = prow(from); if (a < 0) return;
+      const b = prow(to), ba = pdate(pv[a][1]), bb = b > 0 ? pdate(pv[b][1]) : null;
+      if (b < 0) { pv[a][0] = to; P.getRange(a + 1, 1).setValue(to); return; }
+      if (ba && (!bb || ba > bb)) pput(to, ba, pv[a][2], { z: now, ay: 0, not: 'merged from ' + from });
+    };
 
     if (d.islem === 'kayit') {
       const ad = String(d.ad || '').trim().slice(0, 60), sinif = String(d.sinif || '').trim().slice(0, 20);
@@ -79,7 +101,7 @@ function doPost(e) {
       ev.slice(1).forEach(x => { if (String(x[1]) === String(r[0])) gunler[day_(x[0])] = 1; });
       return out_({ ok: true, kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], satin: JSON.parse(r[4] || '[]'), harcanan: Number(r[5]) || 0,
         ilerleme: books_(ev, r[0]), gunler: Object.keys(gunler).filter(Boolean), odevler: odevler(r[2]),
-        yeniKod: String(r[0]) !== String(d.kod).toUpperCase() ? r[0] : null });
+        yeniKod: String(r[0]) !== String(d.kod).toUpperCase() ? r[0] : null, prem: premOf(r[0]) });
     }
     if (d.islem === 'kaydet') {
       const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
@@ -122,6 +144,41 @@ function doPost(e) {
       if (open.length >= 200 || open.some(r => norm_(r[2]) === norm_(ad) && String(r[3]) === sinif)) return out_({ ok: true });
       SR.appendRow([Utilities.getUuid().slice(0, 8), now, ad, sinif, '']);
       return out_({ ok: true });
+    }
+    if (d.islem === 'prem') {              // a student's Premium status
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      return out_({ ok: true, prem: premOf(rows[i][0]) });
+    }
+    if (d.islem === 'deneme') {            // start the free trial: once per student (same name + class counts as the same student)
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      const kod = rows[i][0], n = norm_(rows[i][1]), sinif = String(rows[i][2]);
+      const same = rows.slice(1).filter(x => x[0] && String(x[2]) === sinif && norm_(x[1]) === n).map(x => String(x[0]));
+      if (same.some(k => premOf(k).denendi) || premOf(kod).aktif) return out_({ ok: false, err: 'used', prem: premOf(kod) });
+      pput(kod, new Date(Date.now() + TRIAL_DAYS * 864e5), now, { z: now, ay: 0, not: 'trial' });
+      return out_({ ok: true, prem: premOf(kod) });
+    }
+    if (d.islem === 'pget') {              // one Premium item (book, test, …) — only for active Premium or the teacher
+      const id = String(d.id || '');
+      if (!/^[a-z0-9-]{2,60}$/.test(id)) return out_({ ok: false, err: 'bad' });
+      if (!admin()) { const i = resolve(d.kod); if (i < 0 || !premOf(rows[i][0]).aktif) return out_({ ok: false, err: 'premium' }); }
+      const C = CacheService.getScriptCache(); let txt = C.get('p:' + id);
+      if (!txt) {
+        const it = DriveApp.getFolderById(PREM_FOLDER).getFilesByName(id + '.json');
+        if (!it.hasNext()) return out_({ ok: false, err: 'missing' });
+        txt = it.next().getBlob().getDataAsString('UTF-8');
+        if (txt.length < 95000) C.put('p:' + id, txt, 21600);
+      }
+      return out_({ ok: true, data: JSON.parse(txt) });
+    }
+    if (d.islem === 'pset') {              // teacher: add Premium months (ay: 1 / 3 / 12) or cancel (ay: 0)
+      if (!admin()) return out_({ ok: false, err: 'admin' });
+      const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
+      const kod = rows[i][0], ay = Number(d.ay) || 0, cur = pdate(prow(kod) > 0 ? pv[prow(kod)][1] : '');
+      let b;
+      if (ay > 0) { b = cur && cur > new Date() ? new Date(cur) : new Date(); b.setMonth(b.getMonth() + ay); }
+      else b = new Date();
+      pput(kod, b, '', { z: now, ay, not: String(d.not || '').slice(0, 100) });
+      return out_({ ok: true, prem: premOf(kod) });
     }
     if (d.islem === 'odevlerim') {
       return out_({ ok: true, odevler: odevler(d.sinif) });
@@ -174,7 +231,8 @@ function doPost(e) {
         const aday = rows.slice(1).filter(x => x[0] && !x[8] && (!r[3] || String(x[2]) === String(r[3])) && w.some(t => norm_(x[1]).split(' ').indexOf(t) >= 0)).map(x => ({ kod: x[0], ad: x[1], sinif: x[2], silindi: !!x[9] }));
         return { id: String(r[0]), z: r[1], ad: String(r[2]), sinif: String(r[3]), aday };
       });
-      return out_({ ok: true, v: 5, ogrenciler, silinenler, suranlar, odevler: odevler(''), yazilar: yazilar('') });
+      ogrenciler.forEach(o => { const p = premOf(o.kod); o.prem = p.bitis; o.premAktif = p.aktif; o.deneme = p.denendi; });
+      return out_({ ok: true, v: 6, ogrenciler, silinenler, suranlar, odevler: odevler(''), yazilar: yazilar('') });
     }
     if (d.islem === 'birlestir') {        // move everything from account "kaynak" into account "hedef"
       const a = find(String(d.kaynak || '')), b = find(String(d.hedef || ''));
@@ -188,6 +246,7 @@ function doPost(e) {
       const satin = JSON.parse(rows[b][4] || '[]'); JSON.parse(rows[a][4] || '[]').forEach(x => { if (satin.indexOf(x) < 0) satin.push(x); });
       S.getRange(b + 1, 5, 1, 2).setValues([[JSON.stringify(satin), (Number(rows[b][5]) || 0) + (Number(rows[a][5]) || 0)]]);
       S.getRange(a + 1, 9).setValue(rows[b][0]);
+      pmove(rows[a][0], rows[b][0]);
       return out_({ ok: true });
     }
     if (d.islem === 'yaz_not') {           // teacher feedback on a writing: mark 1–5 and a comment
@@ -207,6 +266,7 @@ function doPost(e) {
       const move = (sh, col) => { const n = sh.getLastRow() - 1; if (n < 1) return; const r = sh.getRange(2, col, n, 1), v = r.getValues(); let ch = false; v.forEach(c => { if (String(c[0]) === eski) { c[0] = yeni; ch = true; } }); if (ch) r.setValues(v); };
       move(E, 2); move(Y, 3); move(S, 9);     // events, writings, accounts merged into this one
       S.getRange(a + 1, 1).setValue(yeni);
+      pmove(eski, yeni);
       return out_({ ok: true, kod: yeni });
     }
     if (d.islem === 'suran_ok') {

@@ -1691,7 +1691,7 @@ function gSpeed(W) {
 
 
 let PBCAT = null;
-async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=15'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
+async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=16'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
 async function viewPBooks() {
   const C = await pbcat(), on = isPrem(), lv = LS.get('kt_pblv', LS.get('kt_lv', 'A1'));
   const by = {}; LEVELS.forEach(l => by[l] = C.filter(b => b.l === l));

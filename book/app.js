@@ -26,12 +26,26 @@ async function loadLevel(l) {
   cache[l].forEach(b => { for (const k in (b.g || {})) { if (!DICT[k]) DICT[k] = b.g[k]; if (!DLV[k]) DLV[k] = l; } });
   return cache[l];
 }
-async function findBook(id) { return (await loadLevel(id.slice(0, 2).toUpperCase())).find(b => b.id === id); }
+async function findBook(id) { if (id[0] === 'p') return pBook(id); return (await loadLevel(id.slice(0, 2).toUpperCase())).find(b => b.id === id); }
+/* 👑 Premium books: texts come from the server in packs of 10, only for active Premium */
+const PBOOKS = {};
+async function pBook(id) {
+  if (PBOOKS[id]) return PBOOKS[id];
+  const m = /^p([a-c][12])-(\d+)$/.exec(id); if (!m) return null;
+  if (!user || !online() || !isPrem()) { location.hash = '#pbooks'; return null; }
+  const pack = 'pk-' + m[1] + '-' + Math.ceil(+m[2] / 10);
+  try {
+    const r = await api('pget', { kod: user.kod, id: pack });
+    if (!r.ok) { if (r.err === 'premium') { const p = premSt(); p.bitis = ''; p.at = 0; LS.set('kt_prem', p); updHead(); location.hash = '#pbooks'; } else view.innerHTML = '<a class="back" href="#pbooks">← 👑 Books</a><p class="empty">This book is being prepared. Please try later.</p>'; return null; }
+    r.data.forEach(b => { PBOOKS[b.id] = b; for (const k in (b.g || {})) { if (!DICT[k]) DICT[k] = b.g[k]; if (!DLV[k]) DLV[k] = b.l; } });
+  } catch (e) { view.innerHTML = '<a class="back" href="#pbooks">← 👑 Books</a><p class="empty">No connection. Try again.</p>'; return null; }
+  return PBOOKS[id] || null;
+}
 const words = t => t.split(/\s+/).filter(Boolean).length;
 
 /* ---------- stars & progress ---------- */
 function bookStars(p) { if (!p) return 0; return (p.l ? STAR.l : 0) + (p.r ? STAR.r : 0) + (p.q || 0) * STAR.qPer + (p.s ? STAR.s : 0) + (p.y ? STAR.y : 0); }
-function totalStars() { let s = 0; for (const k in prog) s += bookStars(prog[k]); return s - ((user && user.harcanan) || 0); }
+function totalStars() { let s = 0; for (const k in prog) if (k[0] !== 'p') s += bookStars(prog[k]); return s - ((user && user.harcanan) || 0); }
 const isDone = p => p && p.l && p.r && (p.q || 0) >= 3;
 const q10 = p => Math.round((p && p.q || 0) * 2) + '/10';   // quiz score: stored on a 0–5 scale, shown out of 10
 function updHead() {
@@ -55,8 +69,9 @@ function award(id, tur, puan) {
   if (tur === 'q') p.q = Math.max(p.q || 0, puan); else p[tur] = 1;
   const gain = bookStars(p) - before;
   LS.set('kt_prog', prog);
-  queue({ kitap: id, tur, puan: puan || 0, yildiz: gain, zaman: new Date().toISOString() });
-  if (gain > 0) toast('<b>+' + gain + ' ⭐</b><span>Well done!</span>');
+  const pb = id[0] === 'p';   // Premium books: progress is saved, but their stars do not count in the class race
+  queue({ kitap: id, tur, puan: puan || 0, yildiz: pb ? 0 : gain, zaman: new Date().toISOString() });
+  if (gain > 0) toast('<b>+' + gain + ' ⭐</b><span>' + (pb ? 'Well done! (👑 book)' : 'Well done!') + '</span>');
   if (gain > 0) { const D = LS.get('kt_dstar', {}), t = today(), was = D[t] || 0; D[t] = was + gain; for (const k in D) if (k < ymd(new Date(Date.now() - 40 * 864e5))) delete D[k]; LS.set('kt_dstar', D);
     const G = goal(); if (was < G && D[t] >= G) toast('<b>🎯 Goal done!</b><span>' + G + ' ⭐ today — great job!</span>'); }
   if (addDay()) { const c = streakInfo().cur; if (c >= 2) toast('<b>🔥 ' + c + '</b><span>' + c + ' days in a row!</span>'); }
@@ -560,7 +575,7 @@ async function viewBook(id) {
   const b = await findBook(id); if (!b) { view.innerHTML = '<p>Book not found.</p>'; return; }
   const p = prog[id] || {};
   const step = (k, ico, ttl, sub, href) => '<a class="step' + (p[k] ? ' ok' : '') + '" href="' + href + '"><span class="si">' + ico + '</span><span><b>' + ttl + '</b><small>' + sub + '</small></span><span class="sc">' + (p[k] ? '✓' : '›') + '</span></a>';
-  view.innerHTML = '<a class="back" href="#">← Books</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / ' + MAXB + '</p></div></div>' +
+  view.innerHTML = '<a class="back" href="' + (id[0] === 'p' ? '#pbooks' : '#') + '">← ' + (id[0] === 'p' ? '👑 Premium books' : 'Books') + '</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / ' + MAXB + '</p></div></div>' +
     preWords(b) +
     '<div class="steps">' + step('l', '🎧', '1. Listen', 'Listen to the whole book · +5 ⭐', '#listen/' + id) +
     '<a class="step' + (p.r ? ' ok' : '') + '" href="#read/' + id + '"><span class="si">📖</span><span><b>2. Read</b><small>Read silently · +5 ⭐ — or read aloud 🎤 · +10 ⭐' + (p.r && !p.s ? ' · try reading aloud for +5 more!' : '') + '</small></span><span class="sc">' + (p.s ? '🎤✓' : p.r ? '✓' : '›') + '</span></a>' +
@@ -1223,12 +1238,13 @@ async function viewPremium() {
           (p.denendi ? '' : '<button id="trial" class="btn big ok">🎁 Try ' + C.trial + ' days free</button><p id="te" class="err"></p>') +
           '<div class="box ppay"><h2>💳 Кантип алуу керек? · Как купить?</h2><ol><li>Мугалимге жазыңыз же чалыңыз · Напишите учителю: <b>' + esc(C.contact) + '</b></li><li>Окуучунун кодун айтыңыз · Назовите код ученика: <b class="kod">' + esc(user.kod) + '</b></li><li>Төлөгөндөн кийин Premium ушул жерде ачылат · После оплаты Premium откроется здесь.</li></ol>' +
           '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a> <button id="chk" class="btn sec">↻ I have paid — check</button></div>')) +
+      '<a class="card place gamesc" href="#pbooks"><span class="pe">📚</span><span><b>Premium books</b><small>New original stories A1–C2 · Listen → Read → Quiz</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       '<a class="card place gamesc" href="#games"><span class="pe">🎮</span><span><b>Word games</b><small>Word Match · Spelling Bee · Hangman Balloons · Sentence Builder · Speed Quiz</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       C.sections.map(s => '<h2 class="psec">' + s.ico + ' ' + esc(s.t) + ' <small>' + s.items.length + '</small></h2><div class="plist">' + s.items.map(it => {
         const r = R[it.id]; const meta = it.band ? 'Band ' + it.band + ' · ' + it.n + ' questions · ' + it.mins + ' min' : it.kind ? it.kind + ' · ' + it.mins + ' min' : it.topic ? 'Part 1 · 2 · 3 · ' + esc(it.topic) : it.n ? it.n + ' words' : '';
         return '<a class="pit' + (on ? '' : ' lock') + (r ? ' did' : '') + '" href="#p/' + it.id + '"><b>' + esc(it.t) + '</b><small>' + meta + '</small>' + (r ? '<span class="pres">' + (r.band ? 'Band ' + r.band : r.s != null ? r.s + '/' + r.n : '✓') + '</span>' : '') + (on ? '' : '<span class="plk">🔒</span>') + '</a>';
       }).join('') + '</div>').join('') +
-      '<div class="box psoon"><h2>🔜 Coming to Premium</h2><p>📚 500 new books (A1–C2) · 🗂 collections · 🎓 Premium certificates</p></div>';
+      '<div class="box psoon"><h2>🔜 Coming to Premium</h2><p>📚 more Premium books every week (A2–C2) · 🗂 collections · 🎓 Premium certificates</p></div>';
     const t = document.getElementById('trial');
     if (t) t.onclick = async () => {
       t.disabled = true; t.textContent = '…';
@@ -1673,6 +1689,18 @@ function gSpeed(W) {
   };
 }
 
+
+let PBCAT = null;
+async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=1'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
+async function viewPBooks() {
+  const C = await pbcat(), on = isPrem(), lv = LS.get('kt_pblv', LS.get('kt_lv', 'A1'));
+  const by = {}; LEVELS.forEach(l => by[l] = C.filter(b => b.l === l));
+  const list = by[lv] || [];
+  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>📚 Premium books</h1><p class="hint">New original stories, different from the free library. Every book: 🎧 Listen → 📖 Read → ✅ Quiz.' + (on ? '' : ' <b>🔒 Open Premium to read them.</b>') + '</p></div>' +
+    '<div class="glvs">' + LEVELS.map(l => '<button data-l="' + l + '"' + (l === lv ? ' class="on"' : '') + '>' + l + ' <small>' + by[l].length + '</small></button>').join('') + '</div>' +
+    (list.length ? '<div class="list">' + list.map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + (on ? '' : ' plk2') + '" href="' + (on ? '#book/' + b.id : '#premium') + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + (on ? acts(prog[b.id]) : '<span>🔒</span>') + '<small>' + b.w + ' words</small></div></a>').join('') + '</div>' : '<div class="box psoon"><h2>🔜 Coming soon</h2><p>New ' + lv + ' books are being written. A1 is ready now.</p></div>');
+  view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { LS.set('kt_pblv', b.dataset.l); viewPBooks(); });
+}
 /* ---------- router ---------- */
 function route() {
   stopPlay(); hidePop(); onFinish = null; stopRec();
@@ -1686,6 +1714,7 @@ function route() {
   else if (!user) viewLogin();
   else if (h === 'premium') viewPremium();
   else if (h === 'games') viewGames();
+  else if (h === 'pbooks') viewPBooks();
   else if (h.startsWith('game/')) viewGame(h.slice(5));
   else if (h.startsWith('p/')) viewP(h.slice(2));
   else if (h.startsWith('book/')) viewBook(h.slice(5));

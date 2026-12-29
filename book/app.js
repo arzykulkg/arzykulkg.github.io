@@ -1297,6 +1297,7 @@ async function viewPremium() {
           '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a> <button id="chk" class="btn sec">↻ I have paid — check</button></div>')) +
       '<a class="card place gamesc" href="#pbooks"><span class="pe">📚</span><span><b>Premium books</b><small>500 books A1–C2 · Stories · 🕌 Prophets &amp; Companions</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       '<a class="card place gamesc" href="#pcols"><span class="pe">🗂</span><span><b>Collections &amp; certificates</b><small>Reading lists by theme · 🎓 Premium certificates</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
+      '<a class="card place gamesc" href="#wp"><span class="pe">🔤</span><span><b>Word Power</b><small>Stop saying… · Opposites · Strong words · A1 → C2 ladder</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       '<a class="card place gamesc" href="#games"><span class="pe">🎮</span><span><b>Word games</b><small>Word Match · Spelling Bee · Hangman Balloons · Sentence Builder · Speed Quiz</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       C.sections.map(s => '<h2 class="psec">' + s.ico + ' ' + esc(s.t) + ' <small>' + s.items.length + '</small></h2><div class="plist">' + s.items.map(it => {
         const r = R[it.id]; const meta = it.band ? 'Band ' + it.band + ' · ' + it.n + ' questions · ' + it.mins + ' min' : it.kind ? it.kind + ' · ' + it.mins + ' min' : it.topic ? 'Part 1 · 2 · 3 · ' + esc(it.topic) : it.n ? it.n + ' words' : '';
@@ -1801,6 +1802,92 @@ async function viewPCert(id) {
     '<div class="cf"><div><b>' + esc(fmtDate(D[id])) + '</b><small>Date</small></div><div class="sig"><b>Kamalidin Hodjaev</b><small>English teacher</small></div></div></div></div>';
   document.getElementById('pr').onclick = () => print();
 }
+/* ---------- 🔤 Word Power (Premium): synonyms · opposites · strong words · A1→C2 ladder ---------- */
+let WPD = null;
+async function wpData() {
+  if (WPD) return WPD; if (!user || !online()) return null;
+  try { const r = await api('pget', { kod: user.kod, id: 'wp' }); if (r.ok) WPD = r.data; else if (r.err === 'premium') { const p = premSt(); p.bitis = ''; p.at = 0; LS.set('kt_prem', p); updHead(); } } catch (e) {}
+  return WPD;
+}
+const WPM = { syn: ['🔁', 'Stop saying…', 'Synonyms · синонимдер', 'STOP SAYING'], ant: ['↔️', 'Opposites', 'Antonyms · антонимдер', 'OPPOSITES'], str: ['💪', 'Strong words', 'very hungry → starving · күчтүү сөздөр', 'DON\'T SAY · SAY'], lad: ['🪜', 'Level ladder A1 → C2', 'the same idea, level by level · деңгээл тепкичи', 'LEVEL UP'] };
+const wpLang = () => { const l = LS.get('kt_wlang', 'ky'); return { tr: 0, ru: 1, ky: 2 }[l] ?? 2; };
+const wpMean = m => { const a = String(m || '').split('|'); return a[wpLang()] || a[2] || ''; };
+const wpFlags = () => '<div class="wpl">' + [['ky', '🇰🇬'], ['ru', '🇷🇺'], ['tr', '🇹🇷']].map(([k, f]) => '<button data-lg="' + k + '"' + (LS.get('kt_wlang', 'ky') === k ? ' class="on"' : '') + '>' + f + '</button>').join('') + '</div>';
+function wpLock() { view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="box plock"><div class="big">🔤🔒</div><h2>Word Power is part of 👑 Premium</h2><p>Synonyms · Opposites · Strong words · A1 → C2 ladder</p><a class="btn big" href="#premium">👑 Open Premium</a></div>'; }
+async function viewWP() {
+  if (!isPrem()) { wpLock(); return; }
+  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><p class="hint">Loading…</p>';
+  const D = await wpData(); if (!D) { view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><p class="empty">No connection. Try again.</p>'; return; }
+  const B = LS.get('kt_wpbest', {});
+  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>🔤 Word Power</h1><p class="hint">Stop using the same easy words! Learn stronger, higher-level words — very useful for IELTS Writing &amp; Speaking (Lexical Resource). · Ар дайым бир эле сөздү колдонбо — күчтүүрөөк сөздөрдү үйрөн!</p></div>' +
+    '<div class="wpg">' + Object.keys(WPM).map(k => '<div class="card wpc"><span class="wpi">' + WPM[k][0] + '</span><b>' + WPM[k][1] + '</b><small>' + WPM[k][2] + '</small><small>' + D[k].length + ' cards' + (B[k] != null ? ' · 🥇 ' + B[k] + '/10' : '') + '</small><div class="wpb"><a class="btn sm" href="#wp/' + k + '">📇 Cards</a><a class="btn sm sec" href="#wpq/' + k + '">✅ Practice</a></div></div>').join('') + '</div>';
+}
+function wpCardHtml(k, it, D) {
+  const lv = l => '<span class="lvl ' + l + '">' + l + '</span>';
+  if (k === 'syn') { const hi = it.s.findIndex(x => it.x.toLowerCase().includes(x[0].toLowerCase())); return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw" data-say="' + esc(it.w.replace(/ \(.*\)/, '')) + '">' + esc(it.w) + '</div><div class="wpmn">' + esc(wpMean(it.m)) + '</div><div class="wpln"><span></span></div>' +
+    it.s.map((x, i) => '<button class="wpo' + (i === hi ? ' hi' : '') + '" style="animation-delay:' + (0.25 + i * 0.35) + 's" data-say="' + esc(x[0]) + '" data-m="' + esc(wpMean(x[2])) + '"><span class="wpa">➜</span><b>' + esc(x[0]) + '</b>' + lv(x[1]) + '</button>').join('') +
+    '<div class="wpm" hidden></div><p class="wpx">💬 ' + esc(it.x) + '</p>'; }
+  if (k === 'ant') return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpant"><button class="wpo2" data-say="' + esc(it.w) + '"><b>' + esc(it.w) + '</b><small>' + esc(wpMean(it.m)) + '</small></button><span class="wpvs">⟷</span><button class="wpo2 hi" style="animation-delay:.6s" data-say="' + esc(it.o) + '"><b>' + esc(it.o) + '</b><small>' + esc(wpMean(it.om)) + '</small></button></div><p class="wpx">' + lv(it.l) + '</p>';
+  if (k === 'str') return '<div class="wptop">DON\'T SAY</div><button class="wpo2 no" data-say="very ' + esc(it.w) + '"><b>❌ very ' + esc(it.w) + '</b><small>' + esc(wpMean(it.m)) + '</small></button><div class="wptop" style="margin-top:14px">SAY</div><button class="wpo2 hi" style="animation-delay:.6s" data-say="' + esc(it.o) + '"><b>✅ ' + esc(it.o) + '</b><small>' + esc(wpMean(it.om)) + '</small></button><p class="wpx">💬 ' + esc(it.x) + '</p>';
+  return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw sm" data-say="' + esc(it.w) + '">' + esc(it.w) + '</div><div class="wplad">' + it.s.map((x, i) => '<button class="wpo st' + i + '" style="animation-delay:' + (0.2 + i * 0.35) + 's;margin-left:' + (i * 4) + '%" data-say="' + esc(x[0]) + '" data-m="' + esc(wpMean(x[2])) + '">' + lv(x[1]) + '<b>' + esc(x[0]) + '</b></button>').join('') + '</div><div class="wpm" hidden></div>';
+}
+async function viewWPCards(k) {
+  if (!isPrem()) { wpLock(); return; }
+  if (!WPM[k]) { location.hash = '#wp'; return; }
+  const D = await wpData(); if (!D) { view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><p class="empty">No connection. Try again.</p>'; return; }
+  const L = D[k], key = 'kt_wpi_' + k; let i = Math.min(LS.get(key, 0), L.length - 1), auto = false, tok = 0;
+  const draw = () => {
+    LS.set(key, i);
+    view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><div class="wph"><b>' + WPM[k][0] + ' ' + WPM[k][1] + '</b><span>' + (i + 1) + ' / ' + L.length + '</span>' + wpFlags() + '</div><div class="wpcard" id="wpc">' + wpCardHtml(k, L[i], D) + '</div>' +
+      '<div class="wpnav"><button class="btn sec" id="pv">←</button><button class="btn" id="pl">' + (auto ? '⏸' : '▶ Listen') + '</button><button class="btn sec" id="nx">→</button></div><p class="hint" style="text-align:center">Tap a word to hear it and see its meaning · Сөздү бас — угасың жана маанисин көрөсүң</p><p style="text-align:center"><a class="btn sm ok" href="#wpq/' + k + '">✅ Practice</a></p>';
+    const c = document.getElementById('wpc');
+    c.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { speechSynthesis.cancel(); say(b.dataset.say); c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const m = c.querySelector('.wpm'); if (m && b.dataset.m) { m.hidden = false; m.textContent = b.dataset.say + ' — ' + b.dataset.m; } });
+    view.querySelectorAll('.wpl button').forEach(b => b.onclick = () => { LS.set('kt_wlang', b.dataset.lg); draw(); });
+    document.getElementById('pv').onclick = () => { stopAuto(); i = (i - 1 + L.length) % L.length; draw(); };
+    document.getElementById('nx').onclick = () => { stopAuto(); i = (i + 1) % L.length; draw(); };
+    document.getElementById('pl').onclick = () => { if (auto) { stopAuto(); draw(); } else { auto = true; playCard(); document.getElementById('pl').textContent = '⏸'; } };
+    let x0 = null; c.ontouchstart = e => x0 = e.touches[0].clientX; c.ontouchend = e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { stopAuto(); i = (i + (dx < 0 ? 1 : -1) + L.length) % L.length; draw(); } };
+  };
+  const stopAuto = () => { auto = false; tok++; speechSynthesis.cancel(); };
+  const playCard = () => {
+    const my = ++tok, items = [...document.querySelectorAll('#wpc [data-say]')].map(b => b.dataset.say), x = (L[i].x || '');
+    if (x) items.push(x); let n = 0;
+    const nextW = () => { if (my !== tok || !auto) return; if (n >= items.length) { setTimeout(() => { if (my !== tok || !auto) return; i = (i + 1) % L.length; draw(); auto = true; document.getElementById('pl').textContent = '⏸'; playCard(); }, 900); return; } const b = [...document.querySelectorAll('#wpc [data-say]')][n]; document.querySelectorAll('#wpc .sel').forEach(z => z.classList.remove('sel')); if (b) b.classList.add('sel'); say(items[n++], () => setTimeout(nextW, 350)); };
+    nextW();
+  };
+  draw();
+}
+async function viewWPQuiz(k) {
+  if (!isPrem()) { wpLock(); return; }
+  if (!WPM[k]) { location.hash = '#wp'; return; }
+  const D = await wpData(); if (!D) { view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><p class="empty">No connection. Try again.</p>'; return; }
+  const L = D[k], sh = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]), pickO = (pool, n, not) => sh(pool.filter(x => !not.includes(x))).slice(0, n);
+  const allSyn = [...new Set(D.syn.flatMap(x => x.s.map(y => y[0])))], allAnt = [...new Set(D.ant.map(x => x.o))], allStr = [...new Set(D.str.map(x => x.o))];
+  const Q = sh(L).slice(0, 10).map(it => {
+    if (k === 'syn') { const r = it.s[Math.floor(Math.random() * it.s.length)][0]; return { q: 'Which word means the same as <b>' + esc(it.w) + '</b>?', a: r, o: sh([r, ...pickO(allSyn, 3, it.s.map(x => x[0]).concat(it.w))]), say: it.w }; }
+    if (k === 'ant') return { q: 'What is the opposite of <b>' + esc(it.w) + '</b>?', a: it.o, o: sh([it.o, ...pickO(allAnt, 3, [it.o, it.w])]), say: it.w };
+    if (k === 'str') return { q: 'A stronger word for <b>very ' + esc(it.w) + '</b>:', a: it.o, o: sh([it.o, ...pickO(allStr, 3, [it.o])]), say: 'very ' + it.w };
+    const j = 2 + Math.floor(Math.random() * 4), t = it.s[j]; return { q: 'Which word for <b>' + esc(it.w) + '</b> is level <span class="lvl ' + t[1] + '">' + t[1] + '</span>?', a: t[0], o: sh([t[0], ...sh(it.s.map(x => x[0]).filter(x => x !== t[0])).slice(0, 3)]), say: it.w };
+  });
+  let n = 0, ok = 0;
+  const next = () => {
+    if (n >= Q.length) {
+      const B = LS.get('kt_wpbest', {}); if (B[k] == null || ok > B[k]) { B[k] = ok; LS.set('kt_wpbest', B); }
+      view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><div class="box" style="text-align:center"><div style="font-size:54px">' + (ok >= 9 ? '🏆' : ok >= 7 ? '🌟' : ok >= 5 ? '👍' : '💪') + '</div><h2>' + ok + ' / ' + Q.length + '</h2><p>' + WPM[k][0] + ' ' + WPM[k][1] + '</p><p><a class="btn" href="#wpq/' + k + '" id="again">↻ Again</a> <a class="btn sec" href="#wp/' + k + '">📇 Cards</a></p></div>';
+      document.getElementById('again').onclick = e => { e.preventDefault(); viewWPQuiz(k); };
+      return;
+    }
+    const x = Q[n];
+    view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><div class="wph"><b>' + WPM[k][0] + ' ' + WPM[k][1] + ' · Practice</b><span>' + (n + 1) + ' / ' + Q.length + ' · ✅ ' + ok + '</span></div><div class="wpcard"><p class="wpq">' + x.q + ' <button class="ib" id="sp">🔊</button></p>' + x.o.map(o => '<button class="wpo qo" data-o="' + esc(o) + '"><b>' + esc(o) + '</b></button>').join('') + '</div>';
+    document.getElementById('sp').onclick = () => { speechSynthesis.cancel(); say(x.say); };
+    view.querySelectorAll('.qo').forEach(b => b.onclick = () => {
+      const good = b.dataset.o === x.a; if (good) ok++; b.classList.add(good ? 'ok' : 'no');
+      view.querySelectorAll('.qo').forEach(z => { z.disabled = true; if (z.dataset.o === x.a) z.classList.add('ok'); });
+      speechSynthesis.cancel(); say(x.a); n++; setTimeout(next, good ? 1000 : 1800);
+    });
+  };
+  next();
+}
 /* ---------- router ---------- */
 function route() {
   stopPlay(); hidePop(); onFinish = null; stopRec();
@@ -1816,6 +1903,9 @@ function route() {
   else if (h === 'games') viewGames();
   else if (h === 'pbooks') viewPBooks();
   else if (h === 'pcols') viewPCols();
+  else if (h === 'wp') viewWP();
+  else if (h.startsWith('wp/')) viewWPCards(h.slice(3));
+  else if (h.startsWith('wpq/')) viewWPQuiz(h.slice(4));
   else if (h.startsWith('pcol/')) viewPCol(h.slice(5));
   else if (h.startsWith('pcert/')) viewPCert(h.slice(6));
   else if (h.startsWith('game/')) viewGame(h.slice(5));

@@ -1223,11 +1223,12 @@ async function viewPremium() {
           (p.denendi ? '' : '<button id="trial" class="btn big ok">🎁 Try ' + C.trial + ' days free</button><p id="te" class="err"></p>') +
           '<div class="box ppay"><h2>💳 Кантип алуу керек? · Как купить?</h2><ol><li>Мугалимге жазыңыз же чалыңыз · Напишите учителю: <b>' + esc(C.contact) + '</b></li><li>Окуучунун кодун айтыңыз · Назовите код ученика: <b class="kod">' + esc(user.kod) + '</b></li><li>Төлөгөндөн кийин Premium ушул жерде ачылат · После оплаты Premium откроется здесь.</li></ol>' +
           '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a> <button id="chk" class="btn sec">↻ I have paid — check</button></div>')) +
+      '<a class="card place gamesc" href="#games"><span class="pe">🎮</span><span><b>Word games</b><small>Word Match · Spelling Bee · Hangman Balloons · Sentence Builder · Speed Quiz</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       C.sections.map(s => '<h2 class="psec">' + s.ico + ' ' + esc(s.t) + ' <small>' + s.items.length + '</small></h2><div class="plist">' + s.items.map(it => {
         const r = R[it.id]; const meta = it.band ? 'Band ' + it.band + ' · ' + it.n + ' questions · ' + it.mins + ' min' : it.kind ? it.kind + ' · ' + it.mins + ' min' : it.topic ? 'Part 1 · 2 · 3 · ' + esc(it.topic) : it.n ? it.n + ' words' : '';
         return '<a class="pit' + (on ? '' : ' lock') + (r ? ' did' : '') + '" href="#p/' + it.id + '"><b>' + esc(it.t) + '</b><small>' + meta + '</small>' + (r ? '<span class="pres">' + (r.band ? 'Band ' + r.band : r.s != null ? r.s + '/' + r.n : '✓') + '</span>' : '') + (on ? '' : '<span class="plk">🔒</span>') + '</a>';
       }).join('') + '</div>').join('') +
-      '<div class="box psoon"><h2>🔜 Coming to Premium</h2><p>📚 500 new books (A1–C2) · 🎮 word games · 📝 grammar tests · 🗂 collections</p></div>';
+      '<div class="box psoon"><h2>🔜 Coming to Premium</h2><p>📚 500 new books (A1–C2) · 🗂 collections · 🎓 Premium certificates</p></div>';
     const t = document.getElementById('trial');
     if (t) t.onclick = async () => {
       t.disabled = true; t.textContent = '…';
@@ -1545,6 +1546,133 @@ function pVocab(d, back) {
   draw();
 }
 
+/* ---------- 🎮 Premium games: words and sentences come from the library's books, by level ---------- */
+const GAMES = [
+  ['match', '🧩', 'Word Match', 'Match 6 English words with their meaning'],
+  ['bee', '🐝', 'Spelling Bee', 'Listen and spell the word · 3 lives'],
+  ['balloon', '🎈', 'Hangman Balloons', 'Guess the word letter by letter before the balloons pop'],
+  ['builder', '🧱', 'Sentence Builder', 'Put the words in the right order'],
+  ['speed', '⚡', 'Speed Quiz', '60 seconds · as many words as you can']
+];
+const gbest = () => LS.get('kt_gbest', {});
+function setBest(k, v) { const B = gbest(); const key = k + ':' + gLevel(); if (!(B[key] >= v)) { B[key] = v; LS.set('kt_gbest', B); return true; } return false; }
+const gLevel = () => LS.get('kt_glv', LS.get('kt_lv', 'A1'));
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function gWords(lv) {
+  const bs = await loadLevel(lv), seen = {}, out = [], ix = ({ tr: 0, ru: 1, ky: 2 })[LS.get('kt_wlang', 'ky')] ?? 2;
+  bs.forEach(b => { for (const k in (b.g || {})) { const w = k.toLowerCase(); if (seen[w] || !/^[a-z]{3,12}$/.test(w)) continue; const t = String(b.g[k]).split('|')[ix]; if (!t) continue; seen[w] = 1; out.push({ w, t }); } });
+  return out;
+}
+async function gSentences(lv) {
+  const bs = await loadLevel(lv), out = [];
+  bs.forEach(b => (String(b.x).replace(/\n+/g, ' ').match(/[^.!?]+[.!?]/g) || []).forEach(s => { s = s.trim(); const n = s.split(/\s+/).length; if (n >= 4 && n <= (lv < 'B1' ? 8 : 11) && !/["“”':;()—–-]/.test(s)) out.push(s); }));
+  return out;
+}
+const gHead = (ico, t, extra) => '<a class="back" href="#games">← 🎮 Games</a><div class="phd"><h1>' + ico + ' ' + esc(t) + '</h1></div><div class="gbar"><span class="glv">Level <b>' + gLevel() + '</b></span>' + (extra || '') + '</div>';
+function gEnd(k, score, total, again, note) {
+  const rec = setBest(k, score);
+  view.querySelector('#gb').innerHTML = '<div class="box pscore"><div class="big">' + ((total ? score / total : score / 12) >= 0.8 ? '🏆' : (total ? score / total : score / 12) >= 0.5 ? '🎉' : '💪') + ' ' + score + (total ? ' / ' + total : '') + '</div>' + (rec && score ? '<p class="pband">🥇 New best score!</p>' : '<p class="hint">Best: ' + (gbest()[k + ':' + gLevel()] || 0) + '</p>') + (note || '') + '<p><button class="btn" id="ga">↻ Play again</button> <a class="btn sec" href="#games">Other games</a></p></div>';
+  document.getElementById('ga').onclick = again;
+}
+async function viewGames() {
+  if (!isPrem()) { view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="box plock"><div class="big">🎮🔒</div><h2>Games are part of 👑 Premium</h2><p>Word Match · Spelling Bee · Hangman Balloons · Sentence Builder · Speed Quiz</p><a class="btn big" href="#premium">👑 Open Premium</a></div>'; return; }
+  const lv = gLevel(), B = gbest();
+  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>🎮 Word games</h1><p class="hint">Words come from the books of your level. Choose a level:</p></div>' +
+    '<div class="glvs">' + LEVELS.map(l => '<button data-l="' + l + '"' + (l === lv ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>' +
+    '<div class="ggrid">' + GAMES.map(([k, i, t, d]) => '<a class="gcard" href="#game/' + k + '"><span class="gi">' + i + '</span><b>' + t + '</b><small>' + d + '</small>' + (B[k + ':' + lv] ? '<span class="gbs">🥇 ' + B[k + ':' + lv] + '</span>' : '') + '</a>').join('') + '</div>';
+  view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { LS.set('kt_glv', b.dataset.l); viewGames(); });
+}
+async function viewGame(k) {
+  if (!isPrem()) { viewGames(); return; }
+  const G = GAMES.find(g => g[0] === k); if (!G) { location.hash = '#games'; return; }
+  view.innerHTML = gHead(G[1], G[2]) + '<div id="gb"><p class="empty">Loading…</p></div>';
+  const lv = gLevel();
+  if (k === 'builder') { const S = await gSentences(lv); if (S.length < 5) { view.querySelector('#gb').innerHTML = '<p class="empty">Not enough sentences at this level.</p>'; return; } return gBuilder(S); }
+  const W = await gWords(lv); if (W.length < 12) { view.querySelector('#gb').innerHTML = '<p class="empty">Not enough words at this level.</p>'; return; }
+  ({ match: gMatch, bee: gBee, balloon: gBalloon, speed: gSpeed })[k](W);
+}
+function gMatch(W) {
+  let round = 0, ok = 0, miss = 0; const ROUNDS = 3, t0 = Date.now();
+  const gb = view.querySelector('#gb');
+  const next = () => {
+    if (round >= ROUNDS) { const secs = Math.round((Date.now() - t0) / 1000), score = Math.max(0, 18 - miss); return gEnd('match', score, 18, () => gMatch(W), '<p class="hint">⏱ ' + secs + ' s · ' + miss + ' mistakes</p>'); }
+    const set = shuf(W).slice(0, 6), L = shuf(set), R = shuf(set); let sel = null, left = 6;
+    gb.innerHTML = '<p class="hint">Round ' + (round + 1) + ' / ' + ROUNDS + ' · tap a word, then its meaning</p><div class="mgrid"><div>' + L.map(x => '<button class="mt en" data-w="' + esc(x.w) + '">' + esc(x.w) + '</button>').join('') + '</div><div>' + R.map(x => '<button class="mt tr" data-w="' + esc(x.w) + '">' + esc(x.t) + '</button>').join('') + '</div></div>';
+    gb.querySelectorAll('.mt').forEach(b => b.onclick = () => {
+      if (b.disabled) return;
+      if (!sel || sel.classList.contains(b.classList.contains('en') ? 'en' : 'tr')) { gb.querySelectorAll('.mt.sel').forEach(x => x.classList.remove('sel')); sel = b; b.classList.add('sel'); if (b.classList.contains('en')) { speechSynthesis.cancel(); say(b.dataset.w); } return; }
+      if (sel.dataset.w === b.dataset.w) { [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; }); ok++; sel = null; if (--left === 0) { round++; setTimeout(next, 500); } }
+      else { miss++; const a = sel; [a, b].forEach(x => x.classList.add('no')); setTimeout(() => [a, b].forEach(x => x.classList.remove('no', 'sel')), 500); sel = null; }
+    });
+  };
+  next();
+}
+function gBee(W) {
+  const list = shuf(W); let i = 0, score = 0, lives = 3;
+  const gb = view.querySelector('#gb');
+  const next = () => {
+    if (lives <= 0 || i >= list.length) return gEnd('bee', score, 0, () => gBee(W), '<p class="hint">You spelled ' + score + ' words correctly.</p>');
+    const w = list[i++];
+    gb.innerHTML = '<div class="box vq"><p class="hint">' + '❤️'.repeat(lives) + '🤍'.repeat(3 - lives) + ' · score <b>' + score + '</b></p><button class="btn big" id="hs">🔊 Listen</button><p class="vt">' + esc(w.t) + '</p><input id="si" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word"><button class="btn ok" id="sc">Check</button> <button class="btn sec" id="sl">🐢 Slowly</button><p id="sr"></p></div>';
+    const hs = slow => { speechSynthesis.cancel(); if (slow) { const u = new SpeechSynthesisUtterance(w.w.split('').join(' ')); u.lang = 'en-US'; const v = enVoice(); if (v) u.voice = v; u.rate = 0.7; speechSynthesis.speak(u); } else say(w.w); };
+    hs(); document.getElementById('hs').onclick = () => hs(); document.getElementById('sl').onclick = () => { hs(false); setTimeout(() => say(w.w), 900); };
+    const si = document.getElementById('si'); si.focus();
+    const check = () => { const good = si.value.trim().toLowerCase() === w.w; if (good) score++; else lives--; document.getElementById('sr').innerHTML = good ? '✓ Correct!' : '✗ <b>' + esc(w.w) + '</b>'; si.disabled = true; document.getElementById('sc').remove(); setTimeout(next, good ? 800 : 1800); };
+    document.getElementById('sc').onclick = check; si.onkeydown = e => { if (e.key === 'Enter') check(); };
+  };
+  next();
+}
+function gBalloon(W) {
+  const list = shuf(W.filter(x => x.w.length >= 4 && x.w.length <= 10)); let i = 0, score = 0, played = 0;
+  const gb = view.querySelector('#gb'), COLS = ['#ff5a5f', '#ffb400', '#2f5bd8', '#20a35a', '#c23fa0', '#ff7a1a'];
+  const round = () => {
+    if (played >= 8) return gEnd('balloon', score, 8, () => gBalloon(W));
+    const w = list[i++ % list.length]; let left = 6; const got = new Set(), tried = new Set();
+    const draw = () => {
+      const done = [...w.w].every(c => got.has(c)), lost = left <= 0;
+      gb.innerHTML = '<p class="hint">Word ' + (played + 1) + ' / 8 · score <b>' + score + '</b></p><div class="balloons">' + COLS.map((c, k) => '<span class="bl' + (k >= left ? ' pop' : '') + '" style="--c:' + c + '"></span>').join('') + '</div>' +
+        '<p class="vt" style="text-align:center">' + esc(w.t) + '</p><div class="hword">' + [...w.w].map(c => '<span>' + (got.has(c) || lost ? c : '') + '</span>').join('') + '</div>' +
+        (done || lost ? '<p class="hres">' + (done ? '🎉 Well done!' : '💥 The word was <b>' + esc(w.w) + '</b>') + '</p><p style="text-align:center"><button class="btn" id="nx">Next →</button></p>' :
+          '<div class="kbd">' + 'qwertyuiopasdfghjklzxcvbnm'.split('').map(c => '<button data-c="' + c + '"' + (tried.has(c) ? ' disabled class="' + (got.has(c) ? 'ok' : 'no') + '"' : '') + '>' + c + '</button>').join('') + '</div>');
+      if (done || lost) { speechSynthesis.cancel(); say(w.w); document.getElementById('nx').onclick = () => { played++; if (done) score++; round(); }; return; }
+      gb.querySelectorAll('.kbd button').forEach(b => b.onclick = () => { const c = b.dataset.c; tried.add(c); if (w.w.includes(c)) got.add(c); else left--; draw(); });
+    };
+    draw();
+  };
+  round();
+}
+function gBuilder(S) {
+  const list = shuf(S); let i = 0, score = 0; const N = 8;
+  const gb = view.querySelector('#gb');
+  const next = () => {
+    if (i >= N) return gEnd('builder', score, N, () => gBuilder(S));
+    const s = list[i++], end = s.slice(-1), words = s.slice(0, -1).split(/\s+/), pool = shuf(words.map((w, k) => ({ w, k }))); const pick = [];
+    if (pool.map(x => x.k).join() === words.map((_, k) => k).join()) pool.reverse();
+    const draw = res => {
+      gb.innerHTML = '<p class="hint">' + i + ' / ' + N + ' · score <b>' + score + '</b> · tap the words in order</p><div class="sline">' + (pick.length ? pick.map((x, k) => '<button data-k="' + k + '" class="sw on">' + esc(x.w) + '</button>').join('') : '<span class="hint">…</span>') + '<b>' + end + '</b></div>' +
+        '<div class="spool">' + pool.map((x, k) => pick.includes(x) ? '' : '<button data-p="' + k + '" class="sw">' + esc(x.w) + '</button>').join('') + '</div>' + (res || '');
+      if (res) return;
+      gb.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick.push(pool[+b.dataset.p]); if (pick.length === words.length) { const good = pick.map(x => x.w).join(' ') === words.join(' '); if (good) score++; speechSynthesis.cancel(); say(s); draw('<p class="hres">' + (good ? '✓ Correct!' : '✗ ' + esc(s)) + '</p><p style="text-align:center"><button class="btn" id="nx">Next →</button></p>'); document.getElementById('nx').onclick = next; } else draw(); });
+      gb.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { pick.splice(+b.dataset.k, 1); draw(); });
+    };
+    draw();
+  };
+  next();
+}
+function gSpeed(W) {
+  let score = 0, left = 60, n = 0; const gb = view.querySelector('#gb');
+  gb.innerHTML = '<div class="box vq"><p>Choose the right meaning as fast as you can.<br>✓ +1 · ✗ −2 seconds</p><button class="btn big ok" id="go">⚡ Start</button></div>';
+  document.getElementById('go').onclick = () => {
+    const tid = setInterval(() => { if (!document.body.contains(gb)) { clearInterval(tid); return; } left--; const t = document.getElementById('tl'); if (t) t.textContent = '⏱ ' + Math.max(0, left); if (left <= 0) { clearInterval(tid); gEnd('speed', score, 0, () => gSpeed(W), '<p class="hint">' + n + ' answers in 60 seconds</p>'); } }, 1000);
+    const q = () => {
+      const w = W[Math.floor(Math.random() * W.length)], opts = shuf([w].concat(shuf(W.filter(x => x.w !== w.w)).slice(0, 3)));
+      gb.innerHTML = '<div class="box vq"><p class="spd"><span id="tl">⏱ ' + left + '</span> · ⭐ <b>' + score + '</b></p><h2>' + esc(w.w) + '</h2><div class="qo col">' + opts.map(o => '<button data-w="' + esc(o.w) + '">' + esc(o.t) + '</button>').join('') + '</div></div>';
+      gb.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { if (left <= 0) return; n++; const good = b.dataset.w === w.w; if (good) score++; else left = Math.max(0, left - 2); b.classList.add(good ? 'ok' : 'no'); setTimeout(() => { if (left > 0) q(); }, good ? 250 : 600); });
+    };
+    q();
+  };
+}
+
 /* ---------- router ---------- */
 function route() {
   stopPlay(); hidePop(); onFinish = null; stopRec();
@@ -1557,6 +1685,8 @@ function route() {
   else if (h.startsWith('p/') && !user && isAdm()) viewP(h.slice(2));
   else if (!user) viewLogin();
   else if (h === 'premium') viewPremium();
+  else if (h === 'games') viewGames();
+  else if (h.startsWith('game/')) viewGame(h.slice(5));
   else if (h.startsWith('p/')) viewP(h.slice(2));
   else if (h.startsWith('book/')) viewBook(h.slice(5));
   else if (h.startsWith('listen/')) viewText(h.slice(7), 'l');

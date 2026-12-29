@@ -6,6 +6,7 @@ const LV_NAME = { A1: 'Starter', A2: 'Elementary', B1: 'Intermediate', B2: 'Uppe
 const STAR = { l: 5, r: 5, qPer: 2, s: 5, y: 5 };
 const MAXB = 30;   // stars per book: listen 5 + read 5 + quiz 10 + speak 5 + write 5
 const CLASSES = ['7-A', '7-B', '8-A', '8-B', '9-A', '10-A', '11-A'];
+const MARATHON = { start: '2027-01-18', end: '2027-01-24', name: 'English Week Reading Marathon' };   // dates in Bishkek time; Monday–Sunday (the server's weekly race = the marathon)
 const view = document.getElementById('view');
 const pop = document.getElementById('pop');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -370,7 +371,7 @@ async function viewHome() {
     '<p>⭐ ' + totalStars() + ' stars · ✅ ' + Object.values(prog).filter(isDone).length + ' books finished</p>' +
     '<p class="streak">' + (sk.cur ? '🔥 <b>' + sk.cur + '</b> day' + (sk.cur > 1 ? 's' : '') + ' in a row' + (sk.today ? ' · done for today ✓' : ' · read today to keep it!') : '🔥 Read today to start a streak!') + ' <a href="#medals">🏅 My medals</a> <a href="#mybooks">📚 My books</a></p></div></section>' +
     (LS.get('kt_place', null) || Object.keys(prog).length ? '' : '<a class="card place" href="#place"><span class="pe">🎯</span><span><b>Find your level</b><small>A 3-minute test tells you where to start (A1 … C2)</small></span><span class="sc">›</span></a>') +
-    goalCard() + '<div id="hw"></div><div id="race"></div>' +
+    marathonBanner() + goalCard() + '<div id="hw"></div><div id="race"></div>' +
     '<div class="lvmap">' + LEVELS.map(l => { const s = stat(l); const pc = s.n ? Math.round(s.d / s.n * 100) : 0;
       return '<button class="lvb' + (l === lv ? ' on' : '') + (l === rec ? ' rec' : '') + '" data-l="' + l + '"><b>' + l + '</b><small>' + LV_NAME[l] + '</small><span class="bar"><span style="width:' + pc + '%"></span></span><small>' + s.d + '/' + s.n + (l === rec ? ' · 🚀' : '') + '</small></button>';
     }).join('') + '</div>' +
@@ -429,6 +430,48 @@ async function viewPlace() {
     view.querySelectorAll('.opt').forEach(b => b.onclick = () => run(li, qi + 1, ok + (sh[+b.dataset.k].ok ? 1 : 0)));
   };
   start();
+}
+
+/* ---------- English Week reading marathon ---------- */
+function mPhase() {   // 'pre' (2 weeks before), 'on', 'post' (2 weeks after) or ''
+  const t = today(), d0 = Date.parse(MARATHON.start), d1 = Date.parse(MARATHON.end), dt = Date.parse(t);
+  if (t >= MARATHON.start && t <= MARATHON.end) return 'on';
+  if (dt < d0 && d0 - dt <= 14 * 864e5) return 'pre';
+  if (dt > d1 && dt - d1 <= 14 * 864e5) return 'post';
+  return '';
+}
+const mDayNo = () => Math.round((Date.parse(today()) - Date.parse(MARATHON.start)) / 864e5) + 1;
+const mLeft = () => Math.round((Date.parse(MARATHON.start) - Date.parse(today())) / 864e5);
+function marathonBanner() {
+  const ph = mPhase(); if (!ph) return '';
+  const txt = ph === 'pre' ? '<b>🏃 ' + MARATHON.name + '</b><small>Starts on <b>' + fmtDay(MARATHON.start) + '</b> — ' + mLeft() + ' day' + (mLeft() > 1 ? 's' : '') + ' left! Every star you earn that week counts for your class.</small>'
+    : ph === 'on' ? '<b>🏃 Reading Marathon · day ' + mDayNo() + ' of 7</b><small>Every star you earn now counts for <b>' + esc(user && user.sinif || 'your class') + '</b>. Read, listen, take quizzes!</small>'
+    : '<b>🏁 The Reading Marathon is over!</b><small>See the results and the winners.</small>';
+  return '<a class="card mbanner ' + ph + '" href="#marathon"><span class="mb-t">' + txt + '</span><span class="sc">›</span></a>';
+}
+async function viewMarathon(screen) {
+  const ph = mPhase() || (today() < MARATHON.start ? 'pre' : 'post'), medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+  document.body.classList.toggle('tvmode', !!screen);
+  const head = '<div class="mhead"><div class="mlogo">🏃</div><div><h1>' + MARATHON.name + '</h1><p>' + fmtDate(MARATHON.start) + ' – ' + fmtDate(MARATHON.end) + ' · Indigo Prime Academy</p></div></div>';
+  const rules = '<section class="card"><h2>📜 How it works</h2><ul class="mrules"><li>🎧 Listen, 📖 read (🎤 aloud = more stars), ✅ take quizzes — every ⭐ you earn from ' + fmtDay(MARATHON.start) + ' to ' + fmtDay(MARATHON.end) + ' counts.</li><li>🏫 Your stars go to your class. The class with the most stars wins the Marathon Cup 🏆.</li><li>🌟 The top 10 readers of the school get a certificate.</li><li>📚 Finished books count too — read many books, not only one!</li></ul></section>';
+  const back = screen ? '' : '<a class="back noprint" href="#">← Books</a>';
+  if (ph === 'pre') { view.innerHTML = back + head + '<section class="card mcount"><div class="mbig">' + mLeft() + '</div><p>day' + (mLeft() > 1 ? 's' : '') + ' until the start</p></section>' + rules; return; }
+  if (ph === 'post') {
+    const res = LS.get('kt_mres', null);
+    view.innerHTML = back + head + (res ? '<section class="card"><h2>🏆 Final results</h2>' + res + '</section>' : '<section class="card"><h2>🏁 The Marathon is over!</h2><p>Your teacher will announce the winners and give the certificates. Thank you for reading! 📚</p></section>') + rules;
+    return;
+  }
+  view.innerHTML = back + head + '<p class="hint">Loading…</p>';
+  let r; try { r = await api('tablo', user && online() ? { kod: user.kod } : {}); } catch (e) { r = null; }
+  if (!r || !r.ok) { view.innerHTML = back + head + '<p>The live results need the internet.</p>' + rules; if (screen) setTimeout(() => { if (location.hash === '#marathon/screen') viewMarathon(true); }, 60000); return; }
+  const cl = (r.siniflar || []).filter(c => c.ogrenci > 0), max = Math.max(1, ...cl.map(c => c.yildiz));
+  const tot = cl.reduce((a, c) => ({ y: a.y + c.yildiz, k: a.k + c.kitap, p: a.p + c.aktif }), { y: 0, k: 0, p: 0 });
+  const html = '<div class="mstats"><div><b>⭐ ' + tot.y + '</b><small>stars</small></div><div><b>📚 ' + tot.k + '</b><small>books finished</small></div><div><b>👤 ' + tot.p + '</b><small>readers</small></div><div><b>📅 ' + mDayNo() + '/7</b><small>day</small></div></div>' +
+    '<section class="card"><h2>🏫 Class standings</h2>' + cl.map((c, i) => '<div class="rr' + (user && c.sinif === user.sinif ? ' me' : '') + '"><span class="rn">' + medal(i) + ' ' + esc(c.sinif) + '</span><span class="rb"><span style="width:' + Math.round(c.yildiz / max * 100) + '%"></span></span><span class="rv">⭐ ' + c.yildiz + '<small>' + c.kitap + ' 📚 · ' + c.aktif + '/' + c.ogrenci + ' 👤</small></span></div>').join('') + '</section>' +
+    ((r.enIyi || []).length ? '<section class="card"><h2>🌟 Top readers</h2><div class="top5">' + r.enIyi.slice(0, 10).map((x, i) => '<div class="tr5"><span>' + medal(i) + '</span><span class="ta">' + esc(x.avatar || '🐣') + '</span><b>' + esc(x.ad) + '</b><small>' + esc(x.sinif) + '</small><span class="tv">⭐ ' + x.yildiz + '</span></div>').join('') + '</div></section>' : '');
+  LS.set('kt_mres', html.replace(/<div class="mstats">[\s\S]*?<\/div><\/div>/, ''));   // keep the last standings to show after the marathon
+  view.innerHTML = back + head + html + (screen ? '<p class="hint mtv">🔄 Updates every minute · arzykulkg.github.io/book</p>' : '<p class="spk-b noprint"><a class="btn sec" href="#marathon/screen">📺 Big screen mode</a></p>' + rules);
+  if (screen) setTimeout(() => { if (location.hash === '#marathon/screen') viewMarathon(true); }, 60000);
 }
 
 /* ---------- class race (this week) ---------- */
@@ -963,7 +1006,7 @@ async function viewTeacher(sub) {
         r.suranlar.map(q => '<div class="dup"><span>' + esc(q.ad) + ' · ' + esc(q.sinif || '—') + ' · ' + fmt(q.z) + ' →</span>' + (q.aday.length ? q.aday.map(a => '<span class="codechip">' + esc(a.ad) + ' (' + esc(a.sinif || '—') + '): <b>' + esc(a.kod) + '</b>' + (a.silindi ? ' 🗑' : '') + '</span>').join('') : '<span>no matching student — find them in the list</span>') + ' <button class="btn sm srok" data-id="' + esc(q.id) + '">✓ Done</button></div>').join('') + '</div>' : '') +
       (dups.length ? '<div class="warn"><b>⚠️ Possible double accounts</b> — the same student registered twice. Merging moves all books and stars into the account with more stars; the old code keeps working and leads to the merged account.' +
         dups.map((g, i) => '<div class="dup">' + g.map(s => esc(s.ad) + ' (' + esc(s.sinif || '—') + ', ' + esc(s.kod) + ', ⭐ ' + s.yildiz + ')').join(' + ') + ' <button class="btn sm" data-g="' + i + '">🔗 Merge</button></div>').join('') + '</div>' : '') +
-      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button><button id="wrb">✍️ Writing' + (() => { const n = (r.yazilar || []).filter(x => !x.not && !x.yorum).length; return n ? ' <span class="cnt">' + n + '</span>' : ''; })() + '</button><button id="rpb">🔔 Parent reports</button><button id="ccb">🖨 Code cards</button></div>' +
+      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button><button id="wrb">✍️ Writing' + (() => { const n = (r.yazilar || []).filter(x => !x.not && !x.yorum).length; return n ? ' <span class="cnt">' + n + '</span>' : ''; })() + '</button><button id="rpb">🔔 Parent reports</button><button id="ccb">🖨 Code cards</button><button id="mrb">🏃 Marathon</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Class</th><th>Students</th><th>Active</th><th>⭐ ' + pname + '</th><th>✅ Books</th></tr></thead><tbody class="ct">' + cs.map((c, i) => '<tr data-c="' + esc(c.c) + '"><td>' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</td><td><b>' + esc(c.c) + '</b></td><td>' + c.n + '</td><td>' + c.act + '</td><td>' + c.y + '</td><td>' + c.d + '</td></tr>').join('') + '</tbody></table></div>' +
       '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody class="st">' +
@@ -976,6 +1019,7 @@ async function viewTeacher(sub) {
     document.getElementById('wrb').onclick = () => writings(f);
     document.getElementById('rpb').onclick = () => reports(f);
     document.getElementById('ccb').onclick = () => cards(f);
+    document.getElementById('mrb').onclick = () => marathon(true);
     view.querySelectorAll('.srok').forEach(b => b.onclick = async () => { b.disabled = true; try { await api('suran_ok', { admin: adm, id: b.dataset.id }); r.suranlar = r.suranlar.filter(x => x.id !== b.dataset.id); draw(f); } catch (e) { b.disabled = false; } });
     view.querySelectorAll('.dup button[data-g]').forEach(b => b.onclick = async () => {
       const g = dups[+b.dataset.g], keep = g[0];
@@ -1098,7 +1142,27 @@ async function viewTeacher(sub) {
     document.getElementById('prc').onclick = () => print();
     view.querySelectorAll('.tabs [data-f]').forEach(b => b.onclick = () => cards(b.dataset.f));
   };
-  if (sub === 'hw') homework(); else draw('');
+  // English Week reading marathon: results for the marathon dates only, and printable certificates
+  const marathon = withAll => {
+    const from = new Date(MARATHON.start + 'T00:00:00+06:00'), to = new Date(Date.parse(MARATHON.end + 'T00:00:00+06:00') + 864e5);
+    const M = r.ogrenciler.map(s => { const ev = (s.olaylar || []).filter(o => { const t = new Date(o.z); return t >= from && t < to; }); const x = stat({ ...s, olaylar: ev }, null); return x; }).filter(x => x.yildiz > 0).sort((a, b) => b.yildiz - a.yildiz);
+    const C = {}; M.forEach(x => { const c = C[x.sinif || 'Other'] = C[x.sinif || 'Other'] || { sinif: x.sinif || 'Other', y: 0, k: 0, n: 0 }; c.y += x.yildiz; c.k += x.done; c.n++; });
+    const CL = Object.values(C).sort((a, b) => b.y - a.y), medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+    const cert = (name, line, award, ico) => '<div class="cert"><div class="cin"><img class="clogo" src="logo.png" alt="Indigo Prime Academy"><div class="cs">English Week · Indigo Prime Academy</div><h1>Certificate</h1><p class="cp">This certificate is proudly presented to</p><div class="cn">' + esc(name) + '</div><p class="cp">' + line + '</p><div class="cm"><span>' + ico + '</span>' + award + '</div><p class="cp">' + MARATHON.name + ' · ' + fmtDate(MARATHON.start) + ' – ' + fmtDate(MARATHON.end) + '</p><div class="cf"><div><b>' + fmtDate(MARATHON.end) + '</b><small>Date</small></div><div class="sig"><b>Kamalidin Hodjaev</b><small>Head of English Department</small></div></div></div></div>';
+    const certs = CL.slice(0, 3).map((c, i) => cert('Class ' + c.sinif, c.n + ' readers · ' + c.y + ' stars · ' + c.k + ' books', ['Marathon Cup — 1st place', '2nd place', '3rd place'][i], ['🏆', '🥈', '🥉'][i])).join('') +
+      M.slice(0, 10).map((x, i) => cert(x.ad, (x.sinif && x.sinif !== 'Other' ? 'Class ' + esc(x.sinif) + ' · ' : '') + x.yildiz + ' stars · ' + x.done + ' books', i < 3 ? ['Best Reader of the School', '2nd Best Reader', '3rd Best Reader'][i] : 'Top 10 Reader', i < 3 ? ['🥇', '🥈', '🥉'][i] : '🌟')).join('') +
+      (withAll ? M.slice(10).map(x => cert(x.ad, (x.sinif && x.sinif !== 'Other' ? 'Class ' + esc(x.sinif) + ' · ' : '') + x.yildiz + ' stars · ' + x.done + ' books', 'Marathon Participant', '📚')).join('') : '');
+    const resHtml = CL.map((c, i) => '<div class="rr"><span class="rn">' + medal(i) + ' ' + esc(c.sinif) + '</span><span class="rv">⭐ ' + c.y + '<small>' + c.k + ' 📚 · ' + c.n + ' 👤</small></span></div>').join('');
+    view.innerHTML = '<p class="noprint"><a class="back" href="#teacher" id="bk">← Panel</a></p><div class="hero noprint"><h1>🏃 ' + MARATHON.name + '</h1><p>' + fmtDate(MARATHON.start) + ' – ' + fmtDate(MARATHON.end) + ' · only stars earned in these days count. ' + (today() < MARATHON.start ? 'It has not started yet.' : today() <= MARATHON.end ? 'It is running now — results change every minute.' : 'Final results.') + '</p></div>' +
+      '<div class="noprint"><section class="card"><h2>🏫 Classes</h2>' + (resHtml || '<p class="empty">No stars yet.</p>') + '</section>' +
+      '<section class="card"><h2>🌟 Readers (' + M.length + ')</h2><div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Books</th><th>Quiz</th></tr></thead><tbody>' + M.map((x, i) => '<tr><td>' + medal(i) + '</td><td>' + esc(x.avatar || '') + ' ' + esc(x.ad) + '</td><td>' + esc(x.sinif || '') + '</td><td>' + x.yildiz + '</td><td>' + x.done + '</td><td>' + (x.avg == null ? '—' : x.avg + '%') + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<p class="spk-b"><a class="btn sec" href="#marathon/screen" target="_blank">📺 Big screen (live)</a><button id="mp" class="btn">🖨 Print certificates (' + (Math.min(3, CL.length) + Math.min(10, M.length) + (withAll ? Math.max(0, M.length - 10) : 0)) + ')</button><label class="mall"><input type="checkbox" id="mall"' + (withAll ? ' checked' : '') + '> + a certificate for every participant</label></p></div>' +
+      '<div class="mcerts">' + certs + '</div>';
+    document.getElementById('bk').onclick = e => { e.preventDefault(); draw(''); };
+    document.getElementById('mall').onchange = e => marathon(e.target.checked);
+    document.getElementById('mp').onclick = () => { if (!M.length) { toast('<b>🏃</b><span>No results yet</span>'); return; } document.body.classList.add('printcerts'); print(); setTimeout(() => document.body.classList.remove('printcerts'), 500); };
+  };
+  if (sub === 'hw') homework(); else if (sub === 'marathon') marathon(true); else draw('');
 }
 
 /* ---------- router ---------- */
@@ -1106,6 +1170,9 @@ function route() {
   stopPlay(); hidePop(); onFinish = null; stopRec();
   const h = decodeURIComponent(location.hash.slice(1));
   updHead();
+  document.body.classList.remove('tvmode');
+  if (h === 'marathon/screen') { viewMarathon(true); return; }
+  if (h === 'marathon') { viewMarathon(false); window.scrollTo(0, 0); return; }
   if (h === 'teacher' || h === 'ogretmen') viewTeacher();
   else if (!user) viewLogin();
   else if (h.startsWith('book/')) viewBook(h.slice(5));

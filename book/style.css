@@ -276,3 +276,16 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 .pwc{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;font-family:Nunito,sans-serif;min-height:44px}
 .pwc b{font:700 18px Lora,serif}.pwc .pwm{display:none;font-weight:800;font-size:14px;color:var(--acc)}
 .pwc.open{border-color:var(--acc)}.pwc.open .pwm{display:block}.pwc.kn{border-color:var(--green)}
+/* English Week marathon */
+.card.mbanner{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#ff7a1a,#e2453c);border:0}
+.mbanner.on{background:linear-gradient(120deg,#20a35a,#2f5bd8)}.mbanner.post{background:linear-gradient(120deg,#7a4cb3,#2f5bd8)}
+.mbanner .mb-t{display:flex;flex-direction:column;gap:2px}.mbanner b{font-size:18px}.mbanner small{font-weight:700;opacity:.95}.mbanner .sc{margin-left:auto;font-size:26px;font-weight:900}
+.mhead{display:flex;gap:14px;align-items:center;margin:6px 0 14px}.mlogo{font-size:52px}.mhead h1{margin:0;font-size:26px}.mhead p{margin:2px 0 0;color:var(--mut);font-weight:700}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.mstats div{background:var(--card);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}.mstats b{display:block;font-size:20px}.mstats small{color:var(--mut);font-weight:700;font-size:12px}
+.mrules{margin:0;padding-left:4px;list-style:none}.mrules li{margin:8px 0;font-weight:700}
+.mcount{text-align:center}.mbig{font-size:84px;font-weight:900;color:var(--acc);line-height:1}
+.mall{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.mcerts{display:none}
+body.tvmode .top{display:none}body.tvmode main{max-width:1400px}body.tvmode .mhead h1{font-size:46px}body.tvmode .mhead p{font-size:22px}body.tvmode .mlogo{font-size:80px}
+body.tvmode .rr{font-size:24px;padding:10px 0}body.tvmode .rr .rb{height:26px}body.tvmode .mstats b{font-size:40px}body.tvmode .mstats small{font-size:18px}body.tvmode .tr5{font-size:22px}body.tvmode h2{font-size:30px}.mtv{text-align:center;font-size:18px}
+@media print{body.printcerts .mcerts{display:block}body.printcerts .mcerts .cert{page-break-after:always}body.printcerts .mcerts .cert:last-child{page-break-after:auto}}

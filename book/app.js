@@ -214,10 +214,46 @@ const learn = () => LS.get('kt_learn', {});
 const known = () => LS.get('kt_known', []);
 
 /* ---------- speech ---------- */
+/* iPhone fixes: (1) a silent looping <audio> puts Safari in "playback" mode, so speech is heard even when the
+   ring/silent switch is on silent; (2) the first gesture unlocks speech; (3) speak() right after cancel() is
+   dropped on iOS, so it is delayed a little; (4) iOS novelty voices that play nothing are never used. */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const BADV = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred/i;
+let SIL = null, lastCancel = 0, unlocked = false;
+function silentAudio() {
+  if (SIL) return SIL;
+  const n = 4000, b = new Uint8Array(44 + n), dv = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true); b.fill(128, 44);
+  let bin = ''; b.forEach(x => bin += String.fromCharCode(x));
+  SIL = new Audio('data:audio/wav;base64,' + btoa(bin)); SIL.loop = true; SIL.setAttribute('playsinline', ''); SIL.volume = 0.01;
+  return SIL;
+}
+function wakeAudio() { if (!IOS) return; try { const a = silentAudio(); if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+if ('speechSynthesis' in window) {
+  const SS = window.speechSynthesis, sp = SS.speak.bind(SS), cn = SS.cancel.bind(SS);
+  SS.cancel = () => { lastCancel = Date.now(); cn(); };
+  SS.speak = u => {
+    if (u.voice && (BADV.test(u.voice.name) || (IOS && u.voice.localService === false))) u.voice = null;
+    wakeAudio();
+    const go = () => { sp(u); if (IOS) setTimeout(() => { try { SS.resume(); } catch (e) {} }, 0); };
+    const gap = Date.now() - lastCancel;
+    if (IOS && gap < 120) setTimeout(go, 120 - gap); else go();
+  };
+  const unlock = () => {
+    if (unlocked) return; unlocked = true; wakeAudio();
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-US'; sp(u); } catch (e) {}
+  };
+  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, { once: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && SIL) SIL.pause(); });
+  if (SS.onvoiceschanged !== undefined) SS.onvoiceschanged = () => SS.getVoices();
+  SS.getVoices();
+}
 let rate = LS.get('kt_rate', 0.9);
 function enVoice() {
   const vs = speechSynthesis.getVoices();
-  return vs.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Google|Natural|Aaron|Nicky/i.test(v.name)) || vs.find(v => /en[-_](US|GB)/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+  const ok = speechSynthesis.getVoices().filter(v => !BADV.test(v.name) && !(IOS && v.localService === false));
+  return ok.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Google|Natural|Aaron|Nicky/i.test(v.name)) || ok.find(v => /en[-_](US|GB)/i.test(v.lang)) || ok.find(v => /^en/i.test(v.lang));
 }
 function say(text, onend) {
   if (!('speechSynthesis' in window)) { if (onend) setTimeout(onend, 50); return; }
@@ -1363,8 +1399,8 @@ function pReading(d, back) {
 
 /* listening: the script is read by the phone's voices (a woman's and a man's voice where the phone has them) */
 function voicesFor() {
-  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  const F = /Samantha|Karen|Victoria|Zira|Susan|Moira|Tessa|Serena|Fiona|Female|Libby|Sonia|Jenny|Aria|Google US English$/i, M = /Daniel|Alex|Fred|Aaron|David|Mark|Male|Rishi|Oliver|Arthur|Guy|Ryan|Thomas|Google UK English Male/i;
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !BADV.test(v.name) && !(IOS && v.localService === false));
+  const F = /Samantha|Karen|Victoria|Zira|Susan|Moira|Tessa|Serena|Fiona|Female|Libby|Sonia|Jenny|Aria|Google US English$/i, M = /Daniel|Alex|Aaron|David|Mark|Male|Rishi|Oliver|Arthur|Guy|Ryan|Thomas|Google UK English Male/i;
   return { f: vs.find(v => F.test(v.name)) || enVoice(), m: vs.find(v => M.test(v.name)) || enVoice(), m2: vs.filter(v => M.test(v.name))[1] || vs.find(v => M.test(v.name)) || enVoice() };
 }
 function pListening(d, back) {

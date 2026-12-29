@@ -259,3 +259,20 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 .psay .say{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:38px}
 .psay .say.rec{background:var(--red);color:#fff;border-color:var(--red)}
 .psay span{font-weight:800;font-size:14px}
+/* daily goal */
+.goal{display:flex;gap:14px;align-items:center}
+.gring{--p:0;flex:none;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.gring span{width:56px;height:56px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.goal.gdone .gring span{color:var(--green);font-size:26px}
+.gtx{display:flex;flex-direction:column;gap:2px;min-width:0}.gtx b{font-size:17px}.gtx small{color:var(--mut);font-weight:700}
+.gbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+/* placement */
+.card.place{display:flex;align-items:center;gap:14px;text-decoration:none;border:3px solid var(--acc)}
+.place .pe{font-size:34px}.place b{display:block;font-size:18px}.place small{color:var(--mut);font-weight:700}.place .sc{margin-left:auto;font-size:24px;font-weight:900;color:var(--acc)}
+.opt.idk{opacity:.7;font-style:italic}
+/* words to know */
+.prew h3{margin:0 0 10px}.prew h3 small{color:var(--mut);font-weight:700;font-size:13px}
+.pwl{display:flex;flex-wrap:wrap;gap:8px}
+.pwc{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;font-family:Nunito,sans-serif;min-height:44px}
+.pwc b{font:700 18px Lora,serif}.pwc .pwm{display:none;font-weight:800;font-size:14px;color:var(--acc)}
+.pwc.open{border-color:var(--acc)}.pwc.open .pwm{display:block}.pwc.kn{border-color:var(--green)}

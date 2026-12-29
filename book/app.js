@@ -56,6 +56,8 @@ function award(id, tur, puan) {
   LS.set('kt_prog', prog);
   queue({ kitap: id, tur, puan: puan || 0, yildiz: gain, zaman: new Date().toISOString() });
   if (gain > 0) toast('<b>+' + gain + ' ⭐</b><span>Well done!</span>');
+  if (gain > 0) { const D = LS.get('kt_dstar', {}), t = today(), was = D[t] || 0; D[t] = was + gain; for (const k in D) if (k < ymd(new Date(Date.now() - 40 * 864e5))) delete D[k]; LS.set('kt_dstar', D);
+    const G = goal(); if (was < G && D[t] >= G) toast('<b>🎯 Goal done!</b><span>' + G + ' ⭐ today — great job!</span>'); }
   if (addDay()) { const c = streakInfo().cur; if (c >= 2) toast('<b>🔥 ' + c + '</b><span>' + c + ' days in a row!</span>'); }
   updHead(); checkMedals();
   return gain;
@@ -64,6 +66,31 @@ function award(id, tur, puan) {
 /* ---------- streak (days in a row) ---------- */
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const today = () => ymd(new Date());
+const goal = () => LS.get('kt_goal', 10);
+const todayStars = () => LS.get('kt_dstar', {})[today()] || 0;
+function goalCard() {
+  const G = goal(), n = todayStars(), pc = Math.min(100, Math.round(n / G * 100)), done = n >= G;
+  return '<section class="card goal' + (done ? ' gdone' : '') + '"><div class="gring" style="--p:' + pc + '"><span>' + (done ? '✓' : n + '/' + G) + '</span></div>' +
+    '<div class="gtx"><b>' + (done ? '🎯 Today\'s goal is done!' : '🎯 Today\'s goal: ' + G + ' ⭐') + '</b><small>' + (done ? 'Come back tomorrow to keep your streak 🔥' : 'Earn ' + (G - n) + ' more ⭐ today.') + '</small>' +
+    '<span class="gbt"><button id="gset" class="btn sm sec">Change goal</button><button id="grem" class="btn sm sec">⏰ Daily reminder</button></span></div></section>';
+}
+function goalWire() {
+  const gs = document.getElementById('gset'); if (!gs) return;
+  gs.onclick = () => { const o = [5, 10, 15, 20, 30], i = o.indexOf(goal()); LS.set('kt_goal', o[(i + 1) % o.length]); viewHome(); };
+  document.getElementById('grem').onclick = () => {
+    const tm = prompt('What time should we remind you every day? (e.g. 19:00)', LS.get('kt_remt', '19:00')); if (!tm) return;
+    const m = String(tm).trim().match(/^(\d{1,2})[:.](\d{2})$/); if (!m || +m[1] > 23 || +m[2] > 59) { toast('<b>⏰</b><span>Write the time like 19:00</span>'); return; }
+    LS.set('kt_remt', tm);
+    const d = new Date(); d.setDate(d.getDate() + 1); const p2 = x => String(x).padStart(2, '0');
+    const dt = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + 'T' + p2(m[1]) + p2(m[2]) + '00';
+    const url = location.origin + location.pathname;
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//English Library//EN', 'BEGIN:VEVENT', 'UID:el-reminder-' + Date.now() + '@arzykulkg.github.io', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      'DTSTART:' + dt, 'DURATION:PT15M', 'RRULE:FREQ=DAILY', 'SUMMARY:📚 English Library — read today!', 'DESCRIPTION:Your goal: ' + goal() + ' stars. ' + url, 'URL:' + url,
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:📚 Time to read English!', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'english-library-reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
+    toast('<b>⏰ ' + esc(tm) + '</b><span>Open the file and press “Add” to put it in your calendar</span>');
+  };
+}
 const days = () => LS.get('kt_days', []);
 function addDay() { const t = today(), D = days(); if (D.includes(t)) return false; D.push(t); LS.set('kt_days', D); return true; }
 const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
@@ -332,6 +359,7 @@ async function viewHome() {
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const stat = l => { const n = all[l].length, d = all[l].filter(b => isDone(prog[b.id])).length; return { n, d }; };
   let rec = LEVELS.find(l => { const s = stat(l); return s.n && s.d / s.n < 0.7; }) || 'C2';
+  const pl = LS.get('kt_place', null); if (pl && LEVELS.indexOf(pl.lv) > LEVELS.indexOf(rec)) rec = pl.lv;
   const lv = LS.get('kt_lv', rec);
   let banner = '';
   const nc = LS.get('kt_newcode', 0);
@@ -341,15 +369,16 @@ async function viewHome() {
     '<section class="hello"><div class="bigav">' + esc(user.avatar) + '</div><div><h1>Hi, ' + esc(user.ad.split(' ')[0]) + '!</h1>' +
     '<p>⭐ ' + totalStars() + ' stars · ✅ ' + Object.values(prog).filter(isDone).length + ' books finished</p>' +
     '<p class="streak">' + (sk.cur ? '🔥 <b>' + sk.cur + '</b> day' + (sk.cur > 1 ? 's' : '') + ' in a row' + (sk.today ? ' · done for today ✓' : ' · read today to keep it!') : '🔥 Read today to start a streak!') + ' <a href="#medals">🏅 My medals</a> <a href="#mybooks">📚 My books</a></p></div></section>' +
-    '<div id="hw"></div><div id="race"></div>' +
+    (LS.get('kt_place', null) || Object.keys(prog).length ? '' : '<a class="card place" href="#place"><span class="pe">🎯</span><span><b>Find your level</b><small>A 3-minute test tells you where to start (A1 … C2)</small></span><span class="sc">›</span></a>') +
+    goalCard() + '<div id="hw"></div><div id="race"></div>' +
     '<div class="lvmap">' + LEVELS.map(l => { const s = stat(l); const pc = s.n ? Math.round(s.d / s.n * 100) : 0;
       return '<button class="lvb' + (l === lv ? ' on' : '') + (l === rec ? ' rec' : '') + '" data-l="' + l + '"><b>' + l + '</b><small>' + LV_NAME[l] + '</small><span class="bar"><span style="width:' + pc + '%"></span></span><small>' + s.d + '/' + s.n + (l === rec ? ' · 🚀' : '') + '</small></button>';
     }).join('') + '</div>' +
-    '<p class="hint">🚀 — your recommended level. Every book: <b>🎧 Listen → 📖 Read → ✅ Quiz</b>.</p>' +
+    '<p class="hint">🚀 — your recommended level. Every book: <b>🎧 Listen → 📖 Read → ✅ Quiz</b>. <a href="#place">🎯 Level test</a></p>' +
     '<div class="list">' + all[lv].map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + '" href="#book/' + b.id + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + acts(prog[b.id]) + '<small>⭐ ' + bookStars(prog[b.id]) + '/' + MAXB + '</small></div></a>').join('') + '</div>';
   const okc = document.getElementById('okc'); if (okc) okc.onclick = () => { LS.set('kt_newcode', 0); viewHome(); };
   view.querySelectorAll('.lvb').forEach(b => b.onclick = () => { LS.set('kt_lv', b.dataset.l); viewHome(); });
-  drawHomework(); drawRace();
+  goalWire(); drawHomework(); drawRace();
 }
 
 /* ---------- homework from the teacher ---------- */
@@ -374,6 +403,33 @@ async function drawHomework() {
   }
 }
 const fmtDay = s => { const [y, m, d] = String(s).split('-'); return d && m ? d + '.' + m : s; };
+
+/* ---------- placement test: 4 questions per level, stop at the first level the student cannot pass ---------- */
+async function viewPlace() {
+  view.innerHTML = '<p class="hint">Loading…</p>';
+  let P; try { P = await (await fetch('placement.json?v=1')).json(); } catch (e) { view.innerHTML = '<p>No internet.</p>'; return; }
+  const back = '<a class="back" href="#">← Books</a>';
+  const start = () => {
+    view.innerHTML = back + '<div class="qend"><div class="big">🎯 Find your level</div><p class="hint">Up to 24 short questions, from easy (A1) to very hard (C2). The test stops when the questions get too difficult. Don\'t guess — if you don\'t know, choose “I don\'t know”.</p><p><button id="go" class="btn big">Start the test →</button></p></div>';
+    document.getElementById('go').onclick = () => run(0, 0, 0);
+  };
+  const finish = li => {
+    const lv = LEVELS[Math.min(li, LEVELS.length - 1)];
+    LS.set('kt_place', { lv, d: today() }); LS.set('kt_lv', lv);
+    view.innerHTML = back + '<div class="qend"><div class="big">🎉 Your level:</div><p class="score">' + lv + '</p><p class="hint">' + LV_NAME[lv] + ' — start with the ' + lv + ' books. When they feel easy, move up!</p><p><a class="btn big" href="#">📚 Show me ' + lv + ' books →</a></p><p><button id="again" class="btn sec">↻ Take the test again</button></p></div>';
+    document.getElementById('again').onclick = start;
+  };
+  const run = (li, qi, ok) => {
+    const L = LEVELS[li], Q = P[L]; if (!Q) { finish(LEVELS.length - 1); return; }
+    if (qi >= Q.length) { if (ok >= 3) { if (li + 1 >= LEVELS.length) finish(li); else run(li + 1, 0, 0); } else finish(li); return; }
+    if (qi - ok >= 2) { finish(li); return; }    // 2 mistakes at this level → this is the level to start from
+    const [q, opts] = Q[qi], sh = shuffle(opts.map((t, k) => ({ t, ok: k === 0 }))).concat([{ t: 'I don\'t know', ok: false, idk: true }]);
+    const n = LEVELS.slice(0, li).reduce((a, l) => a + P[l].length, 0) + qi + 1;
+    view.innerHTML = back + '<div class="quiz"><div class="plang"><span class="qtag">🎯 Level test · ' + L + ' · question ' + n + '</span></div><div class="qn">' + LEVELS.map((l, k) => '<i class="' + (k < li ? 'd' : k === li ? 'c' : '') + '"></i>').join('') + '</div><h2>' + esc(q) + '</h2><div class="opts">' + sh.map((o, k) => '<button class="opt' + (o.idk ? ' idk' : '') + '" data-k="' + k + '">' + esc(o.t) + '</button>').join('') + '</div></div>';
+    view.querySelectorAll('.opt').forEach(b => b.onclick = () => run(li, qi + 1, ok + (sh[+b.dataset.k].ok ? 1 : 0)));
+  };
+  start();
+}
 
 /* ---------- class race (this week) ---------- */
 let raceCache = null;
@@ -444,16 +500,30 @@ async function viewCert(id) {
   document.getElementById('pr').onclick = () => print();
 }
 
+function keyWords(b, n) {   // the book's own glossary words that really appear in the text, most frequent first
+  const g = b.g || {}, cnt = {};
+  (b.x.toLowerCase().match(/[a-z'’-]+/g) || []).forEach(t => { const w = norm(t); for (const c of lemmas(w)) if (g[c]) { cnt[c] = (cnt[c] || 0) + 1; break; } });
+  return Object.keys(cnt).filter(k => !k.includes(' ')).sort((a, c) => cnt[c] - cnt[a] || c.length - a.length).slice(0, n);
+}
+function preWords(b) {
+  const ks = keyWords(b, 5); if (!ks.length) return '';
+  const lang = LS.get('kt_wlang', 'ky'), ix = { tr: 0, ru: 1, ky: 2 }[lang] ?? 2, K = known();
+  return '<section class="card prew"><h3>🔑 Words to know <small>— learn them before you read</small></h3><div class="pwl">' +
+    ks.map(k => { const m = String(b.g[k]).split('|'); return '<button class="pwc' + (K.includes(k) ? ' kn' : '') + '" data-w="' + esc(k) + '"><b>' + esc(k) + '</b><span class="pwm">' + esc(m[ix] || m[2] || '') + '</span></button>'; }).join('') +
+    '</div><p class="hint">Tap a card to hear the word and see its meaning in ' + ['🇹🇷', '🇷🇺', '🇰🇬'][ix] + '.</p></section>';
+}
 async function viewBook(id) {
   const b = await findBook(id); if (!b) { view.innerHTML = '<p>Book not found.</p>'; return; }
   const p = prog[id] || {};
   const step = (k, ico, ttl, sub, href) => '<a class="step' + (p[k] ? ' ok' : '') + '" href="' + href + '"><span class="si">' + ico + '</span><span><b>' + ttl + '</b><small>' + sub + '</small></span><span class="sc">' + (p[k] ? '✓' : '›') + '</span></a>';
   view.innerHTML = '<a class="back" href="#">← Books</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / ' + MAXB + '</p></div></div>' +
+    preWords(b) +
     '<div class="steps">' + step('l', '🎧', '1. Listen', 'Listen to the whole book · +5 ⭐', '#listen/' + id) +
     '<a class="step' + (p.r ? ' ok' : '') + '" href="#read/' + id + '"><span class="si">📖</span><span><b>2. Read</b><small>Read silently · +5 ⭐ — or read aloud 🎤 · +10 ⭐' + (p.r && !p.s ? ' · try reading aloud for +5 more!' : '') + '</small></span><span class="sc">' + (p.s ? '🎤✓' : p.r ? '✓' : '›') + '</span></a>' +
     '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>10 questions: 5 about the story + 5 new words · +1 ⭐ for each correct answer' + (p.q ? ' · best: ' + q10(p) : '') + '</small></span><span class="sc">' + (p.q ? q10(p) : '›') + '</span></a>' +
     '<p class="hint bonus">⭐ Bonus steps</p>' +
     step('y', '✍️', '4. Write', 'What is this book about? Write 2–3 sentences · +5 ⭐', '#write/' + id) + '</div>';
+  view.querySelectorAll('.pwc').forEach(c => c.onclick = () => { if (c.classList.contains('open')) c.classList.remove('open'); else { c.classList.add('open'); speechSynthesis.cancel(); say(c.dataset.w); } });
 }
 
 /* ---------- speak: read sentences aloud, speech recognition checks them ---------- */
@@ -1052,6 +1122,7 @@ function route() {
   else if (h === 'report') viewReport();
   else if (h.startsWith('cert/')) viewCert(h.slice(5));
   else if (h === 'shop') viewShop();
+  else if (h === 'place') viewPlace();
   else viewHome();
   window.scrollTo(0, 0);
 }

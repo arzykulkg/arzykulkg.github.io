@@ -16,6 +16,7 @@ const LS = {
 };
 const cache = {}, DICT = {}, DLV = {};
 let user = LS.get('kt_user', null);
+if (user && user.sinif) user.sinif = String(user.sinif).trim();
 let prog = LS.get('kt_prog', {});
 
 /* ---------- data ---------- */
@@ -147,10 +148,30 @@ async function checkMedals(quiet) {
 
 /* ---------- sync ---------- */
 const online = () => API && user && !String(user.kod).startsWith('L-');
-async function api(islem, ek) {
-  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ islem, ...ek }) });
-  return r.json();
+/* class names: "7-А" (Cyrillic А), "7A", "7-a ", "7 - A" are all the same class "7-A" */
+const CYR = { 'А': 'A', 'В': 'B', 'С': 'C', 'Е': 'E', 'Н': 'H', 'К': 'K', 'М': 'M', 'О': 'O', 'Р': 'P', 'Т': 'T', 'Х': 'X', 'Б': 'B', 'Г': 'G', 'Д': 'D' };
+function normCls(c) {
+  const raw = String(c == null ? '' : c).trim(); if (!raw) return raw;
+  const s = raw.toUpperCase().replace(/[А-ЯЁ]/g, ch => CYR[ch] || ch).replace(/\s+/g, '').replace(/[–—_./]/g, '-');
+  const m = s.match(/^(\d{1,2})-?([A-Z])$/); if (m) return m[1] + '-' + m[2];
+  return /^(OTHER|БАШКА|ДРУГОЙ)$/i.test(raw) ? 'Other' : raw;
 }
+function normResp(r) {
+  if (!r || typeof r !== 'object') return r;
+  ['ogrenciler', 'suranlar', 'silinenler', 'herkes', 'enIyi', 'odevler'].forEach(k => (r[k] || []).forEach(x => { if (x && 'sinif' in x) x.sinif = normCls(x.sinif); (x && x.aday || []).forEach(a => a.sinif = normCls(a.sinif)); }));
+  if (r.sinif) r.sinif = normCls(r.sinif);
+  if (Array.isArray(r.siniflar)) {
+    const m = {}; r.siniflar.forEach(c => { const k = normCls(c.sinif); const t = m[k] || (m[k] = { ...c, sinif: k, ogrenci: 0, yildiz: 0, kitap: 0, aktif: 0 }); ['ogrenci', 'yildiz', 'kitap', 'aktif'].forEach(f => t[f] += +c[f] || 0); });
+    r.siniflar = Object.values(m).sort((a, b) => b.yildiz - a.yildiz);
+  }
+  return r;
+}
+async function api(islem, ek) {
+  if (ek && ek.sinif) ek = { ...ek, sinif: normCls(ek.sinif) };
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ islem, ...ek }) });
+  return normResp(await r.json());
+}
+if (user && user.sinif) user.sinif = normCls(user.sinif);
 /* every student's unsent results are kept under their own code, so logging out or switching students never loses them */
 const QK = k => 'kt_queue:' + k;
 (function () { const old = LS.get('kt_queue', null); if (old && old.length && user) LS.set(QK(user.kod), LS.get(QK(user.kod), []).concat(old)); localStorage.removeItem('kt_queue'); })();

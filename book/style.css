@@ -233,3 +233,15 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 
 .btn.red{background:var(--red);box-shadow:0 4px 0 #a3222b}
 .del summary{cursor:pointer;font-weight:900}
+
+/* login extras */
+.kn .knr{display:flex;gap:8px;align-items:center;margin-top:8px}.kn .knb{flex:1;justify-content:flex-start;text-align:left}.kn .knb span{font-size:24px}
+.lnk{background:none;border:0;color:var(--blue);font:900 16px Nunito,sans-serif;cursor:pointer;padding:4px 0}
+#fgf input,#fgf select{margin-top:8px}.err.ok{color:var(--green)}
+.codechip{background:var(--card);border-radius:8px;padding:2px 8px}
+/* code cards */
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ccard{border:2px dashed #9aa3c0;border-radius:12px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:2px;background:var(--card);break-inside:avoid}
+.cct{font-weight:900;color:var(--blue);font-size:13px}.ccard b{font-size:17px}.ccard small{color:var(--mut);font-weight:800}
+.ccode{font:900 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;margin:4px 0}
+@media print{.ccards{grid-template-columns:repeat(3,1fr)}.ccard{background:#fff;color:#000}}

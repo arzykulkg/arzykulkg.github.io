@@ -13,11 +13,12 @@ const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetAp
 const H_STU = ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son', 'birlesti', 'silindi'];   // silindi = deleted by the teacher (hidden, can be restored)
 const H_EV = ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz'];
 const H_OD = ['id', 'sinif', 'kitap', 'son', 'olusturma', 'not'];
+const H_SR = ['id', 'zaman', 'ad', 'sinif', 'durum'];   // 'I forgot my code' requests
 const H_YZ = ['id', 'zaman', 'kod', 'kitap', 'metin', 'not', 'yorum', 'notZaman'];   // writings + teacher feedback
 
 function setup() {
   const ss = book_();
-  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD); sheet_(ss, 'Yazilar', H_YZ);
+  sheet_(ss, 'Students', H_STU); sheet_(ss, 'Events', H_EV); sheet_(ss, 'Odevler', H_OD); sheet_(ss, 'Yazilar', H_YZ); sheet_(ss, 'Suranlar', H_SR);
 }
 function sheet_(ss, name, head) {
   let sh = ss.getSheetByName(name);
@@ -46,7 +47,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
     const ss = book_();
-    const S = sheet_(ss, 'Students', H_STU), E = sheet_(ss, 'Events', H_EV), O = sheet_(ss, 'Odevler', H_OD), Y = sheet_(ss, 'Yazilar', H_YZ);
+    const S = sheet_(ss, 'Students', H_STU), E = sheet_(ss, 'Events', H_EV), O = sheet_(ss, 'Odevler', H_OD), Y = sheet_(ss, 'Yazilar', H_YZ), SR = sheet_(ss, 'Suranlar', H_SR);
     const rows = S.getRange(1, 1, S.getLastRow(), H_STU.length).getValues();
     const find = kod => { for (let i = 1; i < rows.length; i++) if (String(rows[i][0]) === String(kod)) return i; return -1; };
     const resolve = kod => {            // follow merges: an old code points to the account it was merged into
@@ -114,6 +115,14 @@ function doPost(e) {
         .map(r => ({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: Number(r[5]) || 0 }));
       return out_({ ok: true, ad: rows[i][1], sinif: rows[i][2], hafta: new Date(from).toISOString(), olaylar: ev.filter(o => { const t = new Date(o.z).getTime(); return t >= from && t < to; }), tumu: ev.length });
     }
+    if (d.islem === 'unuttum') {           // a student forgot the code: the teacher sees the request in the panel
+      const ad = String(d.ad || '').trim().slice(0, 60), sinif = String(d.sinif || '').trim().slice(0, 20);
+      if (ad.length < 2) return out_({ ok: false });
+      const open = SR.getDataRange().getValues().slice(1).filter(r => r[0] && !r[4]);
+      if (open.length >= 200 || open.some(r => norm_(r[2]) === norm_(ad) && String(r[3]) === sinif)) return out_({ ok: true });
+      SR.appendRow([Utilities.getUuid().slice(0, 8), now, ad, sinif, '']);
+      return out_({ ok: true });
+    }
     if (d.islem === 'odevlerim') {
       return out_({ ok: true, odevler: odevler(d.sinif) });
     }
@@ -160,7 +169,12 @@ function doPost(e) {
         return { kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], yildiz, kitap, son: r[7], olaylar: list };
       });
       const silinenler = rows.slice(1).filter(r => r[0] && !r[8] && r[9]).map(r => ({ kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], silindi: r[9] }));
-      return out_({ ok: true, v: 4, ogrenciler, silinenler, odevler: odevler(''), yazilar: yazilar('') });
+      const suranlar = SR.getDataRange().getValues().slice(1).filter(r => r[0] && !r[4]).map(r => {
+        const w = norm_(r[2]).split(' ').filter(x => x.length > 1);
+        const aday = rows.slice(1).filter(x => x[0] && !x[8] && (!r[3] || String(x[2]) === String(r[3])) && w.some(t => norm_(x[1]).split(' ').indexOf(t) >= 0)).map(x => ({ kod: x[0], ad: x[1], sinif: x[2], silindi: !!x[9] }));
+        return { id: String(r[0]), z: r[1], ad: String(r[2]), sinif: String(r[3]), aday };
+      });
+      return out_({ ok: true, v: 5, ogrenciler, silinenler, suranlar, odevler: odevler(''), yazilar: yazilar('') });
     }
     if (d.islem === 'birlestir') {        // move everything from account "kaynak" into account "hedef"
       const a = find(String(d.kaynak || '')), b = find(String(d.hedef || ''));
@@ -184,6 +198,11 @@ function doPost(e) {
         return out_({ ok: true });
       }
       return out_({ ok: false });
+    }
+    if (d.islem === 'suran_ok') {
+      const v = SR.getDataRange().getValues();
+      for (let j = 1; j < v.length; j++) if (String(v[j][0]) === String(d.id)) SR.getRange(j + 1, 5).setValue(now);
+      return out_({ ok: true });
     }
     if (d.islem === 'sil' || d.islem === 'geri') {     // hide a student (delete) or bring them back (restore)
       const i = find(String(d.kod || '')); if (i < 0 || rows[i][8]) return out_({ ok: false });

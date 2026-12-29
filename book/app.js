@@ -252,7 +252,27 @@ function viewLogin() {
     '<button id="new" class="btn big">Start 🚀</button><p id="e1" class="err"></p></div>' +
     '<div class="box"><h2>I have a code</h2><input id="kd" placeholder="Your code, e.g. K7P2QX" maxlength="8" autocapitalize="characters" style="text-transform:uppercase">' +
     '<button id="in" class="btn sec big">Log in</button><p id="e2" class="err"></p></div>' +
+    '<div class="box"><button id="fg" class="lnk">🆘 I forgot my code</button><div id="fgf" hidden><p class="hint">Write your name and class. Your teacher will get a message and tell you your code.</p>' +
+    '<input id="fad" placeholder="Your first and last name" maxlength="60"><select id="fsn" aria-label="Your class"><option value="">Choose your class…</option>' + CLASSES.map(c => '<option>' + c + '</option>').join('') + '<option value="Other">Other</option></select>' +
+    '<button id="fgs" class="btn sec">📨 Send to my teacher</button><p id="e3" class="err"></p></div></div>' +
     '<p class="tl"><a href="#teacher">👩‍🏫 For teachers</a></p></section>';
+  // accounts used on this phone before: one tap to log in again
+  const known = LS.get('kt_known', []);
+  if (known.length) {
+    view.querySelector('.sub').insertAdjacentHTML('afterend', '<div class="box kn"><h2>👋 Welcome back!</h2><p class="hint">Tap your name to log in on this phone.</p>' +
+      known.map(k => '<div class="knr"><button class="btn sec big knb" data-k="' + esc(k.kod) + '"><span>' + esc(k.avatar || '🐣') + '</span> ' + esc(k.ad) + (k.sinif && k.sinif !== 'Other' ? ' · ' + esc(k.sinif) : '') + '</button><button class="ib knx" data-k="' + esc(k.kod) + '" title="Forget on this phone">✕</button></div>').join('') + '</div>');
+    view.querySelectorAll('.knb').forEach(b => b.onclick = () => { document.getElementById('kd').value = b.dataset.k; document.getElementById('in').click(); });
+    view.querySelectorAll('.knx').forEach(b => b.onclick = () => { if (!confirm('Forget this account on this phone? (Your stars stay safe — you can still log in with your code.)')) return; LS.set('kt_known', LS.get('kt_known', []).filter(k => k.kod !== b.dataset.k)); viewLogin(); });
+  }
+  document.getElementById('fg').onclick = () => { const f = document.getElementById('fgf'); f.hidden = !f.hidden; };
+  document.getElementById('fgs').onclick = async e => {
+    const ad = document.getElementById('fad').value.trim(), sn = document.getElementById('fsn').value, er = document.getElementById('e3');
+    if (ad.length < 2) { er.textContent = 'Enter your name.'; return; }
+    if (!sn) { er.textContent = 'Choose your class.'; return; }
+    e.target.disabled = true;
+    try { const r = await api('unuttum', { ad, sinif: sn }); if (!r.ok) throw 0; er.className = 'ok'; er.textContent = '✅ Sent! Your teacher will tell you your code.'; }
+    catch (x) { er.textContent = 'Could not send. Please ask your teacher.'; e.target.disabled = false; }
+  };
   let yeni = false;
   const nb = document.getElementById('new');
   nb.onclick = async () => {
@@ -272,7 +292,7 @@ function viewLogin() {
         if (!r.ok) throw 0; user = { kod: r.kod, ad: r.ad, sinif: r.sinif, avatar: '🐣', satin: [], harcanan: 0 };
       }
       else user = { kod: 'L-' + Math.random().toString(36).slice(2, 8).toUpperCase(), ad, sinif: sn, avatar: '🐣', satin: [], harcanan: 0 };
-      LS.set('kt_user', user); LS.set('kt_newcode', 1); flush(); location.hash = '#'; route();
+      remember(); LS.set('kt_user', user); LS.set('kt_newcode', 1); flush(); location.hash = '#'; route();
     } catch (x) { er.textContent = 'No connection. Please try again.'; nb.disabled = false; nb.textContent = 'Start 🚀'; }
   };
   document.getElementById('in').onclick = async e => {
@@ -283,15 +303,20 @@ function viewLogin() {
     try {
       const r = await api('giris', { kod }); if (!r.ok) { er.textContent = 'This code does not exist.'; e.target.disabled = false; e.target.textContent = 'Log in'; return; }
       user = { kod: r.kod, ad: r.ad, sinif: r.sinif, avatar: r.avatar, satin: r.satin, harcanan: r.harcanan };
-      for (const k in r.ilerleme) { const a = prog[k] = prog[k] || {}, b = r.ilerleme[k]; if (b.l) a.l = 1; if (b.r) a.r = 1; if (b.q) a.q = Math.max(a.q || 0, b.q); }
+      for (const k in r.ilerleme) { const a = prog[k] = prog[k] || {}, b = r.ilerleme[k]; ['l', 'r', 's', 'y'].forEach(t => { if (b[t]) a[t] = 1; }); if (b.q) a.q = Math.max(a.q || 0, b.q); }
       if (r.gunler) LS.set('kt_days', [...new Set(days().concat(r.gunler))]);
       if (r.odevler) LS.set('kt_odev', r.odevler);
       if (r.yeniKod) LS.set('kt_newcode', 2);
-      LS.set('kt_user', user); LS.set('kt_prog', prog); await checkMedals(true); flush(); location.hash = '#'; route();
+      remember(); LS.set('kt_user', user); LS.set('kt_prog', prog); await checkMedals(true); flush(); location.hash = '#'; route();
     } catch (x) { er.textContent = 'No connection.'; e.target.disabled = false; e.target.textContent = 'Log in'; }
   };
 }
 
+function remember() {        // keep up to 6 accounts used on this phone for one-tap login
+  if (!user || String(user.kod).startsWith('L-')) return;
+  const k = LS.get('kt_known', []).filter(x => x.kod !== user.kod);
+  k.unshift({ kod: user.kod, ad: user.ad, sinif: user.sinif, avatar: user.avatar }); LS.set('kt_known', k.slice(0, 6));
+}
 async function viewHome() {
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const stat = l => { const n = all[l].length, d = all[l].filter(b => isDone(prog[b.id])).length; return { n, d }; };
@@ -646,7 +671,8 @@ function viewShop() {
     const msg = (p ? '⚠️ ' + p + ' of your newest result' + (p > 1 ? 's are' : ' is') + ' not sent yet (no internet). Nothing is lost: it stays on this phone and is sent automatically next time this phone is online and the app is open.\n\n' : '') +
       'Log out? Have you written down your code: ' + user.kod;
     if (!confirm(msg)) return;
-    ['kt_user', 'kt_prog', 'kt_days', 'kt_medals', 'kt_odev', 'kt_newcode'].forEach(k => localStorage.removeItem(k));
+    remember();
+    ['kt_user', 'kt_prog', 'kt_days', 'kt_medals', 'kt_odev', 'kt_newcode', 'kt_yaz'].forEach(k => localStorage.removeItem(k));
     user = null; prog = {}; location.hash = '#'; route();
   };
 }
@@ -734,7 +760,7 @@ async function viewTeacher(sub) {
   view.innerHTML = '<p class="hint">Loading…</p>';
   let r; try { r = await api('panel', { admin: adm }); } catch (e) { view.innerHTML = '<p>No connection.</p>'; return; }
   if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(sub); return; }
-  const v2 = r.v >= 2, v3 = r.v >= 3, v4 = r.v >= 4, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
+  const v2 = r.v >= 2, v3 = r.v >= 3, v4 = r.v >= 4, v5 = r.v >= 5, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const title = {}; LEVELS.forEach(l => all[l].forEach(b => title[b.id] = b));
   const MARK = p => p == null ? '—' : p >= 80 ? 5 : p >= 60 ? 4 : p >= 40 ? 3 : 2;
@@ -764,9 +790,11 @@ async function viewTeacher(sub) {
     const pname = { week: 'this week', month: 'this month', all: 'all time' }[per];
     const cs = classes.map(c => { const x = S.filter(s => s.sinif === c); return { c, n: x.length, act: x.filter(s => s.yildiz > 0).length, y: x.reduce((a, s) => a + s.yildiz, 0), d: x.reduce((a, s) => a + s.done, 0) }; }).sort((a, b) => b.y - a.y);
     view.innerHTML = '<div class="hero"><h1>👩‍🏫 Teacher Panel</h1><p>' + rows.length + ' students · ⭐ ' + rows.reduce((a, s) => a + s.yildiz, 0) + ' · ✅ ' + rows.reduce((a, s) => a + s.done, 0) + ' books finished</p></div>' + (v2 ? '' : OLD) +
+      ((r.suranlar || []).length ? '<div class="warn"><b>🆘 Students who forgot their code</b> — tell them the code, then press ✓ Done.' +
+        r.suranlar.map(q => '<div class="dup"><span>' + esc(q.ad) + ' · ' + esc(q.sinif || '—') + ' · ' + fmt(q.z) + ' →</span>' + (q.aday.length ? q.aday.map(a => '<span class="codechip">' + esc(a.ad) + ' (' + esc(a.sinif || '—') + '): <b>' + esc(a.kod) + '</b>' + (a.silindi ? ' 🗑' : '') + '</span>').join('') : '<span>no matching student — find them in the list</span>') + ' <button class="btn sm srok" data-id="' + esc(q.id) + '">✓ Done</button></div>').join('') + '</div>' : '') +
       (dups.length ? '<div class="warn"><b>⚠️ Possible double accounts</b> — the same student registered twice. Merging moves all books and stars into the account with more stars; the old code keeps working and leads to the merged account.' +
         dups.map((g, i) => '<div class="dup">' + g.map(s => esc(s.ad) + ' (' + esc(s.sinif || '—') + ', ' + esc(s.kod) + ', ⭐ ' + s.yildiz + ')').join(' + ') + ' <button class="btn sm" data-g="' + i + '">🔗 Merge</button></div>').join('') + '</div>' : '') +
-      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button><button id="wrb">✍️ Writing' + (() => { const n = (r.yazilar || []).filter(x => !x.not && !x.yorum).length; return n ? ' <span class="cnt">' + n + '</span>' : ''; })() + '</button><button id="rpb">🔔 Parent reports</button></div>' +
+      '<div class="tabs">' + [['week', 'This week'], ['month', 'This month'], ['all', 'All time']].map(([k, t]) => '<button data-p="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') + '<button id="hwb">📌 Homework</button><button id="wrb">✍️ Writing' + (() => { const n = (r.yazilar || []).filter(x => !x.not && !x.yorum).length; return n ? ' <span class="cnt">' + n + '</span>' : ''; })() + '</button><button id="rpb">🔔 Parent reports</button><button id="ccb">🖨 Code cards</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Class</th><th>Students</th><th>Active</th><th>⭐ ' + pname + '</th><th>✅ Books</th></tr></thead><tbody class="ct">' + cs.map((c, i) => '<tr data-c="' + esc(c.c) + '"><td>' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</td><td><b>' + esc(c.c) + '</b></td><td>' + c.n + '</td><td>' + c.act + '</td><td>' + c.y + '</td><td>' + c.d + '</td></tr>').join('') + '</tbody></table></div>' +
       '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody class="st">' +
@@ -778,7 +806,9 @@ async function viewTeacher(sub) {
     document.getElementById('hwb').onclick = () => homework();
     document.getElementById('wrb').onclick = () => writings(f);
     document.getElementById('rpb').onclick = () => reports(f);
-    view.querySelectorAll('.dup button').forEach(b => b.onclick = async () => {
+    document.getElementById('ccb').onclick = () => cards(f);
+    view.querySelectorAll('.srok').forEach(b => b.onclick = async () => { b.disabled = true; try { await api('suran_ok', { admin: adm, id: b.dataset.id }); r.suranlar = r.suranlar.filter(x => x.id !== b.dataset.id); draw(f); } catch (e) { b.disabled = false; } });
+    view.querySelectorAll('.dup button[data-g]').forEach(b => b.onclick = async () => {
       const g = dups[+b.dataset.g], keep = g[0];
       if (!v2) { alert('Update the server script first.'); return; }
       if (!confirm('Merge into ' + keep.ad + ' (' + keep.kod + ')?\n\n' + g.slice(1).map(s => s.kod + ' → ' + keep.kod).join('\n'))) return;
@@ -879,6 +909,16 @@ async function viewTeacher(sub) {
     document.getElementById('prr').onclick = () => print();
     view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => reports(f, b.dataset.l === '1'));
     view.querySelectorAll('.tabs [data-f]').forEach(b => b.onclick = () => reports(b.dataset.f, last));
+  };
+  // printable code cards: cut them out and give each student their own
+  const cards = f => {
+    const list = r.ogrenciler.filter(s => !f || s.sinif === f).sort((a, b) => String(a.sinif).localeCompare(b.sinif, undefined, { numeric: true }) || String(a.ad).localeCompare(b.ad));
+    view.innerHTML = '<p class="noprint"><a class="back" href="#teacher" id="bk">← Panel</a></p><div class="hero noprint"><h1>🖨 Code cards</h1><p>Print, cut and give each student their card.</p></div>' +
+      '<div class="tabs noprint"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="prc">🖨 Print / PDF</button></div>' +
+      '<div class="ccards">' + list.map(s => '<div class="ccard"><div class="cct">🚀 English Library</div><b>' + esc(s.ad) + '</b><small>' + esc(s.sinif || '') + '</small><div class="ccode">' + esc(s.kod) + '</div><small>arzykulkg.github.io/book</small></div>').join('') + '</div>';
+    document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };
+    document.getElementById('prc').onclick = () => print();
+    view.querySelectorAll('.tabs [data-f]').forEach(b => b.onclick = () => cards(b.dataset.f));
   };
   if (sub === 'hw') homework(); else draw('');
 }

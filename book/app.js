@@ -1691,14 +1691,14 @@ function gSpeed(W) {
 
 
 let PBCAT = null;
-async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=2'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
+async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=3'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
 async function viewPBooks() {
   const C = await pbcat(), on = isPrem(), lv = LS.get('kt_pblv', LS.get('kt_lv', 'A1'));
   const by = {}; LEVELS.forEach(l => by[l] = C.filter(b => b.l === l));
   const list = by[lv] || [];
   view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>📚 Premium books</h1><p class="hint">New original stories, different from the free library. Every book: 🎧 Listen → 📖 Read → ✅ Quiz.' + (on ? '' : ' <b>🔒 Open Premium to read them.</b>') + '</p></div>' +
     '<div class="glvs">' + LEVELS.map(l => '<button data-l="' + l + '"' + (l === lv ? ' class="on"' : '') + '>' + l + ' <small>' + by[l].length + '</small></button>').join('') + '</div>' +
-    (list.length ? '<div class="list">' + list.map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + (on ? '' : ' plk2') + '" href="' + (on ? '#book/' + b.id : '#premium') + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + (on ? acts(prog[b.id]) : '<span>🔒</span>') + '<small>' + b.w + ' words</small></div></a>').join('') + '</div>' : '<div class="box psoon"><h2>🔜 Coming soon</h2><p>New ' + lv + ' books are being written. A1 and A2 are ready now.</p></div>');
+    (list.length ? '<div class="list">' + list.map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + (on ? '' : ' plk2') + '" href="' + (on ? '#book/' + b.id : '#premium') + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + (on ? acts(prog[b.id]) : '<span>🔒</span>') + '<small>' + b.w + ' words</small></div></a>').join('') + '</div>' : '<div class="box psoon"><h2>🔜 Coming soon</h2><p>New ' + lv + ' books are being written. A1, A2 and B1 are ready now.</p></div>');
   view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { LS.set('kt_pblv', b.dataset.l); viewPBooks(); });
 }
 /* ---------- router ---------- */

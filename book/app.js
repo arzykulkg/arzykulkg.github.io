@@ -734,7 +734,7 @@ async function viewTeacher(sub) {
   view.innerHTML = '<p class="hint">Loading…</p>';
   let r; try { r = await api('panel', { admin: adm }); } catch (e) { view.innerHTML = '<p>No connection.</p>'; return; }
   if (!r.ok) { LS.set('kt_admin', ''); viewTeacher(sub); return; }
-  const v2 = r.v >= 2, v3 = r.v >= 3, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
+  const v2 = r.v >= 2, v3 = r.v >= 3, v4 = r.v >= 4, OLD = '<div class="warn">⚠️ The server script is the old version. Update it (Apps Script → paste the new server.gs → Deploy → Manage deployments → Edit → New version) to use merging and homework.</div>';
   const all = {}; for (const l of LEVELS) all[l] = await loadLevel(l);
   const title = {}; LEVELS.forEach(l => all[l].forEach(b => title[b.id] = b));
   const MARK = p => p == null ? '—' : p >= 80 ? 5 : p >= 60 ? 4 : p >= 40 ? 3 : 2;
@@ -770,7 +770,8 @@ async function viewTeacher(sub) {
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Class</th><th>Students</th><th>Active</th><th>⭐ ' + pname + '</th><th>✅ Books</th></tr></thead><tbody class="ct">' + cs.map((c, i) => '<tr data-c="' + esc(c.c) + '"><td>' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</td><td><b>' + esc(c.c) + '</b></td><td>' + c.n + '</td><td>' + c.act + '</td><td>' + c.y + '</td><td>' + c.d + '</td></tr>').join('') + '</tbody></table></div>' +
       '<div class="tabs"><button data-f="" class="' + (!f ? 'on' : '') + '">All classes</button>' + classes.map(c => '<button data-f="' + esc(c) + '" class="' + (f === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') + '<button id="csv">⬇ CSV</button><button id="lo">Log out</button></div>' +
       '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>⭐</th><th>✅ Done</th><th>📚 Opened</th><th>Quizzes</th><th>Quiz %</th><th>Mark</th><th>Level</th><th>Last</th></tr></thead><tbody class="st">' +
-      rows.map((s, k) => '<tr data-k="' + esc(s.kod) + '"><td>' + (k + 1) + '</td><td>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</td><td>' + esc(s.sinif || '') + '</td><td>' + s.yildiz + '</td><td>' + s.done + '</td><td>' + s.opened + '</td><td>' + s.quizzes + '</td><td>' + (s.avg == null ? '—' : s.avg + '%') + '</td><td><b class="mk m' + s.mark + '">' + s.mark + '</b></td><td>' + s.lvl + '</td><td>' + fmt(s.son) + '</td></tr>').join('') + '</tbody></table></div><p class="hint">Tap a student’s name for full details.</p>';
+      rows.map((s, k) => '<tr data-k="' + esc(s.kod) + '"><td>' + (k + 1) + '</td><td>' + esc(s.avatar || '') + ' ' + esc(s.ad) + '</td><td>' + esc(s.sinif || '') + '</td><td>' + s.yildiz + '</td><td>' + s.done + '</td><td>' + s.opened + '</td><td>' + s.quizzes + '</td><td>' + (s.avg == null ? '—' : s.avg + '%') + '</td><td><b class="mk m' + s.mark + '">' + s.mark + '</b></td><td>' + s.lvl + '</td><td>' + fmt(s.son) + '</td></tr>').join('') + '</tbody></table></div><p class="hint">Tap a student’s name for full details.</p>' +
+      ((r.silinenler || []).length ? '<details class="box del"><summary>🗑 Deleted students (' + r.silinenler.length + ')</summary>' + r.silinenler.map(x => '<div class="dup">' + esc(x.avatar || '') + ' ' + esc(x.ad) + ' · ' + esc(x.sinif || '—') + ' · ' + esc(x.kod) + ' <button class="btn sm sec rst" data-k="' + esc(x.kod) + '">↩ Restore</button></div>').join('') + '</details>' : '');
     view.querySelectorAll('.tabs button[data-f]').forEach(b => b.onclick = () => draw(b.dataset.f));
     view.querySelectorAll('tbody.ct tr').forEach(b => b.onclick = () => draw(b.dataset.c));
     view.querySelectorAll('.tabs button[data-p]').forEach(b => b.onclick = () => { per = b.dataset.p; LS.set('kt_per', per); calc(); draw(f); });
@@ -788,6 +789,9 @@ async function viewTeacher(sub) {
       const lines = [['Name', 'Class', 'Code', 'Stars', 'Books done', 'Opened', 'Quizzes', 'Quiz %', 'Mark', 'Level', 'Last'].join(',')].concat(rows.map(s => ['"' + s.ad.replace(/"/g, '""') + '"', s.sinif || '', s.kod, s.yildiz, s.done, s.opened, s.quizzes, s.avg ?? '', s.mark, s.lvl, fmt(s.son)].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = 'english-library.csv'; a.click();
     };
+    view.querySelectorAll('.rst').forEach(b => b.onclick = async () => {
+      b.disabled = true; try { const x = await api('geri', { admin: adm, kod: b.dataset.k }); if (!x.ok) throw 0; viewTeacher(); } catch (e) { alert('Could not restore. Try again.'); b.disabled = false; }
+    });
     view.querySelectorAll('tbody.st tr').forEach(tr => tr.onclick = () => {
       const s = S.find(x => x.kod === tr.dataset.k);
       const others = r.ogrenciler.filter(x => x.kod !== s.kod).sort((a, b) => (b.sinif === s.sinif) - (a.sinif === s.sinif) || String(a.ad).localeCompare(b.ad));
@@ -796,8 +800,14 @@ async function viewTeacher(sub) {
         (s.opened ? '' : '<p class="empty">No books opened yet.</p>') +
         '<div class="box mg"><h2>🔗 Merge this account</h2><p class="hint">Did this student register twice? Move everything from <b>' + esc(s.ad) + ' (' + esc(s.kod) + ')</b> into their other account. Their old code will lead to the merged account.</p>' +
         '<select id="mt"><option value="">Choose the other account…</option>' + others.map(x => '<option value="' + esc(x.kod) + '">' + esc(x.ad) + ' · ' + esc(x.sinif || '—') + ' · ' + esc(x.kod) + ' · ⭐ ' + full[x.kod].yildiz + '</option>').join('') + '</select>' +
-        '<button id="mg" class="btn">🔗 Merge into this account</button></div>';
+        '<button id="mg" class="btn">🔗 Merge into this account</button></div>' +
+        '<div class="box mg"><h2>🗑 Delete this student</h2><p class="hint">Removes <b>' + esc(s.ad) + ' (' + esc(s.kod) + ')</b> from the list, the leaderboard and the class race, and the code stops working. Nothing is erased: you can bring the student back from “Deleted students” at the bottom of the list.</p><button id="del" class="btn red">🗑 Delete</button></div>';
       document.getElementById('bk').onclick = e => { e.preventDefault(); draw(f); };
+      document.getElementById('del').onclick = async e => {
+        if (!v4) { alert('Update the server script first.'); return; }
+        if (!confirm('Delete ' + s.ad + ' (' + s.sinif + ', ' + s.kod + ')?\n\nYou can restore the student later from “Deleted students”.')) return;
+        e.target.disabled = true; try { const x = await api('sil', { admin: adm, kod: s.kod }); if (!x.ok) throw 0; viewTeacher(); } catch (x) { alert('Could not delete. Try again.'); e.target.disabled = false; }
+      };
       document.getElementById('mg').onclick = async e => {
         const to = document.getElementById('mt').value; if (!to) return;
         if (!v2) { alert('Update the server script first.'); return; }

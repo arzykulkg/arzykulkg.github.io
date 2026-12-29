@@ -10,7 +10,7 @@ const SHEET_ID = '';         // standalone script: the Google Sheet's ID; leave 
 const TZ_OFF = 6;            // school time zone, hours from UTC (Bishkek = +6)
 const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 
-const H_STU = ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son', 'birlesti'];
+const H_STU = ['kod', 'ad', 'sinif', 'avatar', 'satin', 'harcanan', 'kayit', 'son', 'birlesti', 'silindi'];   // silindi = deleted by the teacher (hidden, can be restored)
 const H_EV = ['zaman', 'kod', 'kitap', 'tur', 'puan', 'yildiz'];
 const H_OD = ['id', 'sinif', 'kitap', 'son', 'olusturma', 'not'];
 const H_YZ = ['id', 'zaman', 'kod', 'kitap', 'metin', 'not', 'yorum', 'notZaman'];   // writings + teacher feedback
@@ -52,7 +52,7 @@ function doPost(e) {
     const resolve = kod => {            // follow merges: an old code points to the account it was merged into
       let i = find(String(kod || '').toUpperCase()), n = 0;
       while (i > 0 && rows[i][8] && n++ < 10) { const j = find(rows[i][8]); if (j < 0) break; i = j; }
-      return i;
+      return i > 0 && rows[i][9] ? -1 : i;      // a deleted student cannot log in
     };
     const admin = () => String(d.admin || '') === ADMIN && ADMIN !== 'CHANGE-ME';
     const odevler = sinif => O.getDataRange().getValues().slice(1).filter(r => r[0] && (!sinif || String(r[1]) === String(sinif)))
@@ -66,10 +66,10 @@ function doPost(e) {
       if (ad.length < 2) return out_({ ok: false });
       if (!d.yeni) {
         const n = norm_(ad);
-        for (let i = 1; i < rows.length; i++) if (rows[i][0] && !rows[i][8] && String(rows[i][2]) === sinif && norm_(rows[i][1]) === n) return out_({ ok: false, err: 'exists' });
+        for (let i = 1; i < rows.length; i++) if (rows[i][0] && !rows[i][8] && !rows[i][9] && String(rows[i][2]) === sinif && norm_(rows[i][1]) === n) return out_({ ok: false, err: 'exists' });
       }
       let kod; do { kod = code_(); } while (find(kod) > 0);
-      S.appendRow([kod, ad, sinif, '🐣', '[]', 0, now, now, '']);
+      S.appendRow([kod, ad, sinif, '🐣', '[]', 0, now, now, '', '']);
       return out_({ ok: true, kod, ad, sinif });
     }
     if (d.islem === 'giris') {
@@ -124,7 +124,7 @@ function doPost(e) {
       const td = day_(new Date().toISOString()), dn = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
       const sinif = {}, top = [], herkes = [];
       rows.slice(1).forEach((r, ix) => {
-        if (!r[0] || r[8]) return;
+        if (!r[0] || r[8] || r[9]) return;
         const list = (by[r[0]] || []).slice().sort((a, b) => new Date(a[0]) - new Date(b[0])), st = {}, gun = {};
         let y = 0, k = 0, Y = 0, K = 0;
         list.forEach(x => {
@@ -153,17 +153,18 @@ function doPost(e) {
       const ev = E.getDataRange().getValues().slice(1);
       const byKod = {};
       ev.forEach(r => { (byKod[r[1]] = byKod[r[1]] || []).push({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: Number(r[5]) || 0 }); });
-      const ogrenciler = rows.slice(1).filter(r => r[0] && !r[8]).map(r => {
+      const ogrenciler = rows.slice(1).filter(r => r[0] && !r[8] && !r[9]).map(r => {
         const list = byKod[r[0]] || [], kitap = {};
         list.forEach(o => { const b = kitap[o.k] = kitap[o.k] || {}; if (o.t === 'q') b.q = Math.max(b.q || 0, o.p); else if (o.t) b[o.t] = 1; });
         const yildiz = list.reduce((a, o) => a + o.y, 0) - (Number(r[5]) || 0);
         return { kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], yildiz, kitap, son: r[7], olaylar: list };
       });
-      return out_({ ok: true, v: 3, ogrenciler, odevler: odevler(''), yazilar: yazilar('') });
+      const silinenler = rows.slice(1).filter(r => r[0] && !r[8] && r[9]).map(r => ({ kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], silindi: r[9] }));
+      return out_({ ok: true, v: 4, ogrenciler, silinenler, odevler: odevler(''), yazilar: yazilar('') });
     }
     if (d.islem === 'birlestir') {        // move everything from account "kaynak" into account "hedef"
       const a = find(String(d.kaynak || '')), b = find(String(d.hedef || ''));
-      if (a < 0 || b < 0 || a === b || rows[a][8] || rows[b][8]) return out_({ ok: false, err: 'bad' });
+      if (a < 0 || b < 0 || a === b || rows[a][8] || rows[b][8] || rows[b][9]) return out_({ ok: false, err: 'bad' });
       const n = E.getLastRow() - 1;
       if (n > 0) {
         const col = E.getRange(2, 2, n, 1).getValues();
@@ -183,6 +184,11 @@ function doPost(e) {
         return out_({ ok: true });
       }
       return out_({ ok: false });
+    }
+    if (d.islem === 'sil' || d.islem === 'geri') {     // hide a student (delete) or bring them back (restore)
+      const i = find(String(d.kod || '')); if (i < 0 || rows[i][8]) return out_({ ok: false });
+      S.getRange(i + 1, 10).setValue(d.islem === 'sil' ? now : '');
+      return out_({ ok: true });
     }
     if (d.islem === 'odev_ekle') {
       const sinif = String(d.sinif || '').trim(), kitap = String(d.kitap || '').trim();

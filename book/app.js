@@ -1594,6 +1594,7 @@ async function viewGames() {
   if (!isPrem()) { view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="box plock"><div class="big">🎮🔒</div><h2>Games are part of 👑 Premium</h2><p>Word Match · Spelling Bee · Hangman Balloons · Sentence Builder · Speed Quiz</p><a class="btn big" href="#premium">👑 Open Premium</a></div>'; return; }
   const lv = gLevel(), B = gbest();
   view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>🎮 Word games</h1><p class="hint">Words come from the books of your level. Choose a level:</p></div>' +
+    (npc ? '<div class="glvs pser">' + [['all', '📚 All'], ['st', '📖 Stories'], ['pc', '🕌 Prophets & Companions']].map(x => '<button data-s="' + x[0] + '"' + (x[0] === ser ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>' : '') +
     '<div class="glvs">' + LEVELS.map(l => '<button data-l="' + l + '"' + (l === lv ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>' +
     '<div class="ggrid">' + GAMES.map(([k, i, t, d]) => '<a class="gcard" href="#game/' + k + '"><span class="gi">' + i + '</span><b>' + t + '</b><small>' + d + '</small>' + (B[k + ':' + lv] ? '<span class="gbs">🥇 ' + B[k + ':' + lv] + '</span>' : '') + '</a>').join('') + '</div>';
   view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { LS.set('kt_glv', b.dataset.l); viewGames(); });
@@ -1691,15 +1692,17 @@ function gSpeed(W) {
 
 
 let PBCAT = null;
-async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=28'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
+async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=29'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
 async function viewPBooks() {
   const C = await pbcat(), on = isPrem(), lv = LS.get('kt_pblv', LS.get('kt_lv', 'A1'));
-  const by = {}; LEVELS.forEach(l => by[l] = C.filter(b => b.l === l));
-  const list = by[lv] || [];
-  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>📚 Premium books</h1><p class="hint">New original stories, different from the free library. Every book: 🎧 Listen → 📖 Read → ✅ Quiz.' + (on ? '' : ' <b>🔒 Open Premium to read them.</b>') + '</p></div>' +
+  const ser = LS.get('kt_pbser', 'all'), inS = b => ser === 'all' || (ser === 'pc' ? b.s === 'pc' : b.s !== 'pc');
+  const by = {}; LEVELS.forEach(l => by[l] = C.filter(b => b.l === l && inS(b)));
+  const list = by[lv] || [], npc = C.filter(b => b.s === 'pc').length;
+  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>📚 Premium books</h1><p class="hint">New original stories and stories of the Prophets &amp; Companions, different from the free library. Every book: 🎧 Listen → 📖 Read → ✅ Quiz.' + (on ? '' : ' <b>🔒 Open Premium to read them.</b>') + '</p></div>' +
+    (npc ? '<div class="glvs pser">' + [['all', '📚 All'], ['st', '📖 Stories'], ['pc', '🕌 Prophets & Companions']].map(x => '<button data-s="' + x[0] + '"' + (x[0] === ser ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>' : '') +
     '<div class="glvs">' + LEVELS.map(l => '<button data-l="' + l + '"' + (l === lv ? ' class="on"' : '') + '>' + l + ' <small>' + by[l].length + '</small></button>').join('') + '</div>' +
-    (list.length ? '<div class="list">' + list.map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + (on ? '' : ' plk2') + '" href="' + (on ? '#book/' + b.id : '#premium') + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + (on ? acts(prog[b.id]) : '<span>🔒</span>') + '<small>' + b.w + ' words</small></div></a>').join('') + '</div>' : '<div class="box psoon"><h2>🔜 Coming soon</h2><p>New ' + lv + ' books are being written. All levels A1–C2 are ready.</p></div>');
-  view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { LS.set('kt_pblv', b.dataset.l); viewPBooks(); });
+    (list.length ? '<div class="list">' + list.map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + (on ? '' : ' plk2') + '" href="' + (on ? '#book/' + b.id : '#premium') + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + (on ? acts(prog[b.id]) : '<span>🔒</span>') + '<small>' + b.w + ' words</small></div></a>').join('') + '</div>' : '<div class="box psoon"><h2>🔜 Coming soon</h2><p>New ' + lv + ' books are being written. More books are being written.</p></div>');
+  view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { if (b.dataset.s) LS.set('kt_pbser', b.dataset.s); else LS.set('kt_pblv', b.dataset.l); viewPBooks(); });
 }
 /* ---------- router ---------- */
 function route() {

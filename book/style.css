@@ -376,3 +376,4 @@ body.tvmode .rr{font-size:24px;padding:10px 0}body.tvmode .rr .rb{height:26px}bo
 .sw{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px;font:800 17px Nunito,sans-serif;cursor:pointer}.sw.on{background:#dfe8ff;border-color:var(--blue);color:#1b2a66}
 .spd{font-size:20px;font-weight:900}
 .card2.plk2{opacity:.85}.glvs button small{opacity:.7;font-size:11px}
+.glvs.pser{margin-bottom:6px}.glvs.pser button{font-size:.85rem}

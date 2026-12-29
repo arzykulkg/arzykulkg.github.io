@@ -1692,7 +1692,7 @@ function gSpeed(W) {
 
 
 let PBCAT = null;
-async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=38'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
+async function pbcat() { if (PBCAT) return PBCAT; try { const r = await fetch('premium-books.json?v=39'); PBCAT = await r.json(); } catch (e) { PBCAT = []; } return PBCAT; }
 async function viewPBooks() {
   const C = await pbcat(), on = isPrem(), lv = LS.get('kt_pblv', LS.get('kt_lv', 'A1'));
   const ser = LS.get('kt_pbser', 'all'), inS = b => ser === 'all' || (ser === 'pc' ? b.s === 'pc' : b.s !== 'pc');

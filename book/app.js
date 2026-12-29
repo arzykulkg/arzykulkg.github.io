@@ -204,6 +204,7 @@ async function showPop(el, g, book) {
   const surf = el.textContent, w = el.dataset.w;
   pop.innerHTML = '<div class="pw"><b>' + esc(surf) + '</b><button class="spk" aria-label="Listen">🔊</button></div>' +
     '<div class="trl"><span>TR</span><i id="ptr">…</i></div><div class="trl"><span>RU</span><i id="pru">…</i></div><div class="trl"><span>KY</span><i id="pky">…</i></div>' +
+    (SRC ? '<div class="psay"><button class="say">🎤 Say it</button><span id="psr"></span></div>' : '') +
     '<div class="pb"><button class="kn">✓ I know it</button><button class="le">+ Learn</button></div>';
   pop.hidden = false;
   const r = el.getBoundingClientRect(), pw = pop.offsetWidth;
@@ -212,6 +213,16 @@ async function showPop(el, g, book) {
   pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 8) + 'px';
   pop.querySelector('.spk').onclick = () => { if (!playing) { speechSynthesis.cancel(); say(surf); } };
   if (!playing) say(surf);
+  const sb = pop.querySelector('.say');
+  if (sb) sb.onclick = () => {
+    const out = document.getElementById('psr'); stopRec(); speechSynthesis.cancel();
+    sb.textContent = '⏺ Listening…'; sb.classList.add('rec'); out.textContent = '';
+    listenOnce(alts => {
+      sb.textContent = '🎤 Say it'; sb.classList.remove('rec'); if (pop.hidden) return;
+      const want = lemmas(w), ok = alts.some(a => wordsOf(a).some(x => want.includes(x) || lemmas(x).some(y => want.includes(y))));
+      out.className = ok ? 'sg' : 'sr'; out.textContent = !alts.length ? 'I heard nothing — try again' : ok ? '✓ Great!' : '✗ I heard “' + alts[0] + '”';
+    });
+  };
   const res = await lookup(w, g); if (pop.hidden) return;
   const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v || '—'; };
   if (res) { set('ptr', res.tr); set('pru', res.ru); set('pky', res.ky); } else set('ptr', 'No internet');
@@ -439,15 +450,28 @@ async function viewBook(id) {
   const step = (k, ico, ttl, sub, href) => '<a class="step' + (p[k] ? ' ok' : '') + '" href="' + href + '"><span class="si">' + ico + '</span><span><b>' + ttl + '</b><small>' + sub + '</small></span><span class="sc">' + (p[k] ? '✓' : '›') + '</span></a>';
   view.innerHTML = '<a class="back" href="#">← Books</a><div class="bookhead">' + cover(b, true) + '<div><span class="lvl ' + b.l + '">' + b.l + '</span><h1>' + esc(b.t) + '</h1><p class="meta">' + esc(b.a) + ' · ' + words(b.x) + ' words</p><p class="meta">⭐ ' + bookStars(p) + ' / ' + MAXB + '</p></div></div>' +
     '<div class="steps">' + step('l', '🎧', '1. Listen', 'Listen to the whole book · +5 ⭐', '#listen/' + id) +
-    step('r', '📖', '2. Read', 'Read it yourself, tap new words · +5 ⭐', '#read/' + id) +
+    '<a class="step' + (p.r ? ' ok' : '') + '" href="#read/' + id + '"><span class="si">📖</span><span><b>2. Read</b><small>Read silently · +5 ⭐ — or read aloud 🎤 · +10 ⭐' + (p.r && !p.s ? ' · try reading aloud for +5 more!' : '') + '</small></span><span class="sc">' + (p.s ? '🎤✓' : p.r ? '✓' : '›') + '</span></a>' +
     '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>10 questions: 5 about the story + 5 new words · +1 ⭐ for each correct answer' + (p.q ? ' · best: ' + q10(p) : '') + '</small></span><span class="sc">' + (p.q ? q10(p) : '›') + '</span></a>' +
     '<p class="hint bonus">⭐ Bonus steps</p>' +
-    step('s', '🎤', '4. Speak', 'Read 5 sentences aloud — the app listens · +5 ⭐', '#speak/' + id) +
-    step('y', '✍️', '5. Write', 'What is this book about? Write 2–3 sentences · +5 ⭐', '#write/' + id) + '</div>';
+    step('y', '✍️', '4. Write', 'What is this book about? Write 2–3 sentences · +5 ⭐', '#write/' + id) + '</div>';
 }
 
 /* ---------- speak: read sentences aloud, speech recognition checks them ---------- */
 const wordsOf = t => (String(t).toLowerCase().replace(/[’']/g, "'").match(/[a-z0-9']+/g) || []);
+const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+let curRec = null;
+function stopRec() { if (curRec) { const r = curRec; curRec = null; try { r.onend = null; r.abort(); } catch (e) {} } }
+function micError(ev) { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('<b>🎤</b><span>Please allow the microphone</span>'); }
+// one short utterance → list of alternative transcripts
+function listenOnce(done) {
+  if (!SRC) { done([]); return; }
+  const r = new SRC(); curRec = r; r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 4;
+  let alts = [];
+  r.onresult = ev => { alts = [...ev.results[0]].map(a => a.transcript); };
+  r.onerror = micError;
+  r.onend = () => { if (curRec === r) curRec = null; done(alts); };
+  try { r.start(); } catch (e) { done([]); }
+}
 async function viewSpeak(id) {
   const b = await findBook(id); if (!b) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -568,14 +592,87 @@ async function viewReport() {
 }
 
 
+/* read aloud: follow the reader word by word (green = heard, red = skipped / unclear) */
+function readAloud(id, btn) {
+  const box = view.querySelector('.text'), W = [...box.querySelectorAll('.w')];
+  const tok = W.map(el => el.dataset.w.replace(/[’']/g, "'"));
+  const st = W.map(() => 0);   // 0 = not yet, 1 = heard, 2 = missed
+  let pos = 0, active = false, following = null;
+  const same = (a, b) => a === b || lemmas(a).includes(b) || lemmas(b).includes(a) || a.replace(/'/g, '') === b.replace(/'/g, '');
+  const paint = () => {
+    W.forEach((el, k) => { el.classList.toggle('hg', st[k] === 1); el.classList.toggle('hm', st[k] === 2); });
+    const heard = st.filter(x => x === 1).length, tried = st.filter(x => x).length;
+    const cov = heard / W.length, acc = tried ? heard / tried : 0;
+    const pb = document.getElementById('pbar'); if (pb) pb.style.width = Math.round(cov * 100) + '%';
+    const ac = document.getElementById('acc'); if (ac) ac.textContent = tried ? Math.round(acc * 100) + '%' : '';
+    btn.disabled = !(cov >= 0.7);
+  };
+  // match heard words against the text, from position `from`, allowing small skips
+  const take = (heard, from, stop, mark) => {
+    let p = from;
+    for (const h of heard) {
+      for (let j = p; j < Math.min(stop, p + 6); j++) {
+        if (same(h, tok[j])) { if (mark) { for (let k = p; k < j; k++) if (st[k] !== 1) st[k] = 2; st[j] = 1; } p = j + 1; break; }
+      }
+    }
+    return p;
+  };
+  const fb = document.getElementById('follow');
+  const stopF = () => { active = false; if (following) { const r = following; following = null; try { r.abort(); } catch (e) {} } fb.textContent = '🎤 ' + (pos ? 'Continue' : 'Start'); fb.classList.remove('rec'); };
+  const startF = () => {
+    stopRec(); speechSynthesis.cancel();
+    const r = new SRC(); following = r; curRec = r; r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
+    active = true; fb.textContent = '⏺ Listening… tap to stop'; fb.classList.add('rec');
+    let base = pos;
+    r.onresult = ev => {
+      let fin = '', tmp = '';
+      for (let k = ev.resultIndex; k < ev.results.length; k++) { if (ev.results[k].isFinal) fin += ' ' + ev.results[k][0].transcript; else tmp += ' ' + ev.results[k][0].transcript; }
+      if (fin) { pos = base = take(wordsOf(fin), base, W.length, true); }
+      W.forEach(el => el.classList.remove('hn'));
+      const ahead = tmp ? take(wordsOf(tmp), base, W.length, false) : base;
+      if (W[ahead]) { W[ahead].classList.add('hn'); const rc = W[ahead].getBoundingClientRect(); if (rc.top < 140 || rc.bottom > innerHeight - 60) W[ahead].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      paint();
+      if (pos >= W.length) stopF();
+    };
+    r.onerror = ev => { micError(ev); if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') stopF(); };
+    r.onend = () => { if (active && following === r) { try { r.start(); } catch (e) { stopF(); } } };   // phones stop after a pause — keep going
+    try { r.start(); } catch (e) { stopF(); }
+  };
+  fb.onclick = () => active ? stopF() : startF();
+  // 🎤 after each sentence: practise just that sentence
+  box.querySelectorAll('.s').forEach(sEl => {
+    const b2 = document.createElement('button'); b2.className = 'smic'; b2.textContent = '🎤'; b2.setAttribute('aria-label', 'Read this sentence aloud');
+    sEl.after(b2);
+    b2.onclick = e => {
+      e.stopPropagation(); if (active) stopF(); hidePop(); speechSynthesis.cancel();
+      const mine = [...sEl.querySelectorAll('.w')], i0 = W.indexOf(mine[0]), i1 = i0 + mine.length;
+      if (i0 < 0) return;
+      b2.textContent = '⏺'; b2.classList.add('rec');
+      listenOnce(alts => {
+        b2.textContent = '🎤'; b2.classList.remove('rec');
+        if (!alts.length) { toast('<b>🎤</b><span>I heard nothing — try again</span>'); return; }
+        const best = alts.map(a => { const save = st.slice(); for (let k = i0; k < i1; k++) st[k] = 0; take(wordsOf(a), i0, i1, true); for (let k = i0; k < i1; k++) if (!st[k]) st[k] = 2; const n = st.slice(i0, i1).filter(x => x === 1).length; const res = st.slice(i0, i1); st.splice(0, st.length, ...save); return { n, res }; }).sort((x, y) => y.n - x.n)[0];
+        for (let k = i0; k < i1; k++) st[k] = best.res[k - i0];
+        const pc = Math.round(best.n / mine.length * 100);
+        toast('<b>' + (pc >= 70 ? '✓ ' : '') + pc + '%</b><span>' + (pc >= 70 ? 'Well read!' : 'Listen 🔊 to the words and try again') + '</span>');
+        paint();
+      });
+    };
+  });
+  btn.onclick = () => { stopF(); award(id, 'r'); award(id, 's'); location.hash = '#quiz/' + id; };
+  paint();
+}
 async function viewText(id, mode) {
   const b = await findBook(id); if (!b) return;
   const g = b.g || {};
+  const aloud = mode === 'r' && !!SRC && LS.get('kt_rmode', 's') === 'a';
+  stopRec();
   view.innerHTML = '<a class="back" href="#book/' + id + '">← ' + esc(b.t) + '</a>' +
-    '<div class="bar2">' + (mode === 'l' ? '<button id="play" class="btn">▶ Listen</button><select id="rate" aria-label="Speed">' + [0.6, 0.75, 0.9, 1, 1.15].map(v => '<option value="' + v + '"' + (v == rate ? ' selected' : '') + '>' + v + '×</option>').join('') + '</select><span class="pbw"><span id="pbar"></span></span>' : '<span class="mode">📖 Read by yourself</span>') + '</div>' +
-    '<p class="hint">' + (mode === 'l' ? 'Listen and follow the words with your eyes. Listen to the end for +5 ⭐.' : 'Tap a word to see its meaning. Read to the end, then press the button below.') + '</p>' +
-    '<div class="text">' + renderText(b, g) + '</div>' +
-    (mode === 'r' ? '<p class="endbtn"><button id="rdone" class="btn ok big" disabled>✓ I finished reading (+5 ⭐)</button></p>' : '<p class="endbtn"><a class="btn sec big" href="#read/' + id + '">Next: 📖 Read →</a></p>');
+    '<div class="bar2">' + (mode === 'l' ? '<button id="play" class="btn">▶ Listen</button><select id="rate" aria-label="Speed">' + [0.6, 0.75, 0.9, 1, 1.15].map(v => '<option value="' + v + '"' + (v == rate ? ' selected' : '') + '>' + v + '×</option>').join('') + '</select><span class="pbw"><span id="pbar"></span></span>' :
+      (SRC ? '<div class="rsw"><button data-m="s" class="' + (aloud ? '' : 'on') + '">📖 Silently</button><button data-m="a" class="' + (aloud ? 'on' : '') + '">🎤 Aloud</button></div>' + (aloud ? '<button id="follow" class="btn">🎤 Start</button><span class="pbw"><span id="pbar"></span></span><b id="acc" class="acc"></b>' : '') : '<span class="mode">📖 Read by yourself</span>')) + '</div>' +
+    '<p class="hint">' + (mode === 'l' ? 'Listen and follow the words with your eyes. Listen to the end for +5 ⭐.' : aloud ? 'Press 🎤 Start and read aloud — words you say turn green. Or press 🎤 after a sentence to practise just that one. Read most of the book aloud for +10 ⭐.' : 'Tap a word to see its meaning. Read to the end, then press the button below.' + (SRC ? ' Want +10 ⭐? Switch to 🎤 Aloud.' : '')) + '</p>' +
+    '<div class="text' + (aloud ? ' aloud' : '') + '">' + renderText(b, g) + '</div>' +
+    (mode === 'r' ? '<p class="endbtn"><button id="rdone" class="btn ok big" disabled>' + (aloud ? '✓ I read it aloud (+10 ⭐)' : '✓ I finished reading (+5 ⭐)') + '</button></p>' : '<p class="endbtn"><a class="btn sec big" href="#read/' + id + '">Next: 📖 Read →</a></p>');
   view.querySelector('.text').addEventListener('click', e => { const el = e.target.closest('.w'); if (el) { e.stopPropagation(); showPop(el, g, b); } });
   if (mode === 'l') {
     onFinish = () => { award(id, 'l'); };
@@ -584,6 +681,8 @@ async function viewText(id, mode) {
   } else {
     onFinish = null;
     const btn = document.getElementById('rdone');
+    view.querySelectorAll('.rsw button').forEach(x => x.onclick = () => { LS.set('kt_rmode', x.dataset.m); viewText(id, 'r'); });
+    if (aloud) { readAloud(id, btn); return; }
     const t0 = Date.now(), minMs = Math.min(words(b.x) * 120, 90000);
     const check = () => { const r = btn.getBoundingClientRect(); if (r.top < innerHeight && Date.now() - t0 > minMs) btn.disabled = false; };
     addEventListener('scroll', check, { passive: true }); const iv = setInterval(() => { if (!document.body.contains(btn)) { clearInterval(iv); removeEventListener('scroll', check); return; } check(); }, 1000);
@@ -934,7 +1033,7 @@ async function viewTeacher(sub) {
 
 /* ---------- router ---------- */
 function route() {
-  stopPlay(); hidePop(); onFinish = null;
+  stopPlay(); hidePop(); onFinish = null; stopRec();
   const h = decodeURIComponent(location.hash.slice(1));
   updHead();
   if (h === 'teacher' || h === 'ogretmen') viewTeacher();

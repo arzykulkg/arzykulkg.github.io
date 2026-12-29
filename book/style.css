@@ -245,3 +245,17 @@ select{font:800 15px Nunito,sans-serif;padding:9px;border-radius:12px;border:2px
 .cct{font-weight:900;color:var(--blue);font-size:13px}.ccard b{font-size:17px}.ccard small{color:var(--mut);font-weight:800}
 .ccode{font:900 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;margin:4px 0}
 @media print{.ccards{grid-template-columns:repeat(3,1fr)}.ccard{background:#fff;color:#000}}
+/* read aloud */
+.rsw{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.rsw button{border:0;background:none;color:var(--ink);font:800 14px Nunito,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.rsw button.on{background:var(--blue);color:#fff}
+.acc{font-weight:900;color:var(--green);min-width:44px;text-align:right}
+.text .w.hg{color:var(--green);font-weight:700}
+.text .w.hm{color:var(--red);text-decoration:underline wavy var(--red) 1px;text-underline-offset:4px}
+.text .w.hn{outline:3px solid var(--acc);outline-offset:1px}
+.smic{border:0;background:var(--bg);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;vertical-align:middle;margin:0 4px}
+.smic.rec{background:var(--red);animation:pulse 1s infinite}
+.psay{display:flex;align-items:center;gap:10px;padding:6px 14px 0}
+.psay .say{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:800 14px Nunito,sans-serif;cursor:pointer;min-height:38px}
+.psay .say.rec{background:var(--red);color:#fff;border-color:var(--red)}
+.psay span{font-weight:800;font-size:14px}

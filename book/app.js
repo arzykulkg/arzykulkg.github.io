@@ -625,7 +625,7 @@ function preWords(b) {
   const ks = keyWords(b, 5); if (!ks.length) return '';
   const lang = LS.get('kt_wlang', 'ky'), ix = { tr: 0, ru: 1, ky: 2 }[lang] ?? 2, K = known();
   return '<section class="card prew"><h3>🔑 Words to know <small>— learn them before you read</small></h3><div class="pwl">' +
-    ks.map(k => { const m = String(b.g[k]).split('|'); return '<button class="pwc' + (K.includes(k) ? ' kn' : '') + '" data-w="' + esc(k) + '"><b>' + esc(k) + '</b><span class="pwm">' + esc(m[ix] || m[2] || '') + '</span></button>'; }).join('') +
+    ks.map(k => { const m = String(b.g[k]).split('|'); return '<button class="pwc' + (K.includes(k) ? ' kn' : '') + '" data-w="' + esc(k) + '"><b>' + esc(k) + '</b><span class="pwm">' + (PBOOKS[b.id] ? [['🇰🇬', m[2]], ['🇷🇺', m[1]], ['🇹🇷', m[0]]].filter(x => x[1]).map(x => x[0] + ' ' + esc(x[1])).join('<br>') : esc(m[ix] || m[2] || '')) + '</span></button>'; }).join('') +
     '</div><p class="hint">Tap a card to hear the word and see its meaning in ' + ['🇹🇷', '🇷🇺', '🇰🇬'][ix] + '.</p></section>';
 }
 async function viewBook(id) {
@@ -1595,7 +1595,7 @@ function pVocab(d, back) {
     view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; LS.set('kt_wlang', lang); draw(); });
     const vb = document.getElementById('vb');
     if (mode === 'cards') {
-      vb.innerHTML = W.map((w, k) => '<div class="box vw"><div class="vh"><b>' + esc(w[0]) + '</b><button class="btn sm sec" data-s="' + k + '">🔊</button></div><p class="vt">' + esc(w[tix()]) + '</p><p>' + esc(w[1]) + '</p><p class="vx">“' + esc(w[2]) + '”</p></div>').join('');
+      vb.innerHTML = W.map((w, k) => '<div class="box vw"><div class="vh"><b>' + esc(w[0]) + '</b><button class="btn sm sec" data-s="' + k + '">🔊</button></div><p class="vt">' + [['🇰🇬', w[3]], ['🇷🇺', w[4]], ['🇹🇷', w[5]]].filter(x => x[1]).map(x => x[0] + ' ' + esc(x[1])).join('<br>') + '</p><p>' + esc(w[1]) + '</p><p class="vx">“' + esc(w[2]) + '”</p></div>').join('');
       vb.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { speechSynthesis.cancel(); const w = W[+b.dataset.s]; say(w[0] + '. ' + w[2]); });
     } else quiz(vb, mode === 'spell');
   };
@@ -1605,7 +1605,7 @@ function pVocab(d, back) {
       if (n >= order.length) { const best = Math.max(ok, (pres()[d.id] || {}).s || 0); savePres(d.id, { s: best, n: 10 }); vb.innerHTML = '<div class="box pscore"><div class="big">' + (ok >= 8 ? '🎉' : '💪') + ' ' + ok + ' / ' + order.length + '</div><p><button class="btn sec" id="ag">↻ Again</button></p></div>'; document.getElementById('ag').onclick = () => quiz(vb, spell); return; }
       const w = W[order[n]];
       if (spell) {
-        vb.innerHTML = '<div class="box vq"><p class="hint">' + (n + 1) + ' / 10 · Listen and write the word</p><button class="btn" id="hs">🔊 Listen</button><p class="vt">' + esc(w[tix()]) + '</p><input id="si" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the English word"><button class="btn ok" id="sc">Check</button><p id="sr"></p></div>';
+        vb.innerHTML = '<div class="box vq"><p class="hint">' + (n + 1) + ' / 10 · Listen and write the word</p><button class="btn" id="hs">🔊 Listen</button><p class="vt">' + [['🇰🇬', w[3]], ['🇷🇺', w[4]], ['🇹🇷', w[5]]].filter(x => x[1]).map(x => x[0] + ' ' + esc(x[1])).join('<br>') + '</p><input id="si" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the English word"><button class="btn ok" id="sc">Check</button><p id="sr"></p></div>';
         const hs = () => { speechSynthesis.cancel(); say(w[0]); }; hs(); document.getElementById('hs').onclick = hs;
         const si = document.getElementById('si'); si.focus();
         const check = () => { const good = gnorm(si.value) === gnorm(w[0]); if (good) ok++; document.getElementById('sr').innerHTML = good ? '✓ Correct!' : '✗ <b>' + esc(w[0]) + '</b>'; document.getElementById('sc').remove(); si.disabled = true; n++; setTimeout(next, good ? 900 : 1800); };
@@ -1815,6 +1815,8 @@ async function wpData() {
 const WPM = { syn: ['🔁', 'Stop saying…', 'Synonyms · синонимдер', 'STOP SAYING'], ant: ['↔️', 'Opposites', 'Antonyms · антонимдер', 'OPPOSITES'], str: ['💪', 'Strong words', 'very hungry → starving · күчтүү сөздөр', 'DON\'T SAY · SAY'], lad: ['🪜', 'Level ladder A1 → C2', 'the same idea, level by level · деңгээл тепкичи', 'LEVEL UP'], col: ['🧩', 'Collocations', 'make a decision, do homework · сөз айкаштары', 'WORDS THAT GO WITH'], phv: ['🚀', 'Phrasal verbs', 'give up, look after · фразалык этиштер', 'PHRASAL VERBS'] };
 const wpLang = () => { const l = LS.get('kt_wlang', 'ky'); return { tr: 0, ru: 1, ky: 2 }[l] ?? 2; };
 const wpMean = m => { const a = String(m || '').split('|'); return a[wpLang()] || a[2] || ''; };
+const m3 = m => { const a = String(m || '').split('|'); return '<span class="m3">' + [['🇰🇬', a[2]], ['🇷🇺', a[1]], ['🇹🇷', a[0]]].filter(x => x[1]).map(x => '<i>' + x[0] + ' ' + esc(x[1]) + '</i>').join('') + '</span>'; };
+const m3t = m => { const a = String(m || '').split('|'); return [a[2], a[1], a[0]].filter(Boolean).join(' · '); };
 const wpFlags = () => '<div class="wpl">' + [['ky', '🇰🇬'], ['ru', '🇷🇺'], ['tr', '🇹🇷']].map(([k, f]) => '<button data-lg="' + k + '"' + (LS.get('kt_wlang', 'ky') === k ? ' class="on"' : '') + '>' + f + '</button>').join('') + '</div>';
 function wpLock() { view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="box plock"><div class="big">🔤🔒</div><h2>Word Power is part of 👑 Premium</h2><p>Synonyms · Opposites · Strong words · A1 → C2 ladder · Collocations · Phrasal verbs</p><a class="btn big" href="#premium">👑 Open Premium</a></div>'; }
 async function viewWP() {
@@ -1827,14 +1829,14 @@ async function viewWP() {
 }
 function wpCardHtml(k, it, D) {
   const lv = l => '<span class="lvl ' + l + '">' + l + '</span>';
-  if (k === 'syn') { const hi = it.s.findIndex(x => it.x.toLowerCase().includes(x[0].toLowerCase())); return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw" data-say="' + esc(it.w.replace(/ \(.*\)/, '')) + '">' + esc(it.w) + '</div><div class="wpmn">' + esc(wpMean(it.m)) + '</div><div class="wpln"><span></span></div>' +
-    it.s.map((x, i) => '<button class="wpo' + (i === hi ? ' hi' : '') + '" style="animation-delay:' + (0.25 + i * 0.35) + 's" data-say="' + esc(x[0]) + '" data-m="' + esc(wpMean(x[2])) + '"><span class="wpa">➜</span><b>' + esc(x[0]) + '</b>' + lv(x[1]) + '</button>').join('') +
+  if (k === 'syn') { const hi = it.s.findIndex(x => it.x.toLowerCase().includes(x[0].toLowerCase())); return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw" data-say="' + esc(it.w.replace(/ \(.*\)/, '')) + '">' + esc(it.w) + '</div><div class="wpmn">' + m3(it.m) + '</div><div class="wpln"><span></span></div>' +
+    it.s.map((x, i) => '<button class="wpo' + (i === hi ? ' hi' : '') + '" style="animation-delay:' + (0.25 + i * 0.35) + 's" data-say="' + esc(x[0]) + '" data-m="' + esc(wpMean(x[2])) + '"><span class="wpa">➜</span><span class="wpt"><b>' + esc(x[0]) + '</b>' + m3(x[2]) + '</span>' + lv(x[1]) + '</button>').join('') +
     '<div class="wpm" hidden></div><p class="wpx">💬 ' + esc(it.x) + '</p>'; }
-  if (k === 'ant') return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpant"><button class="wpo2" data-say="' + esc(it.w) + '"><b>' + esc(it.w) + '</b><small>' + esc(wpMean(it.m)) + '</small></button><span class="wpvs">⟷</span><button class="wpo2 hi" style="animation-delay:.6s" data-say="' + esc(it.o) + '"><b>' + esc(it.o) + '</b><small>' + esc(wpMean(it.om)) + '</small></button></div><p class="wpx">' + lv(it.l) + '</p>';
-  if (k === 'str') return '<div class="wptop">DON\'T SAY</div><button class="wpo2 no" data-say="very ' + esc(it.w.replace(/ \(.*\)/, '')) + '"><b>❌ very ' + esc(it.w) + '</b><small>' + esc(wpMean(it.m)) + '</small></button><div class="wptop" style="margin-top:14px">SAY</div><button class="wpo2 hi" style="animation-delay:.6s" data-say="' + esc(it.o) + '"><b>✅ ' + esc(it.o) + '</b><small>' + esc(wpMean(it.om)) + '</small></button><p class="wpx">💬 ' + esc(it.x) + '</p>';
+  if (k === 'ant') return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpant"><button class="wpo2" data-say="' + esc(it.w) + '"><b>' + esc(it.w) + '</b>' + m3(it.m) + '</button><span class="wpvs">⟷</span><button class="wpo2 hi" style="animation-delay:.6s" data-say="' + esc(it.o) + '"><b>' + esc(it.o) + '</b>' + m3(it.om) + '</button></div><p class="wpx">' + lv(it.l) + '</p>';
+  if (k === 'str') return '<div class="wptop">DON\'T SAY</div><button class="wpo2 no" data-say="very ' + esc(it.w.replace(/ \(.*\)/, '')) + '"><b>❌ very ' + esc(it.w) + '</b>' + m3(it.m) + '</button><div class="wptop" style="margin-top:14px">SAY</div><button class="wpo2 hi" style="animation-delay:.6s" data-say="' + esc(it.o) + '"><b>✅ ' + esc(it.o) + '</b>' + m3(it.om) + '</button><p class="wpx">💬 ' + esc(it.x) + '</p>';
   if (k === 'col' || k === 'phv') return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw sm" data-say="' + esc(it.w.replace(/ \/.*/, '')) + '">' + esc(it.w.toUpperCase()) + '</div><div class="wpln"><span></span></div>' +
-    it.s.map((x, i) => '<button class="wpo" style="animation-delay:' + (0.25 + i * 0.3) + 's" data-say="' + esc(x[0]) + '" data-m="' + esc(wpMean(x[2]) + (k === 'phv' ? ' · 💬 ' + x[3] : '')) + '"><span class="wpa">➜</span><b>' + esc(x[0]) + '</b>' + lv(x[1]) + '</button>').join('') + '<div class="wpm" hidden></div>';
-  return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw sm" data-say="' + esc(it.w) + '">' + esc(it.w) + '</div><div class="wplad">' + it.s.map((x, i) => '<button class="wpo st' + i + '" style="animation-delay:' + (0.2 + i * 0.35) + 's;margin-left:' + (i * 4) + '%" data-say="' + esc(x[0]) + '" data-m="' + esc(wpMean(x[2])) + '">' + lv(x[1]) + '<b>' + esc(x[0]) + '</b></button>').join('') + '</div><div class="wpm" hidden></div>';
+    it.s.map((x, i) => '<button class="wpo" style="animation-delay:' + (0.25 + i * 0.3) + 's" data-say="' + esc(x[0]) + '" data-m="' + esc(m3t(x[2])) + '"><span class="wpa">➜</span><span class="wpt"><b>' + esc(x[0]) + '</b>' + m3(x[2]) + (k === 'phv' ? '<em class="wpex">💬 ' + esc(x[3]) + '</em>' : '') + '</span>' + lv(x[1]) + '</button>').join('') + '<div class="wpm" hidden></div>';
+  return '<div class="wptop">' + WPM[k][3] + '</div><div class="wpw sm" data-say="' + esc(it.w) + '">' + esc(it.w) + '</div><div class="wplad">' + it.s.map((x, i) => '<button class="wpo st' + i + '" style="animation-delay:' + (0.2 + i * 0.35) + 's;margin-left:' + (i * 4) + '%" data-say="' + esc(x[0]) + '" data-m="' + esc(m3t(x[2])) + '">' + lv(x[1]) + '<span class="wpt"><b>' + esc(x[0]) + '</b>' + m3(x[2]) + '</span></button>').join('') + '</div><div class="wpm" hidden></div>';
 }
 async function viewWPCards(k) {
   if (!isPrem()) { wpLock(); return; }
@@ -1843,10 +1845,10 @@ async function viewWPCards(k) {
   const L = D[k], key = 'kt_wpi_' + k; let i = Math.min(LS.get(key, 0), L.length - 1), auto = false, tok = 0;
   const draw = () => {
     LS.set(key, i);
-    view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><div class="wph"><b>' + WPM[k][0] + ' ' + WPM[k][1] + '</b><span>' + (i + 1) + ' / ' + L.length + '</span>' + wpFlags() + '</div><div class="wpcard" id="wpc">' + wpCardHtml(k, L[i], D) + '</div>' +
-      '<div class="wpnav"><button class="btn sec" id="pv">←</button><button class="btn" id="pl">' + (auto ? '⏸' : '▶ Listen') + '</button><button class="btn sec" id="nx">→</button></div><p class="hint" style="text-align:center">Tap a word to hear it and see its meaning · Сөздү бас — угасың жана маанисин көрөсүң</p><p style="text-align:center"><a class="btn sm ok" href="#wpq/' + k + '">✅ Practice</a></p>';
+    view.innerHTML = '<a class="back" href="#wp">← 🔤 Word Power</a><div class="wph"><b>' + WPM[k][0] + ' ' + WPM[k][1] + '</b><span>' + (i + 1) + ' / ' + L.length + '</span></div><div class="wpcard" id="wpc">' + wpCardHtml(k, L[i], D) + '</div>' +
+      '<div class="wpnav"><button class="btn sec" id="pv">←</button><button class="btn" id="pl">' + (auto ? '⏸' : '▶ Listen') + '</button><button class="btn sec" id="nx">→</button></div><p class="hint" style="text-align:center">Tap a word to hear it · Сөздү бас — угасың</p><p style="text-align:center"><a class="btn sm ok" href="#wpq/' + k + '">✅ Practice</a></p>';
     const c = document.getElementById('wpc');
-    c.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { speechSynthesis.cancel(); say(b.dataset.say); c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const m = c.querySelector('.wpm'); if (m && b.dataset.m) { m.hidden = false; m.textContent = b.dataset.say + ' — ' + b.dataset.m; } });
+    c.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { speechSynthesis.cancel(); say(b.dataset.say); c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const m = c.querySelector('.wpm'); if (false) { m.textContent = b.dataset.say + ' — ' + b.dataset.m; } });
     view.querySelectorAll('.wpl button').forEach(b => b.onclick = () => { LS.set('kt_wlang', b.dataset.lg); draw(); });
     document.getElementById('pv').onclick = () => { stopAuto(); i = (i - 1 + L.length) % L.length; draw(); };
     document.getElementById('nx').onclick = () => { stopAuto(); i = (i + 1) % L.length; draw(); };
@@ -1873,7 +1875,7 @@ async function viewWPQuiz(k) {
     if (k === 'ant') return { q: 'What is the opposite of <b>' + esc(it.w) + '</b>?', a: it.o, o: sh([it.o, ...pickO(allAnt, 3, [it.o, it.w])]), say: it.w };
     if (k === 'str') return { q: 'A stronger word for <b>very ' + esc(it.w) + '</b>:', a: it.o, o: sh([it.o, ...pickO(allStr, 3, [it.o])]), say: 'very ' + it.w };
     if (k === 'col') { const t = it.s[Math.floor(Math.random() * it.s.length)], sp = t[0].split(' '), key = sp[0], rest = sp.slice(1).join(' '), no = [key].concat(t[3] || []); const pool = [...new Set(D.col.flatMap(g => g.s.map(y => y[0].split(' ')[0])))].filter(x => it.s.every(y => y[0] !== x + ' ' + rest)); return { q: 'Complete: <b>___ ' + esc(rest) + '</b>', a: key, o: sh([key, ...pickO(pool, 3, no)]), say: rest, ex: t[0] }; }
-    if (k === 'phv') { const t = it.s[Math.floor(Math.random() * it.s.length)], m = wpMean(t[2]), pool = [...new Set(D.phv.flatMap(g => g.s.filter(y => wpMean(y[2]) !== m).map(y => y[0])))]; return { q: 'Which phrasal verb means «<b>' + esc(m) + '</b>»?', a: t[0], o: sh([t[0], ...pickO(pool, 3, [t[0]])]), say: '', ex: t[3] }; }
+    if (k === 'phv') { const t = it.s[Math.floor(Math.random() * it.s.length)], m = wpMean(t[2]), pool = [...new Set(D.phv.flatMap(g => g.s.filter(y => wpMean(y[2]) !== m).map(y => y[0])))]; return { q: 'Which phrasal verb means…' + m3(t[2]), a: t[0], o: sh([t[0], ...pickO(pool, 3, [t[0]])]), say: '', ex: t[3] }; }
     const j = 2 + Math.floor(Math.random() * 4), t = it.s[j]; return { q: 'Which word for <b>' + esc(it.w) + '</b> is level <span class="lvl ' + t[1] + '">' + t[1] + '</span>?', a: t[0], o: sh([t[0], ...sh(it.s.map(x => x[0]).filter(x => x !== t[0])).slice(0, 3)]), say: it.w };
   });
   let n = 0, ok = 0;

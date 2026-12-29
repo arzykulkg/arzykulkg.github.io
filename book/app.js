@@ -1238,13 +1238,14 @@ async function viewPremium() {
           (p.denendi ? '' : '<button id="trial" class="btn big ok">🎁 Try ' + C.trial + ' days free</button><p id="te" class="err"></p>') +
           '<div class="box ppay"><h2>💳 Кантип алуу керек? · Как купить?</h2><ol><li>Мугалимге жазыңыз же чалыңыз · Напишите учителю: <b>' + esc(C.contact) + '</b></li><li>Окуучунун кодун айтыңыз · Назовите код ученика: <b class="kod">' + esc(user.kod) + '</b></li><li>Төлөгөндөн кийин Premium ушул жерде ачылат · После оплаты Premium откроется здесь.</li></ol>' +
           '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a> <button id="chk" class="btn sec">↻ I have paid — check</button></div>')) +
-      '<a class="card place gamesc" href="#pbooks"><span class="pe">📚</span><span><b>Premium books</b><small>New original stories A1–C2 · Listen → Read → Quiz</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
+      '<a class="card place gamesc" href="#pbooks"><span class="pe">📚</span><span><b>Premium books</b><small>500 books A1–C2 · Stories · 🕌 Prophets &amp; Companions</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
+      '<a class="card place gamesc" href="#pcols"><span class="pe">🗂</span><span><b>Collections &amp; certificates</b><small>Reading lists by theme · 🎓 Premium certificates</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       '<a class="card place gamesc" href="#games"><span class="pe">🎮</span><span><b>Word games</b><small>Word Match · Spelling Bee · Hangman Balloons · Sentence Builder · Speed Quiz</small></span><span class="sc">' + (on ? '›' : '🔒') + '</span></a>' +
       C.sections.map(s => '<h2 class="psec">' + s.ico + ' ' + esc(s.t) + ' <small>' + s.items.length + '</small></h2><div class="plist">' + s.items.map(it => {
         const r = R[it.id]; const meta = it.band ? 'Band ' + it.band + ' · ' + it.n + ' questions · ' + it.mins + ' min' : it.kind ? it.kind + ' · ' + it.mins + ' min' : it.topic ? 'Part 1 · 2 · 3 · ' + esc(it.topic) : it.n ? it.n + ' words' : '';
         return '<a class="pit' + (on ? '' : ' lock') + (r ? ' did' : '') + '" href="#p/' + it.id + '"><b>' + esc(it.t) + '</b><small>' + meta + '</small>' + (r ? '<span class="pres">' + (r.band ? 'Band ' + r.band : r.s != null ? r.s + '/' + r.n : '✓') + '</span>' : '') + (on ? '' : '<span class="plk">🔒</span>') + '</a>';
       }).join('') + '</div>').join('') +
-      '<div class="box psoon"><h2>🔜 Coming to Premium</h2><p>📚 more Premium books every week (A2–C2) · 🗂 collections · 🎓 Premium certificates</p></div>';
+      '';
     const t = document.getElementById('trial');
     if (t) t.onclick = async () => {
       t.disabled = true; t.textContent = '…';
@@ -1704,6 +1705,45 @@ async function viewPBooks() {
     (list.length ? '<div class="list">' + list.map(b => '<a class="card2' + (isDone(prog[b.id]) ? ' done' : '') + (on ? '' : ' plk2') + '" href="' + (on ? '#book/' + b.id : '#premium') + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + (on ? acts(prog[b.id]) : '<span>🔒</span>') + '<small>' + b.w + ' words</small></div></a>').join('') + '</div>' : '<div class="box psoon"><h2>🔜 Coming soon</h2><p>New ' + lv + ' books are being written. More books are being written.</p></div>');
   view.querySelectorAll('.glvs button').forEach(b => b.onclick = () => { if (b.dataset.s) LS.set('kt_pbser', b.dataset.s); else LS.set('kt_pblv', b.dataset.l); viewPBooks(); });
 }
+let PCOLS = null;
+async function pcols() { if (PCOLS) return PCOLS; try { const r = await fetch('premium-collections.json?v=1'); PCOLS = await r.json(); } catch (e) { PCOLS = []; } return PCOLS; }
+const PLV_N = 25;
+function colStat(c) { const d = c.b.filter(id => isDone(prog[id])).length; return { d, n: c.b.length, full: d >= c.b.length }; }
+function lvStat(C, l) { const ids = C.filter(b => b.l === l).map(b => b.id), d = ids.filter(id => isDone(prog[id])).length; return { d, n: PLV_N, full: d >= PLV_N }; }
+function plockBox(t) { return '<a class="back" href="#premium">← 👑 Premium</a><div class="box plock"><div class="big">🗂🔒</div><h2>' + t + ' are part of 👑 Premium</h2><a class="btn big" href="#premium">👑 Open Premium</a></div>'; }
+async function viewPCols() {
+  if (!isPrem()) { view.innerHTML = plockBox('Collections & certificates'); return; }
+  const [K, C] = await Promise.all([pcols(), pbcat()]), done = K.filter(c => colStat(c).full).length;
+  view.innerHTML = '<a class="back" href="#premium">← 👑 Premium</a><div class="phd"><h1>🗂 Collections</h1><p class="hint">Reading lists by theme. Finish every book in a collection (🎧 Listen · 📖 Read · ✅ Quiz 3+) to earn a 🎓 Premium certificate. · Темалар боюнча жыйнактар: баарын окуп бүтсөң — сертификат.</p></div>' +
+    '<div class="box pstat on">🎓 <b>' + done + ' of ' + K.length + '</b> collection certificates earned</div>' +
+    '<div class="cols">' + K.map(c => { const s = colStat(c); return '<a class="card colc' + (s.full ? ' got' : '') + '" href="#pcol/' + c.id + '"><span class="ce">' + c.e + '</span><span class="ct"><b>' + esc(c.t) + '</b><small>' + esc(c.k) + '</small><span class="bar"><span style="width:' + Math.round(s.d / s.n * 100) + '%"></span></span><small>' + s.d + ' / ' + s.n + ' books' + (s.full ? ' · 🎓 certificate' : '') + '</small></span></a>'; }).join('') + '</div>' +
+    '<h2 class="psec">🎓 Level certificates <small>read ' + PLV_N + ' Premium books of one level</small></h2><div class="cols">' + LEVELS.map(l => { const s = lvStat(C, l); return '<a class="card colc' + (s.full ? ' got' : '') + '" href="' + (s.full ? '#pcert/lv-' + l : '#pbooks') + '"><span class="ce"><span class="lvl ' + l + '">' + l + '</span></span><span class="ct"><b>Premium Reader ' + l + '</b><span class="bar"><span style="width:' + Math.min(100, Math.round(s.d / s.n * 100)) + '%"></span></span><small>' + Math.min(s.d, s.n) + ' / ' + s.n + (s.full ? ' · 🖨 certificate' : '') + '</small></span></a>'; }).join('') + '</div>';
+}
+async function viewPCol(id) {
+  if (!isPrem()) { view.innerHTML = plockBox('Collections'); return; }
+  const [K, C] = await Promise.all([pcols(), pbcat()]), c = K.find(x => x.id === id);
+  if (!c) { view.innerHTML = '<a class="back" href="#pcols">← Collections</a><p>Not found.</p>'; return; }
+  const s = colStat(c), by = {}; C.forEach(b => by[b.id] = b);
+  view.innerHTML = '<a class="back" href="#pcols">← 🗂 Collections</a><div class="phd"><h1>' + c.e + ' ' + esc(c.t) + '</h1><p class="hint">' + esc(c.k) + ' · ' + s.d + ' / ' + s.n + ' books finished</p><span class="bar"><span style="width:' + Math.round(s.d / s.n * 100) + '%"></span></span></div>' +
+    (s.full ? '<div class="box pstat on">🎓 <b>Collection complete!</b> <a class="btn sm" href="#pcert/' + c.id + '">🖨 Certificate</a></div>' : '') +
+    '<div class="list">' + c.b.filter(i => by[i]).map(i => { const b = by[i]; return '<a class="card2' + (isDone(prog[i]) ? ' done' : '') + '" href="#book/' + i + '">' + cover(b) + '<div class="cb"><span class="lvl ' + b.l + '">' + b.l + '</span>' + acts(prog[i]) + '<small>' + b.w + ' words</small></div></a>'; }).join('') + '</div>';
+}
+async function viewPCert(id) {
+  const back = '<a class="back" href="#pcols">← 🗂 Collections</a>';
+  if (!isPrem()) { view.innerHTML = plockBox('Premium certificates'); return; }
+  const [K, C] = await Promise.all([pcols(), pbcat()]);
+  let title, sub, ico, ok;
+  if (id.startsWith('lv-')) { const l = id.slice(3), s = lvStat(C, l); ok = LEVELS.includes(l) && s.full; title = 'Premium Reader ' + l; sub = 'for reading ' + PLV_N + ' Premium books at level ' + l + ' (CEFR)'; ico = '📚'; }
+  else { const c = K.find(x => x.id === id); ok = c && colStat(c).full; if (c) { title = c.t; sub = 'for completing the collection of ' + c.b.length + ' books: listening, reading and quizzes'; ico = c.e; } }
+  if (!ok) { view.innerHTML = back + '<p>This certificate is not earned yet.</p>'; return; }
+  const dk = 'kt_pcert', D = LS.get(dk, {}); if (!D[id]) { D[id] = today(); LS.set(dk, D); }
+  view.innerHTML = '<p class="noprint">' + back + ' <button id="pr" class="btn">🖨 Print / Save as PDF</button></p>' +
+    '<div class="cert pcert"><div class="cin"><img class="clogo" src="logo.png" alt="Indigo Prime Academy"><div class="cs">👑 Premium · English Library</div><h1>Certificate of Excellence</h1><p class="cp">This certificate is proudly presented to</p>' +
+    '<div class="cn">' + esc(user.ad) + '</div><p class="cp">' + (user.sinif && user.sinif !== 'Other' ? 'Class ' + esc(user.sinif) + ' · ' : '') + esc(sub) + '</p>' +
+    '<div class="cm"><span>' + ico + '</span>' + esc(title) + '</div><p class="cp">No. ' + esc(String(user.kod || '').toUpperCase()) + '-' + esc(id.toUpperCase()) + '</p>' +
+    '<div class="cf"><div><b>' + esc(fmtDate(D[id])) + '</b><small>Date</small></div><div class="sig"><b>Kamalidin Hodjaev</b><small>English teacher</small></div></div></div></div>';
+  document.getElementById('pr').onclick = () => print();
+}
 /* ---------- router ---------- */
 function route() {
   stopPlay(); hidePop(); onFinish = null; stopRec();
@@ -1718,6 +1758,9 @@ function route() {
   else if (h === 'premium') viewPremium();
   else if (h === 'games') viewGames();
   else if (h === 'pbooks') viewPBooks();
+  else if (h === 'pcols') viewPCols();
+  else if (h.startsWith('pcol/')) viewPCol(h.slice(5));
+  else if (h.startsWith('pcert/')) viewPCert(h.slice(6));
   else if (h.startsWith('game/')) viewGame(h.slice(5));
   else if (h.startsWith('p/')) viewP(h.slice(2));
   else if (h.startsWith('book/')) viewBook(h.slice(5));

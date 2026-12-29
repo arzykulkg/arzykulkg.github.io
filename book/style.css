@@ -377,3 +377,6 @@ body.tvmode .rr{font-size:24px;padding:10px 0}body.tvmode .rr .rb{height:26px}bo
 .spd{font-size:20px;font-weight:900}
 .card2.plk2{opacity:.85}.glvs button small{opacity:.7;font-size:11px}
 .glvs.pser{margin-bottom:6px}.glvs.pser button{font-size:.85rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0 18px}.colc{display:flex;gap:12px;align-items:center;padding:12px;text-decoration:none;color:inherit}.colc .ce{font-size:34px;min-width:44px;text-align:center}.colc .ct{display:flex;flex-direction:column;gap:3px;flex:1}.colc .bar{display:block;height:7px;border-radius:9px;background:rgba(127,127,127,.2);overflow:hidden}.colc .bar span,.phd .bar span{display:block;height:100%;background:linear-gradient(90deg,#f5b301,#e08a00)}.phd .bar{display:block;height:8px;border-radius:9px;background:rgba(127,127,127,.2);overflow:hidden;max-width:420px}.colc.got{outline:2px solid #e0a800}
+.pcert{background:linear-gradient(#fffaf0,#fff6e0)}.pcert .cin{border-color:#c99400}
+@media(max-width:700px){.pcert{aspect-ratio:auto}.pcert .cin{height:auto;padding:18px 12px;gap:10px}}

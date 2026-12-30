@@ -279,7 +279,17 @@ function enVoice() {
 function say(text, onend) {
   if (!('speechSynthesis' in window)) { if (onend) setTimeout(onend, 50); return; }
   const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; const v = enVoice(); if (v) u.voice = v; u.rate = rate;
-  if (onend) u.onend = onend; speechSynthesis.speak(u);
+  say.u = u;                       // keep a reference: some browsers drop the utterance and never fire 'end'
+  if (onend) {
+    let done = false, wd = 0;
+    const fin = () => { if (done) return; done = true; clearTimeout(wd); onend(); };
+    u.onend = fin;
+    u.onerror = e => { if (e && (e.error === 'interrupted' || e.error === 'canceled')) { done = true; clearTimeout(wd); return; } fin(); };   // a failed sentence must not stop the whole book
+    const est = 2500 + String(text).split(/\s+/).length * 600 / (rate || 1);   // generous time for this sentence
+    const check = () => { if (done) return; if (speechSynthesis.speaking || speechSynthesis.pending) { wd = setTimeout(check, 1500); return; } fin(); };
+    wd = setTimeout(check, est);   // 'end' never came and nothing is speaking → go on to the next sentence
+  }
+  speechSynthesis.speak(u);
 }
 let playing = false, onFinish = null;
 function stopPlay() {

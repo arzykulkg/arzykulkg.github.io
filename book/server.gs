@@ -47,6 +47,36 @@ function weekStart_() {
 }
 const isDone_ = b => b && b.l && b.r && (b.q || 0) >= 3;
 
+/* ---------- fair stars ----------
+   Stars are worked out here from what the student did, never taken from the phone.
+   l/r/s: 5 each, once per book · q: 2 per quiz point (0–5), only the improvement counts
+   y: 5, once, only if the writing really reached the teacher · 👑 books: 0
+   A book started less than MIN_SEC after the student's previous book (nobody reads a story that fast)
+   earns no stars, and a student can earn at most DAY_CAP stars a day. Such events are kept, marked 'fast' or 'cap'. */
+const MIN_SEC = 40, DAY_CAP = 300, BOOK_ID = /^[abc][12]-\d{2,3}$/;
+function fair_(list, wrote) {             // list: this student's Event rows; returns copies with col 5 = fair stars, col 6 = flag
+  const out = list.map(r => r.slice(0, 6)).sort((a, b) => new Date(a[0]) - new Date(b[0]));
+  const st = {}, day = {};
+  let lastK = '', lastZ = -Infinity;
+  out.forEach(r => {
+    const k = String(r[2]), t = String(r[3]), z = new Date(r[0]).getTime();
+    let g = 0, f = '';
+    if (BOOK_ID.test(k)) {
+      let b = st[k];
+      if (!b) b = st[k] = { q: 0, fast: lastK !== '' && z - lastZ < MIN_SEC * 1000 };
+      if (t === 'q') { const v = Math.max(0, Math.min(5, Number(r[4]) || 0)); if (v > b.q) { g = Math.round((v - b.q) * 2); b.q = v; } }
+      else if ((t === 'l' || t === 'r' || t === 's' || (t === 'y' && wrote[k])) && !b[t]) { b[t] = 1; g = 5; }
+      if (g && b.fast) { g = 0; f = 'fast'; }
+      const d = day_(r[0]);
+      if (g && (day[d] || 0) + g > DAY_CAP) { g = Math.max(0, DAY_CAP - (day[d] || 0)); f = 'cap'; }
+      day[d] = (day[d] || 0) + g;
+      if (k !== lastK || z > lastZ) { lastK = k; lastZ = z; }
+    }
+    r[5] = g; r[6] = f;
+  });
+  return out;
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -66,6 +96,12 @@ function doPost(e) {
     const yazilar = kod => Y.getDataRange().getValues().slice(1).filter(r => r[0] && (!kod || String(r[2]) === String(kod)))
       .map(r => ({ id: String(r[0]), z: r[1], kod: String(r[2]), kitap: String(r[3]), metin: String(r[4]), not: Number(r[5]) || 0, yorum: String(r[6] || '') }));
     const now = new Date().toISOString();
+    let evAll = null, wroteAll = null;
+    const fairOf = kod => {                // this student's events with fair stars (cached per request)
+      if (!evAll) { evAll = {}; E.getDataRange().getValues().slice(1).forEach(r => { (evAll[r[1]] = evAll[r[1]] || []).push(r); });
+        wroteAll = {}; Y.getDataRange().getValues().slice(1).forEach(r => { if (r[0]) (wroteAll[r[2]] = wroteAll[r[2]] || {})[r[3]] = 1; }); }
+      return fair_(evAll[kod] || [], wroteAll[kod] || {});
+    };
     const P = sheet_(ss, 'Premium', H_PR), pv = P.getDataRange().getValues();
     const prow = kod => { for (let i = 1; i < pv.length; i++) if (String(pv[i][0]) === String(kod)) return i; return -1; };
     const pdate = v => { const t = v ? new Date(v) : null; return t && !isNaN(t) ? t : null; };
@@ -106,7 +142,8 @@ function doPost(e) {
     if (d.islem === 'kaydet') {
       const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
       const kod = rows[i][0];
-      const ev = (d.olaylar || []).slice(0, 200).map(o => [o.zaman || now, kod, String(o.kitap || ''), String(o.tur || ''), Number(o.puan) || 0, Number(o.yildiz) || 0]);
+      const tz = o => { const t = new Date(o.zaman).getTime(), n = Date.now(); return isNaN(t) || t > n || t < n - 3 * 864e5 ? now : new Date(t).toISOString(); };   // no future or very old times
+      const ev = (d.olaylar || []).slice(0, 200).map(o => [tz(o), kod, String(o.kitap || ''), String(o.tur || ''), Number(o.puan) || 0, Number(o.yildiz) || 0]);
       if (ev.length) E.getRange(E.getLastRow() + 1, 1, ev.length, 6).setValues(ev);
       S.getRange(i + 1, 8).setValue(now);
       return out_({ ok: true, yeni: String(kod) !== String(d.kod) ? kod : null });
@@ -133,8 +170,7 @@ function doPost(e) {
     if (d.islem === 'rapor') {             // weekly report for parents: this week's activity of one student
       const i = resolve(d.kod); if (i < 0) return out_({ ok: false });
       const from = weekStart_().getTime() - (d.gecen ? 7 * 864e5 : 0), to = from + 7 * 864e5;
-      const ev = E.getDataRange().getValues().slice(1).filter(r => String(r[1]) === String(rows[i][0]))
-        .map(r => ({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: Number(r[5]) || 0 }));
+      const ev = fairOf(rows[i][0]).map(r => ({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: r[5] }));
       return out_({ ok: true, ad: rows[i][1], sinif: rows[i][2], hafta: new Date(from).toISOString(), olaylar: ev.filter(o => { const t = new Date(o.z).getTime(); return t >= from && t < to; }), tumu: ev.length });
     }
     if (d.islem === 'unuttum') {           // a student forgot the code: the teacher sees the request in the panel
@@ -184,14 +220,13 @@ function doPost(e) {
       return out_({ ok: true, odevler: odevler(d.sinif) });
     }
     if (d.islem === 'tablo') {            // public leaderboard: weekly class race + every student (no codes, short names)
-      const from = weekStart_().getTime(), ev = E.getDataRange().getValues().slice(1);
+      const from = weekStart_().getTime();
       const me = d.kod ? resolve(d.kod) : -1;
-      const by = {}; ev.forEach(r => { (by[r[1]] = by[r[1]] || []).push(r); });
       const td = day_(new Date().toISOString()), dn = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
       const sinif = {}, top = [], herkes = [];
       rows.slice(1).forEach((r, ix) => {
         if (!r[0] || r[8] || r[9]) return;
-        const list = (by[r[0]] || []).slice().sort((a, b) => new Date(a[0]) - new Date(b[0])), st = {}, gun = {};
+        const list = fairOf(r[0]), st = {}, gun = {};
         let y = 0, k = 0, Y = 0, K = 0;
         list.forEach(x => {
           const t = new Date(x[0]).getTime(), b = st[x[2]] = st[x[2]] || {}, was = isDone_(b);
@@ -216,14 +251,12 @@ function doPost(e) {
     /* ---------- teacher only ---------- */
     if (!admin()) return out_({ ok: false });
     if (d.islem === 'panel') {
-      const ev = E.getDataRange().getValues().slice(1);
-      const byKod = {};
-      ev.forEach(r => { (byKod[r[1]] = byKod[r[1]] || []).push({ z: r[0], k: r[2], t: r[3], p: Number(r[4]) || 0, y: Number(r[5]) || 0 }); });
       const ogrenciler = rows.slice(1).filter(r => r[0] && !r[8] && !r[9]).map(r => {
-        const list = byKod[r[0]] || [], kitap = {};
+        const list = fairOf(r[0]).map(x => ({ z: x[0], k: x[2], t: x[3], p: Number(x[4]) || 0, y: x[5], f: x[6] || undefined })), kitap = {};
         list.forEach(o => { const b = kitap[o.k] = kitap[o.k] || {}; if (o.t === 'q') b.q = Math.max(b.q || 0, o.p); else if (o.t) b[o.t] = 1; });
         const yildiz = list.reduce((a, o) => a + o.y, 0) - (Number(r[5]) || 0);
-        return { kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], yildiz, kitap, son: r[7], olaylar: list };
+        const supheli = Object.keys(list.reduce((m, o) => { if (o.f === 'fast') m[o.k] = 1; return m; }, {})).length;   // books 'read' impossibly fast
+        return { kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], yildiz, kitap, son: r[7], olaylar: list, supheli };
       });
       const silinenler = rows.slice(1).filter(r => r[0] && !r[8] && r[9]).map(r => ({ kod: r[0], ad: r[1], sinif: r[2], avatar: r[3], silindi: r[9] }));
       const suranlar = SR.getDataRange().getValues().slice(1).filter(r => r[0] && !r[4]).map(r => {
@@ -232,7 +265,7 @@ function doPost(e) {
         return { id: String(r[0]), z: r[1], ad: String(r[2]), sinif: String(r[3]), aday };
       });
       ogrenciler.forEach(o => { const p = premOf(o.kod); o.prem = p.bitis; o.premAktif = p.aktif; o.deneme = p.denendi; });
-      return out_({ ok: true, v: 6, ogrenciler, silinenler, suranlar, odevler: odevler(''), yazilar: yazilar('') });
+      return out_({ ok: true, v: 7, ogrenciler, silinenler, suranlar, odevler: odevler(''), yazilar: yazilar('') });
     }
     if (d.islem === 'birlestir') {        // move everything from account "kaynak" into account "hedef"
       const a = find(String(d.kaynak || '')), b = find(String(d.hedef || ''));

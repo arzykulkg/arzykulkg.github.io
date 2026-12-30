@@ -1,1 +1,52 @@
-{"name": "Арзыкуловтордун санжырасы", "short_name": "Санжыра", "description": "Арзыкуловтордун санжырасы", "start_url": "/sanjyra/index.html", "scope": "/sanjyra/", "display": "standalone", "orientation": "portrait", "background_color": "#14100d", "theme_color": "#14100d", "lang": "ky", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}], "id": "/sanjyra/"}
+{
+ "name": "Арзыкуловтордун санжырасы",
+ "short_name": "Санжыра",
+ "description": "Арзыкуловтордун санжырасы: 371 адам, 13 муун — тукум дарагы, туугандыкты аныктоо, туулган күндөр.",
+ "start_url": "/sanjyra/index.html",
+ "scope": "/sanjyra/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#14100d",
+ "theme_color": "#14100d",
+ "lang": "ky",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "/sanjyra/",
+ "categories": [
+  "lifestyle",
+  "education"
+ ],
+ "screenshots": [
+  {
+   "src": "shots/1-tree.jpg",
+   "sizes": "540x1080",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Санжыра дарагы"
+  }
+ ]
+}

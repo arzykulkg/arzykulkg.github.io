@@ -1,15 +1,75 @@
 {
-  "name": "English Library",
-  "short_name": "English Library",
-  "description": "Listen · Read · Quiz",
-  "id": "/book/",
-  "start_url": "/book/",
-  "scope": "/book/",
-  "display": "standalone",
-  "background_color": "#eaf3ff",
-  "theme_color": "#1d3b8f",
-  "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-  ]
+ "name": "English Library",
+ "short_name": "English Library",
+ "description": "500 free English books from A1 to C2: listen, read, take quizzes, speak and earn stars. Class races and weekly reports for parents.",
+ "id": "/book/",
+ "start_url": "/book/",
+ "scope": "/book/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "en",
+ "dir": "ltr",
+ "categories": [
+  "education",
+  "books",
+  "kids"
+ ],
+ "background_color": "#eaf3ff",
+ "theme_color": "#1d3b8f",
+ "icons": [
+  {
+   "src": "app-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "app-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shots/1-book.jpg",
+   "sizes": "540x1080",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "A book with 5 steps"
+  },
+  {
+   "src": "shots/2-listen.jpg",
+   "sizes": "540x1080",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Listen and follow the words"
+  },
+  {
+   "src": "shots/3-quiz.jpg",
+   "sizes": "540x1080",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Quiz after every book"
+  },
+  {
+   "src": "shots/4-report.jpg",
+   "sizes": "540x1080",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Weekly report for parents"
+  }
+ ]
 }

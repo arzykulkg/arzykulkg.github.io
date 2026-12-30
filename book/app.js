@@ -190,6 +190,10 @@ async function flush() {
       if (!r.ok) continue;
       const rest = LS.get(key, []).slice(q.length); if (rest.length) LS.set(key, rest); else localStorage.removeItem(key);
       if (r.yeni && user && user.kod === kod) switchCode(r.yeni);
+      if (r.limit && r.bugun >= r.limit && user && user.kod === kod && LS.get('kt_capday', '') !== today()) {   // the server's daily star limit was reached
+        LS.set('kt_capday', today());
+        toast('<b>⭐</b><span>Wow, ' + r.limit + ' stars today! That is today\'s maximum for the race. Keep reading — new stars count again tomorrow. / Бүгүнкү жылдыз чеги толду, эртең уланат!</span>');
+      }
     }
   } finally { flushing = false; }
 }

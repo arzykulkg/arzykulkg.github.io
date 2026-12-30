@@ -647,8 +647,8 @@ async function viewBook(id) {
     '<div class="steps">' + step('l', '🎧', '1. Listen', 'Listen to the whole book · +5 ⭐', '#listen/' + id) +
     step('r', '📖', '2. Read', 'Read the book by yourself · +5 ⭐', '#read/' + id) +
     '<a class="step' + (p.q ? ' ok' : '') + '" href="#quiz/' + id + '"><span class="si">✅</span><span><b>3. Quiz</b><small>10 questions: 5 about the story + 5 new words · +1 ⭐ for each correct answer' + (p.q ? ' · best: ' + q10(p) : '') + '</small></span><span class="sc">' + (p.q ? q10(p) : '›') + '</span></a>' +
+    '<p class="hint bonus">⭐ Bonus steps</p>' +
     step('s', '🎤', '4. Speak', 'Read sentences aloud into the microphone · +5 ⭐', '#speak/' + id) +
-    '<p class="hint bonus">⭐ Bonus step</p>' +
     step('y', '✍️', '5. Write', 'What is this book about? Write 2–3 sentences · +5 ⭐', '#write/' + id) + '</div>';
   view.querySelectorAll('.pwc').forEach(c => c.onclick = () => { if (c.classList.contains('open')) c.classList.remove('open'); else { c.classList.add('open'); speechSynthesis.cancel(); say(c.dataset.w); } });
 }

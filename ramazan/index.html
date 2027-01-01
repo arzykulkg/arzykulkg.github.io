@@ -166,7 +166,7 @@ function vFam(){var n=Math.max(1,Math.min(30,rDay())),h='<div class="hd"><h1>�
  h+='<div class="card"><h2>🌾 Фитр садага эсептегич</h2><div class="f2"><div><div class="mut">Үй-бүлөдө канча киши</div><input id="fp" type="number" inputmode="numeric" value="'+S.fitr+'"></div><div><div class="mut">Бир кишиге (сом)</div><input id="fa" type="number" inputmode="numeric" value="'+S.fitrAmt+'"></div></div><div style="margin-top:10px;font-size:20px"><b>Жалпы: '+(S.fitr*S.fitrAmt).toLocaleString('ru-RU')+' сом</b></div><div class="src">2026-жылы Муфтият бир кишиге: буудай 1,6 кг — 60 сом, ун — 90 сом, арпа 3,2 кг — 100 сом, мейиз — 880 сом, курма — 1 200 сом деп белгилеген. 2027-жылдын суммасын Муфтият Рамазанда жарыялайт. Фитр садага айт намазына чейин берилет.</div></div>';
  if(S.role!='kid')h+='<div class="card"><h2>✏️ Балдардын аттары</h2><input id="kn" value="'+esc(S.kids.join(', '))+'"><div class="src">Үтүр менен бөлүп жазыңыз</div></div>';
  return h}
-var SRV='',pushT=null,FAM=null,famT=0;
+var SRV='https://script.google.com/macros/s/AKfycbxuhRmBisbyP0Zz8fMuSOB3BEsWYihGEhRJISm3t4IDREGuFAe4LlLF2t_u0o7DPLo/exec',pushT=null,FAM=null,famT=0;
 function blob(){var s=stats(),days={},st=0;for(var k in S.done){var d=S.done[k],a=CHK.filter(function(c){return d[c[0]]}).map(function(c){return c[0]});if(a.length)days[k]=a}
  for(var k in S.kst)st+=S.kst[k].length;return{fast:s.fast,juz:s.juz,pts:s.pts,qp:s.qp,zt:s.zt,stars:st,days:days,kst:S.kst}}
 function push(){if(!SRV||!S.fam||!S.me)return;clearTimeout(pushT);pushT=setTimeout(function(){fetch(SRV,{method:'POST',body:JSON.stringify({a:'put',fam:S.fam,member:S.me,role:S.role,data:blob()})}).then(function(){famT=0}).catch(function(){})},1200)}

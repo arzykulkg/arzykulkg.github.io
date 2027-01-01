@@ -91,7 +91,7 @@ html[data-th=dark] .sal button{background:#101c18}
 (function(){
 var CITIES={bishkek:['Бишкек',42.8746,74.5698],osh:['Ош',40.5283,72.7985],batken:['Баткен',40.0628,70.8194],jalal:['Жалал-Абад',40.9333,72.9833],karakol:['Каракол',42.4907,78.3936],naryn:['Нарын',41.4287,75.9911],talas:['Талас',42.5228,72.2427],tokmok:['Токмок',42.8417,75.2900],kyzylkiya:['Кызыл-Кыя',40.2567,72.1278]};
 var KEY='rz27',S=load();
-var THEMES={
+var OBR='man';var THEMES={
  emerald:{n:'Зумурут түн',d:1,v:['#5fd3a5','#2f9e74','#173a2f','#d4a72c','#0c1a15','#e9f1ec','#95a8a0','#22352e','#12241d'],sky:['#06231a','#175640'],moon:'#f3d27a',mq:'#05170f'},
  navy:{n:'Көк түн',d:1,v:['#8fb8ff','#4a7bd6','#1a2744','#e0b84e','#0b1222','#e8edf7','#97a3bd','#223050','#121c33'],sky:['#070f29','#22397a'],moon:'#f6dc8c',mq:'#050a1c'},
  gold:{n:'Кара-алтын',d:1,v:['#e6c36a','#c9a043','#2a2416','#d4a72c','#0a0a0a','#f1ece0','#a39a86','#2a2721','#151411'],sky:['#000000','#1f1a0b'],moon:'#e8c66a',mq:'#000000',pat:1},
@@ -159,10 +159,9 @@ function hero(){var n=rDay(),now=new Date(),mins=now.getHours()*60+now.getMinute
  var P=[['Имсак',t.imsak],['Күн',t.sun],['Бешим',t.dhuhr],['Аср',t.asr],['Шам',t.magh],['Куптан',t.isha]],cur=-1;P.forEach(function(p,i){if(mins>=p[1])cur=i});
  h+='<div class="times">'+P.map(function(p,i){return '<div class="'+(i==cur?'on':'')+'">'+p[0]+'<b>'+hm(p[1])+'</b></div>'}).join('')+'</div></div>';return h}
 function cdStr(m){if(m<0)m=0;var s=Math.floor(m*60),d=Math.floor(s/86400);s%=86400;var x=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');return (d?d+' күн ':'')+x}
-if(S.role=='adult')S.role='man';S.kq=S.kq||{};S.kby=S.kby||{};if(S.kids&&S.kids.indexOf('Малика')>=0)S.kids[S.kids.indexOf('Малика')]='Маликазехра';['Фатима:2013','Мухаммедсалих:2015','Маликазехра:2021'].forEach(function(x){x=x.split(':');if(!S.kby[x[0]])S.kby[x[0]]=+x[1]});theme();
+if(S.role=='adult'||(S.role=='kid'&&!S.by)){OBR=S.role=='kid'?'kid':'man';S.role=''}S.kq=S.kq||{};S.kby=S.kby||{};if(S.kids&&S.kids.indexOf('Малика')>=0)S.kids[S.kids.indexOf('Малика')]='Маликазехра';['Фатима:2013','Мухаммедсалих:2015','Маликазехра:2021'].forEach(function(x){x=x.split(':');if(!S.kby[x[0]])S.kby[x[0]]=+x[1]});theme();
 if(S.quiz)for(var qk in S.quiz){if(!S.qz[qk])S.qz[qk]=[S.quiz[qk]]}delete S.quiz;
 function onboard(){return '<div class="card" style="border:2px solid var(--gold)"><h2>👋 Ассаламу алейкум! Сиз кимсиз?</h2><div class="mut">Программа сизге ылайыкталат: дизайн жана күнүмдүк программа.</div><div class="sal" style="margin-top:10px">'+[['man','👨 Эркек'],['woman','👩 Аял'],['kid','🧒 Бала']].map(function(x){return '<button data-ob="'+x[0]+'" class="'+(OBR==x[0]?'on':'')+'" style="font-size:15px!important;padding:12px 4px">'+x[1]+'</button>'}).join('')+'</div><input id="obN" placeholder="Атыңыз" style="margin-top:10px" value="'+esc(S.me||'')+'">'+(OBR=='kid'?'<input id="obY" type="number" inputmode="numeric" placeholder="Туулган жылыңыз (мис. 2015)" style="margin-top:8px">':'')+'<button class="btn" style="margin-top:10px" id="obOk">Баштоо</button></div>'}
-var OBR='man';
 function vHome(){if(!S.role)return hero()+onboard();if(grp()=='small'||grp()=='mid')return kidHome();var n=Math.max(1,Math.min(30,rDay())),x=DAYS[n-1],h=hero(),dua=DUAS[(n-1)%10],pre=rDay()<1;
  if(S.role=='kid')h+=kidCard();
  h+='<div class="sg">'+[['dua','🤲','Дуалар'],['zikr','📿','Зикир'],['salah','🕌','Намаз'],['quiz','🧠','Тест'],['know','📚','Билим'],['sadaka','🤝','Садака'],['nights','✨','10 түн'],['menu','🍽️','Ифтар меню']].map(function(x){return '<button data-go="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('')+'</div>';
@@ -340,7 +339,7 @@ function bind(){
  var thb=$('#thb');if(thb)thb.onclick=function(){TAB='design';VIEW=null;render();scrollTo(0,0)};
  document.querySelectorAll('[data-thm]').forEach(function(b){b.onclick=function(){S.th=b.dataset.thm;save();theme();render();toast('🎨 '+THEMES[S.th].n)}});
  document.querySelectorAll('[data-ob]').forEach(function(b){b.onclick=function(){var nm=$('#obN');if(nm)S.me=nm.value.trim()||S.me;OBR=b.dataset.ob;render()}});
- var ob=$('#obOk');if(ob)ob.onclick=function(){var nm=($('#obN').value||'').trim();if(!nm){toast('Атыңызды жазыңыз');return}var y=$('#obY');if(OBR=='kid'){var yy=+(y&&y.value);if(!(yy>2005&&yy<2026)){toast('Туулган жылды жазыңыз');return}S.by=yy}S.me=nm;S.role=OBR;S.th='';save();theme();render();scrollTo(0,0);toast('✅ Ассаламу алейкум, '+nm+'!')};
+ var ob=$('#obOk');if(ob)ob.onclick=function(){var nm=($('#obN').value||'').trim();if(!nm){toast('Атыңызды жазыңыз');return}var y=$('#obY');if(OBR=='kid'){var yy=+(y&&y.value);if(!(yy>2005&&yy<2026)){toast('Туулган жылды жазыңыз');return}S.by=yy}S.me=nm;S.role=OBR;S.th='';save();if(S.fam)push();theme();render();scrollTo(0,0);toast('✅ Ассаламу алейкум, '+nm+'!')};
  document.querySelectorAll('[data-kq]').forEach(function(b){b.onclick=function(){var p=b.dataset.kq.split(':').map(Number);S.kq[p[0]]=p[1];if(p[1]==KS[p[0]-1][4]){var a=S.kst[p[0]]||(S.kst[p[0]]=[]);if(a.indexOf(9)<0)a.push(9);toast('🎉 ⭐ +1')}save();if(typeof push=='function')push();var y=scrollY;render();scrollTo(0,y)}});
  document.querySelectorAll('[data-say]').forEach(function(b){b.onclick=function(){tts(b.dataset.say)}});
  document.querySelectorAll('[data-ks]').forEach(function(b){b.onclick=function(){var n=Math.max(1,Math.min(30,rDay())),a=S.kst[n]||(S.kst[n]=[]),i=+b.dataset.ks,j=a.indexOf(i);if(j>=0)a.splice(j,1);else{a.push(i);toast('⭐ +1 Машаллах!')}save();render()}});

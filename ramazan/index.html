@@ -65,16 +65,33 @@ tr.now td{background:#fbefc9;font-weight:700}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:9;box-shadow:0 6px 20px #0004}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 a{color:var(--g2)}
+html[data-th=dark]{--g:#5fd3a5;--g2:#48c08f;--g3:#173a2f;--cream:#0d1614;--ink:#e7eee9;--mut:#93a39c;--line:#24332e;--card:#14211d;--gold2:#f3dc95}
+html[data-th=dark] body{background:var(--cream)} html[data-th=dark] .card{border-color:#22332d;box-shadow:none}
+html[data-th=dark] .btn{color:#0b1b15} html[data-th=dark] .btn.g{color:var(--g)} html[data-th=dark] nav{background:#0f1a17ee}
+html[data-th=dark] textarea,html[data-th=dark] input,html[data-th=dark] select,html[data-th=dark] .quiz button,html[data-th=dark] .kchk button,html[data-th=dark] .zsel button,html[data-th=dark] .day{background:#101c18;color:var(--ink)}
+html[data-th=dark] .badge{background:#1b2925} html[data-th=dark] .pbar{background:#22332d} html[data-th=dark] .ar{color:#8fe3bf}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sg button{border:0;background:linear-gradient(160deg,#176a50,#0f4d3a);color:#fff;border-radius:16px;padding:10px 2px 8px;font-size:11.5px;font-weight:700;box-shadow:0 3px 0 #0a3528}
+.sg button span{display:block;font-size:22px;margin-bottom:2px}
+.au{border:0;background:var(--g3);color:var(--g);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;margin-top:8px}
+.sal{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px} .sal button{flex:1;min-width:56px;font-size:11px!important;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 2px;font-size:12px;font-weight:700;color:var(--mut)} .sal button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+html[data-th=dark] .sal button{background:#101c18}
+.ins{font-size:18px;font-weight:700;text-align:center;color:var(--g);padding:4px 6px}
+.srow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer} .srow b{flex:1} .srow .n{width:30px;height:30px;border-radius:50%;background:var(--g3);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.jz{display:grid;grid-template-columns:repeat(6,1fr);gap:6px} .jz button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:800;color:var(--ink)} .jz button.on{background:var(--g2);color:#fff;border-color:var(--g2)} .jz button.now{outline:3px solid var(--gold)}
+.qa{margin-bottom:14px}
 .back{border:0;background:none;color:var(--g);font-weight:700;padding:0;margin:14px 0 6px;font-size:15px}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav>
 <script src="content.js"></script>
+<script src="content2.js"></script>
 <script>
 (function(){
 var CITIES={bishkek:['Бишкек',42.8746,74.5698],osh:['Ош',40.5283,72.7985],batken:['Баткен',40.0628,70.8194],jalal:['Жалал-Абад',40.9333,72.9833],karakol:['Каракол',42.4907,78.3936],naryn:['Нарын',41.4287,75.9911],talas:['Талас',42.5228,72.2427],tokmok:['Токмок',42.8417,75.2900],kyzylkiya:['Кызыл-Кыя',40.2567,72.1278]};
 var KEY='rz27',S=load();
-function load(){var d={city:'bishkek',offI:0,offM:6,start:RZ_START,done:{},juz:{},quiz:{},note:{},kids:['Фатима','Малика','Мухаммедсалих'],ks:{},zk:{},zsel:0,fitr:6,fitrAmt:60,fam:'',me:'',role:'adult',kst:{}};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)for(var k in s)d[k]=s[k]}catch(e){}return d}
+function theme(){var t=S.theme||'auto',d=t=='dark'||(t=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.th=d?'dark':'light';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0d1614':'#0f4d3a'}theme();
+function load(){var d={city:'bishkek',offI:0,offM:6,start:RZ_START,done:{},juz:{},quiz:{},note:{},kids:['Фатима','Малика','Мухаммедсалих'],ks:{},zk:{},zsel:0,fitr:6,fitrAmt:60,fam:'',me:'',role:'adult',kst:{},sal:{},qz:{},sad2:[],theme:'auto',jread:{}};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)for(var k in s)d[k]=s[k]}catch(e){}return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],WD=['жекшемби','дүйшөмбү','шейшемби','шаршемби','бейшемби','жума','ишемби'];
@@ -93,15 +110,17 @@ function PT(date,lat,lng,tz){var d2r=Math.PI/180,r2d=180/Math.PI,jd=Date.UTC(dat
  return [at(18,5/24,1),at(.833,6/24,1),noon(.5),asr(13/24),at(.833,18/24),at(17,18/24)].map(function(h){return (h+tz-lng/15)*60})}
 function times(d){var c=CITIES[S.city]||CITIES.bishkek,t=PT(d,c[1],c[2],6);return{imsak:t[0]+(+S.offI||0),fajr:t[0],sun:t[1],dhuhr:t[2]+2,asr:t[3]+2,magh:t[4]+(+S.offM||0),isha:t[5]+(+S.offM||0)}}
 var TAB='home',VIEW=null;
-function nav(){var T=[['home','🌙','Бүгүн'],['days','📅','30 күн'],['dua','🤲','Дуа·Зикир'],['fam','👨‍👩‍👧','Үй-бүлө'],['prog','⭐','Прогресс']];
+function nav(){var T=[['home','🌙','Бүгүн'],['days','📅','30 күн'],['quran','📖','Куран'],['fam','👨‍👩‍👧','Үй-бүлө'],['prog','⭐','Прогресс']];
  $('#nav').innerHTML=T.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(TAB==t[0]&&!VIEW?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('');
  document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){TAB=b.dataset.tab;VIEW=null;render();scrollTo(0,0)}})}
 function D(n){return S.done[n]||(S.done[n]={})}
 var CHK=[['fast','🌙','Орозо кармадым'],['p5','🕌','5 убак намаз'],['tar','🌃','Таравих'],['quran','📖','Куран окудум (бүгүнкү пара)'],['zikr','📿','Зикир, истигфар'],['sad','🤝','Садака / жакшылык'],['deed','✅','Күндүн тапшырмасы']];
-function chkList(n){var d=D(n);return CHK.map(function(c){return '<div class="chk'+(d[c[0]]?' on':'')+'" data-ck="'+n+':'+c[0]+'"><div class="bx">'+(d[c[0]]?'✓':'')+'</div><div class="w">'+c[1]+' '+c[2]+'</div></div>'}).join('')}
+var SALN=['Багымдат','Бешим','Аср','Шам','Куптан'];
+function salRow(n){var a=S.sal[n]||[];return '<div class="sal">'+SALN.map(function(x,i){return '<button data-sl="'+n+':'+i+'" class="'+(a[i]?'on':'')+'">'+(a[i]?'✓ ':'')+x+'</button>'}).join('')+'</div>'}
+function chkList(n){var d=D(n);return CHK.map(function(c){if(c[0]=='p5')return '<div class="chk'+(d.p5?' on':'')+'" style="cursor:default;flex-wrap:wrap"><div class="bx">'+(d.p5?'✓':'')+'</div><div class="w">🕌 5 убак намаз'+salRow(n)+'</div></div>';return '<div class="chk'+(d[c[0]]?' on':'')+'" data-ck="'+n+':'+c[0]+'"><div class="bx">'+(d[c[0]]?'✓':'')+'</div><div class="w">'+c[1]+' '+c[2]+'</div></div>'}).join('')}
 function hero(){var n=rDay(),now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,t=times(today0()),c=CITIES[S.city][0];
  var lans='<div class="lan" style="left:22%;height:34px;animation-delay:-1s"><i></i></div><div class="lan" style="left:40%;height:18px"><i></i></div><div class="lan" style="left:58%;height:44px;animation-delay:-2s"><i></i></div>';
- var h='<div class="hero"><div class="moon"></div>'+lans+'<div style="height:52px"></div><div class="sub">Ассаламу алейкум 🌙 · '+c+'</div>';
+ var h='<div class="hero"><div class="moon"></div>'+lans+'<button id="thb" style="position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));border:0;background:#ffffff22;color:#fff;border-radius:999px;padding:6px 10px;font-size:15px;z-index:2">'+(document.documentElement.dataset.th=='dark'?'☀️':'🌙')+'</button><div style="height:52px"></div><div class="sub">Ассаламу алейкум 🌙 · '+c+'</div>';
  if(n<1){var left=Math.max(1,Math.ceil((dOf(1)-now)/864e5));h+='<h1>Рамазанга '+left+' күн калды</h1><div class="sub">Болжолдуу башталышы: '+fmt(dOf(1))+' '+dOf(1).getFullYear()+' ('+WD[dOf(1).getDay()]+'). Таравих '+fmt(dOf(0))+' кечинде башталат.</div>';
   h+='<div class="cd"><small>Рамазандын башталышына</small><div class="big" id="cdv">'+cdStr((dOf(1)-now)/6e4)+'</div></div>'}
  else if(n>30){h+='<h1>Орозо айт майрамыңыз кабыл болсун! 🎉</h1><div class="sub">Рамазан 1448 бүттү. Аллах орозолоруңузду кабыл кылсын.</div>'}
@@ -114,13 +133,16 @@ function hero(){var n=rDay(),now=new Date(),mins=now.getHours()*60+now.getMinute
  var P=[['Имсак',t.imsak],['Күн',t.sun],['Бешим',t.dhuhr],['Аср',t.asr],['Шам',t.magh],['Куптан',t.isha]],cur=-1;P.forEach(function(p,i){if(mins>=p[1])cur=i});
  h+='<div class="times">'+P.map(function(p,i){return '<div class="'+(i==cur?'on':'')+'">'+p[0]+'<b>'+hm(p[1])+'</b></div>'}).join('')+'</div></div>';return h}
 function cdStr(m){if(m<0)m=0;var s=Math.floor(m*60),d=Math.floor(s/86400);s%=86400;var x=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');return (d?d+' күн ':'')+x}
+if(S.quiz)for(var qk in S.quiz){if(!S.qz[qk])S.qz[qk]=[S.quiz[qk]]}delete S.quiz;
 function vHome(){var n=Math.max(1,Math.min(30,rDay())),x=DAYS[n-1],h=hero(),dua=DUAS[(n-1)%10],pre=rDay()<1;
  if(S.role=='kid')h+=kidCard();
+ h+='<div class="sg">'+[['dua','🤲','Дуалар'],['zikr','📿','Зикир'],['salah','🕌','Намаз'],['quiz','🧠','Тест'],['know','📚','Билим'],['sadaka','🤝','Садака'],['nights','✨','10 түн'],['menu','🍽️','Ифтар меню']].map(function(x){return '<button data-go="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('')+'</div>';
+ h+='<div class="card"><div class="mut" style="text-align:center">💡 Күндүн сөзү</div><div class="ins">«'+esc(INS[n-1])+'»</div></div>';
  if(n==26||n==27)h+='<div class="card" style="background:linear-gradient(160deg,#1b3a5c,#0f4d3a);color:#fff;border:0"><h2>⭐ '+(n==26?'Бүгүн кечинде':'Бүгүн')+' — Кадыр түнү</h2><div style="opacity:.9">Кадыр түнү болжол менен 27-түнгө ('+fmt(dOf(26))+' кечинен '+fmt(dOf(27))+' таңына чейин) туура келет. Түндү ибадат менен өткөрүңүз.</div></div>';
  h+='<div class="card"><h2>'+x.e+' '+(pre?'1-күндүн программасы':'Бүгүнкү программа')+': '+esc(x.t)+'</h2><div class="ar">'+x.ar+'</div><div>'+esc(x.ky)+'</div><div class="src">'+esc(x.ref)+'</div><button class="btn" style="margin-top:12px" data-open="'+n+'">Күндүн толук программасы →</button></div>';
  if(!pre)h+='<div class="card"><h2>✅ Бүгүнкү белгилөө</h2>'+chkList(n)+'</div>';
  h+='<div class="card"><h2>🍽️ Ооз ачуу дуасы</h2><div class="mut">'+esc(FIX.iftar.pre)+'</div><div class="ar">'+FIX.iftar.ar+'</div><div><i>'+esc(FIX.iftar.tr)+'</i></div><div>'+esc(FIX.iftar.ky)+'</div><div class="src">'+esc(FIX.iftar.ref)+'</div></div>';
- h+='<div class="card"><h2>🤲 Күндүн дуасы</h2><div class="ar">'+dua.ar+'</div><div><i>'+esc(dua.tr)+'</i></div><div>'+esc(dua.ky)+'</div><div class="src">'+esc(dua.ref)+'</div></div>';
+ h+='<div class="card"><h2>🤲 Күндүн дуасы</h2><div class="ar">'+dua.ar+'</div><div><i>'+esc(dua.tr)+'</i></div><div>'+esc(dua.ky)+'</div><div class="src">'+esc(dua.ref)+'</div><button class="au" data-pa="'+DUA_REF[DUAS.indexOf(dua)].join(',')+'">🔊 Угуу</button></div>';
  h+='<div class="card"><h2>📖 Куран хатмы</h2><div class="mut">Рамазанда күнүнө 1 пара (жүз) окусаңыз, Куран толук окулат.</div>'+juzBar()+'<div class="mut" style="margin-top:4px">Бүгүнкү пара: <b>'+n+'-пара</b></div><button class="btn g" style="margin-top:8px" data-juz="'+n+'">'+(S.juz[n]?'✓ '+n+'-пара окулду':n+'-параны окудум')+'</button></div>';
  return h}
 function juzBar(){var c=Object.keys(S.juz).filter(function(k){return S.juz[k]}).length;return '<div class="pbar"><i style="width:'+Math.round(c/30*100)+'%"></i></div><div class="mut">'+c+' / 30 пара окулду</div>'}
@@ -131,15 +153,18 @@ function vDays(){var n=rDay(),h='<div class="hd"><h1>📅 30 күндүк Рам
  for(var k=1;k<=30;k++){var t=times(dOf(k));h+='<tr class="'+(k==n?'now':'')+'"><td>'+k+'</td><td>'+fmt(dOf(k))+'</td><td>'+hm(t.imsak)+'</td><td>'+hm(t.magh)+'</td></tr>'}
  h+='</table><div class="src">Убакыттар астрономиялык эсеп менен (таң 18°, ифтарга '+S.offM+' мүн. этияттык кошулган). Муфтияттын расмий жадыбалы менен салыштырып, ⚙️ жөндөөлөрдөн мүнөттү оңдоңуз.</div><button class="btn gold" style="margin-top:10px" id="ics">📅 iPhone Календарына кошуу (эскертме менен)</button></div>';
  return h}
-function vDay(k){var x=DAYS[k-1],dua=DUAS[(k-1)%10],q=x.q,ans=S.quiz[k],t=times(dOf(k));
+function vDay(k){var x=DAYS[k-1],dua=DUAS[(k-1)%10],t=times(dOf(k));
  var h='<button class="back" id="bk">‹ Артка</button><div class="card" style="background:linear-gradient(160deg,#176a50,#0f4d3a);color:#fff;border:0"><span class="tag gold">'+k+'-күн · '+fmt(dOf(k))+', '+WD[dOf(k).getDay()]+'</span><h2 style="font-size:24px;margin-top:8px">'+x.e+' '+esc(x.t)+'</h2><div style="opacity:.9;font-size:14px">Имсак '+hm(t.imsak)+' · Ифтар '+hm(t.magh)+'</div></div>';
- h+='<div class="card"><h2>📖 Күндүн аяты</h2><div class="ar">'+x.ar+'</div><div>'+esc(x.ky)+'</div><div class="src">'+esc(x.ref)+' (мааниси)</div></div>';
+ h+='<div class="card"><h2>📖 Күндүн аяты</h2><div class="ar">'+x.ar+'</div><div>'+esc(x.ky)+'</div><div class="src">'+esc(x.ref)+' (мааниси)</div><button class="au" data-pa="'+DAY_REF[k-1].join(',')+'">🔊 Угуу (Мишари Алафаси)</button></div>';
+ h+='<div class="card"><div class="ins">«'+esc(INS[k-1])+'»</div></div>';
  h+='<div class="card"><h2>🕌 Күндүн хадиси</h2><div>'+esc(x.h)+'</div><div class="src">'+esc(x.hs)+'</div></div>';
- h+='<div class="card"><h2>🤲 Күндүн дуасы</h2><div class="ar">'+dua.ar+'</div><div><i>'+esc(dua.tr)+'</i></div><div>'+esc(dua.ky)+'</div><div class="src">'+esc(dua.ref)+'</div></div>';
+ h+='<div class="card"><h2>🤲 Күндүн дуасы</h2><div class="ar">'+dua.ar+'</div><div><i>'+esc(dua.tr)+'</i></div><div>'+esc(dua.ky)+'</div><div class="src">'+esc(dua.ref)+'</div><button class="au" data-pa="'+DUA_REF[DUAS.indexOf(dua)].join(',')+'">🔊 Угуу</button></div>';
  if(k==27||k==26)h+='<div class="card" style="background:#fbf3da"><h2>⭐ Кадыр түнүнүн дуасы</h2><div class="mut">'+esc(FIX.qadr.pre)+'</div><div class="ar">'+FIX.qadr.ar+'</div><div><i>'+esc(FIX.qadr.tr)+'</i></div><div>'+esc(FIX.qadr.ky)+'</div><div class="src">'+esc(FIX.qadr.ref)+'</div></div>';
  h+='<div class="card"><h2>🎯 Күндүн тапшырмасы</h2><div>'+esc(x.a)+'</div><div class="chk'+(D(k).deed?' on':'')+'" data-ck="'+k+':deed" style="margin-top:6px;border:0"><div class="bx">'+(D(k).deed?'✓':'')+'</div><div class="w"><b>Аткардым</b></div></div></div>';
  h+='<div class="card"><h2>💭 Ой жүгүртүү</h2><div style="margin-bottom:8px"><b>'+esc(x.r)+'</b></div><textarea id="note" placeholder="Жообуңузду жазыңыз — бул сизде гана сакталат">'+esc(S.note[k]||'')+'</textarea></div>';
- h+='<div class="card quiz"><h2>🧠 Күндүн суроосу</h2><div><b>'+esc(q[0])+'</b></div>'+q[1].map(function(o,i){var c='';if(ans!=null){if(i==q[2])c='right';else if(i==ans)c='wrong'}return '<button class="'+c+'" data-q="'+k+':'+i+'"'+(ans!=null?' disabled':'')+'>'+esc(o)+'</button>'}).join('')+(ans!=null?'<div class="src" style="margin-top:8px">'+(ans==q[2]?'✅ Туура! +10 упай':'Туура жооп: '+esc(q[1][q[2]]))+'</div>':'')+'</div>';
+ h+='<div class="card"><h2>📚 Ислам билими: '+esc(KN[k-1].t)+'</h2><div>'+esc(KN[k-1].x)+'</div></div>';
+ h+=quiz5(k);
+ h+='<div class="card" style="background:#fbf3da"><h2>👨‍👩‍👧 Үй-бүлөлүк тапшырма</h2><div>'+esc(FC[k-1])+'</div><div class="chk'+(D(k).fam?' on':'')+'" data-ck="'+k+':fam" style="margin-top:6px;border:0"><div class="bx">'+(D(k).fam?'✓':'')+'</div><div class="w"><b>Бирге аткардык</b></div></div></div>';
  h+='<div class="card"><h2>✅ Күндүн белгилөөсү</h2>'+chkList(k)+'</div>';
  h+='<div class="card"><h2>📖 '+k+'-пара</h2><button class="btn g" data-juz="'+k+'">'+(S.juz[k]?'✓ '+k+'-пара окулду':k+'-параны окудум')+'</button></div>';
  h+='<div class="f2">'+(k>1?'<button class="btn g" data-open="'+(k-1)+'">‹ '+(k-1)+'-күн</button>':'<span></span>')+(k<30?'<button class="btn" data-open="'+(k+1)+'">'+(k+1)+'-күн ›</button>':'')+'</div>';
@@ -150,7 +175,7 @@ function vDua(){var z=ZIKR[S.zsel]||ZIKR[0],cnt=S.zk[S.zsel]||0,tot=0;for(var k 
  h+='<div class="card"><h2>🌙 Орозонун ниети</h2><div>'+esc(FIX.niyat.ky)+'</div><div class="src">'+esc(FIX.niyat.note)+'</div></div>';
  h+='<div class="card"><h2>🍽️ Ооз ачуу дуасы</h2><div class="mut">'+esc(FIX.iftar.pre)+'</div><div class="ar">'+FIX.iftar.ar+'</div><div><i>'+esc(FIX.iftar.tr)+'</i></div><div>'+esc(FIX.iftar.ky)+'</div><div class="src">'+esc(FIX.iftar.ref)+'</div><h3>Дагы бир дуа</h3><div>'+esc(FIX.iftar2.ky)+'</div><div class="src">'+esc(FIX.iftar2.note)+'</div></div>';
  h+='<div class="card"><h2>⭐ Кадыр түнүнүн дуасы</h2><div class="mut">'+esc(FIX.qadr.pre)+'</div><div class="ar">'+FIX.qadr.ar+'</div><div><i>'+esc(FIX.qadr.tr)+'</i></div><div>'+esc(FIX.qadr.ky)+'</div><div class="src">'+esc(FIX.qadr.ref)+'</div></div>';
- h+='<div class="card"><h2>📖 Курандагы дуалар</h2>'+DUAS.map(function(d){return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="ar">'+d.ar+'</div><div><i>'+esc(d.tr)+'</i></div><div>'+esc(d.ky)+'</div><div class="src">'+esc(d.ref)+'</div></div>'}).join('')+'</div>';
+ h+='<div class="card"><h2>📖 Курандагы дуалар</h2>'+DUAS.map(function(d,i){return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="ar">'+d.ar+'</div><div><i>'+esc(d.tr)+'</i></div><div>'+esc(d.ky)+'</div><div class="src">'+esc(d.ref)+'</div><button class="au" data-pa="'+DUA_REF[i].join(',')+'">🔊 Угуу</button></div>'}).join('')+'</div>';
  return h}
 function vFam(){var n=Math.max(1,Math.min(30,rDay())),h='<div class="hd"><h1>👨‍👩‍👧 Үй-бүлө жана балдар</h1></div>';
  if(S.role=='kid')h+=kidCard();h+=famBlock();
@@ -166,6 +191,43 @@ function vFam(){var n=Math.max(1,Math.min(30,rDay())),h='<div class="hd"><h1>�
  h+='<div class="card"><h2>🌾 Фитр садага эсептегич</h2><div class="f2"><div><div class="mut">Үй-бүлөдө канча киши</div><input id="fp" type="number" inputmode="numeric" value="'+S.fitr+'"></div><div><div class="mut">Бир кишиге (сом)</div><input id="fa" type="number" inputmode="numeric" value="'+S.fitrAmt+'"></div></div><div style="margin-top:10px;font-size:20px"><b>Жалпы: '+(S.fitr*S.fitrAmt).toLocaleString('ru-RU')+' сом</b></div><div class="src">2026-жылы Муфтият бир кишиге: буудай 1,6 кг — 60 сом, ун — 90 сом, арпа 3,2 кг — 100 сом, мейиз — 880 сом, курма — 1 200 сом деп белгилеген. 2027-жылдын суммасын Муфтият Рамазанда жарыялайт. Фитр садага айт намазына чейин берилет.</div></div>';
  if(S.role!='kid')h+='<div class="card"><h2>✏️ Балдардын аттары</h2><input id="kn" value="'+esc(S.kids.join(', '))+'"><div class="src">Үтүр менен бөлүп жазыңыз</div></div>';
  return h}
+
+/* ---------- audio: Quran recitation (Mishary Alafasy, cdn.islamic.network) and Arabic speech for other duas ---------- */
+var AU=new Audio(),AUQ=[];
+function gIdx(su,ay){var n=0;for(var i=0;i<su-1;i++)n+=AYAH_COUNTS[i];return n+ay}
+function playRef(r,btn){var su=r[0],a1=r[1],a2=r[2]||r[1];AUQ=[];for(var a=a1;a<=a2;a++)AUQ.push('https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+gIdx(su,a)+'.mp3');nextAU(btn)}
+function nextAU(btn){if(!AUQ.length){if(btn)btn.textContent=btn.dataset.l;return}AU.src=AUQ.shift();AU.onended=function(){nextAU(btn)};AU.onerror=function(){toast('Аудио ачылбады — интернетти текшериңиз');if(btn)btn.textContent=btn.dataset.l};AU.play().catch(function(){});if(btn){btn.dataset.l=btn.dataset.l||btn.textContent;btn.textContent='⏸ Токтотуу'}}
+function stopAU(){AU.pause();AUQ=[];document.querySelectorAll('.au').forEach(function(b){if(b.dataset.l)b.textContent=b.dataset.l})}
+function tts(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;var v=speechSynthesis.getVoices().filter(function(v){return /^ar/.test(v.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('Бул телефондо арабча үн жок')}}
+/* ---------- 5 questions a day: the day's question, the day's knowledge question and 3 review questions ---------- */
+function qList(k){var pool=[];DAYS.forEach(function(d,i){if(i!=k-1)pool.push(d.q)});KN.forEach(function(d,i){if(i!=k-1)pool.push(d.q)});var out=[DAYS[k-1].q,KN[k-1].q],seed=k*9301+49297;
+ for(var j=0;j<3;j++){seed=(seed*9301+49297)%233280;out.push(pool.splice(Math.floor(seed/233280*pool.length),1)[0])}return out}
+function quiz5(k){var Q=qList(k),A=S.qz[k]||[],sc=0;Q.forEach(function(q,i){if(A[i]==q[2])sc++});var done=A.filter(function(x){return x!=null}).length;
+ return '<div class="card quiz"><h2>🧠 Күндүн тести · 5 суроо <span class="tag gold" style="margin-left:auto">'+sc+' / 5</span></h2>'+Q.map(function(q,qi){var ans=A[qi];return '<div class="qa"><div><b>'+(qi+1)+'. '+esc(q[0])+'</b></div>'+q[1].map(function(o,i){return i}).sort(function(x,y){var f=function(i){return (k*131+qi*71+i*89+k*qi*i*17)%97};return f(x)-f(y)||x-y}).map(function(i){var o=q[1][i],c='';if(ans!=null){if(i==q[2])c='right';else if(i==ans)c='wrong'}return '<button class="'+c+'" data-q5="'+k+':'+qi+':'+i+'"'+(ans!=null?' disabled':'')+'>'+esc(o)+'</button>'}).join('')+'</div>'}).join('')+(done==5?'<div class="src">'+(sc==5?'🏆 Баары туура! Машаллах!':'Жыйынтык: '+sc+' / 5 · +'+sc*10+' упай')+'</div>':'')+'</div>'}
+function vQuizToday(){var n=Math.max(1,Math.min(30,rDay()));return '<div class="hd"><h1>🧠 Ислам тести</h1></div><div class="card"><div class="mut">Ар күнү 5 суроо: күндүн темасынан, Ислам билиминен жана мурунку күндөрдөн кайталоо. Ар бир туура жооп — 10 упай.</div></div>'+quiz5(n)+'<button class="btn g" data-open="'+n+'">'+n+'-күндүн толук программасы →</button>'}
+function vKnow(){var n=rDay();return '<div class="hd"><h1>📚 Ислам билими</h1></div>'+KN.map(function(x,i){return '<div class="card"'+(i+1==n?' style="outline:3px solid var(--gold)"':'')+'><span class="tag">'+(i+1)+'-күн</span><h2 style="margin-top:6px">'+esc(x.t)+'</h2><div>'+esc(x.x)+'</div></div>'}).join('')}
+function vNights(){var h='<div class="hd"><h1>✨ Акыркы он түн</h1></div><div class="card" style="background:linear-gradient(160deg,#1b3a5c,#0f4d3a);color:#fff;border:0"><h2>⭐ Лейлатул-Кадр</h2><div style="opacity:.92">'+esc(KN[25].x)+'</div><div style="margin-top:8px;opacity:.9">Бул жылы акыркы он түн: '+fmt(dOf(20))+' кечинен '+fmt(dOf(29))+' кечине чейин. Так түндөр: '+[21,23,25,27,29].map(function(k){return k+'-түн ('+fmt(dOf(k-1))+' кечи)'}).join(', ')+'.</div></div>';
+ h+='<div class="card"><h2>🌙 Түнкү ибадат планы</h2>'+NIGHTS.map(function(t,i){return '<div class="chk" style="cursor:default"><div class="bx" style="background:var(--g3);border-color:var(--g3);color:var(--g)">'+(i+1)+'</div><div class="w">'+esc(t)+'</div></div>'}).join('')+'</div>';
+ h+='<div class="card" style="background:#fbf3da"><h2>⭐ Кадыр түнүнүн дуасы</h2><div class="ar">'+FIX.qadr.ar+'</div><div><i>'+esc(FIX.qadr.tr)+'</i></div><div>'+esc(FIX.qadr.ky)+'</div><div class="src">'+esc(FIX.qadr.ref)+'</div><button class="au" data-tts="qadr">🔊 Угуу</button></div>';
+ h+='<div class="card"><h2>📅 Акыркы он түн</h2><div class="grid">';for(var k=21;k<=30;k++){var d=S.done[k]||{};h+='<button class="day n10" data-open="'+k+'">'+(d.tar?'<span class="ok">✅</span>':(k%2?'<span class="ok">⭐</span>':''))+'<small>'+k+'-КҮН</small><span class="em">'+DAYS[k-1].e+'</span><b>'+esc(DAYS[k-1].t)+'</b></button>'}return h+'</div></div>'}
+function vMenu(){return '<div class="hd"><h1>🍽️ Сахарлык жана ифтар</h1></div><div class="card"><h2>🌅 Сахарлык үчүн</h2>'+MENU.suhoor.map(function(t){return '<div class="chk" style="cursor:default"><div class="w">• '+esc(t)+'</div></div>'}).join('')+'<div class="src">Пайгамбарыбыз ﷺ: «Сахарлык жегиле, сахарлыкта береке бар» (Бухари 1923, Муслим 1095).</div></div><div class="card"><h2>🌇 Ифтар үчүн</h2>'+MENU.iftar.map(function(t){return '<div class="chk" style="cursor:default"><div class="w">• '+esc(t)+'</div></div>'}).join('')+'</div><div class="card"><h2>🍽️ Ооз ачуу дуасы</h2><div class="ar">'+FIX.iftar.ar+'</div><div><i>'+esc(FIX.iftar.tr)+'</i></div><div>'+esc(FIX.iftar.ky)+'</div><button class="au" data-tts="iftar">🔊 Угуу</button></div><div class="card"><div class="src">Бул жалпы кеңештер. Ден соолугуңузда көйгөй болсо, орозо боюнча дарыгериңиз менен кеңешиңиз.</div></div>'}
+function vSalah(){var n=Math.max(1,Math.min(30,rDay())),h='<div class="hd"><h1>🕌 Намаз дептери</h1></div><div class="card"><h2>'+n+'-күн · бүгүн</h2>'+salRow(n)+'<div class="src">Ар бир намазды окуганда басыңыз. Бешөө тең белгиленсе, «5 убак намаз» өзү ✓ болот.</div></div>';
+ h+='<div class="card"><h2>📊 Жумалык статистика</h2>';for(var w=0;w<5;w++){var a=w*7+1,b=Math.min(30,a+6),c=0,mx=(b-a+1)*5;if(a>30)break;for(var k=a;k<=b;k++)(S.sal[k]||[]).forEach(function(x){if(x)c++});h+='<div style="margin:8px 0"><div style="display:flex"><span style="flex:1">'+(w+1)+'-жума ('+a+'–'+b+'-күн)</span><b>'+c+' / '+mx+'</b></div><div class="pbar"><i style="width:'+Math.round(c/mx*100)+'%"></i></div></div>'}
+ h+='</div><div class="card"><h2>📅 30 күн</h2><table><tr><th>Күн</th>'+SALN.map(function(x){return '<th>'+x.slice(0,3)+'</th>'}).join('')+'</tr>';for(var k=1;k<=30;k++){var a=S.sal[k]||[];h+='<tr class="'+(k==n?'now':'')+'"><td>'+k+'</td>'+SALN.map(function(x,i){return '<td>'+(a[i]?'✅':'·')+'</td>'}).join('')+'</tr>'}return h+'</table></div>'}
+function vSadaka(){var L=S.sad2||[],tot=L.reduce(function(a,x){return a+(+x.a||0)},0),h='<div class="hd"><h1>🤝 Садака дептери</h1></div><div class="card"><div class="stat"><div><b>'+L.length+'</b><span>Жолу</span></div><div><b>'+tot.toLocaleString('ru-RU')+'</b><span>сом</span></div><div><b>'+Object.keys(S.done).filter(function(k){return S.done[k].sad}).length+'</b><span>Жакшылык күнү</span></div></div></div>';
+ h+='<div class="card"><h2>+ Садака жазуу</h2><div class="f2"><input id="sa" type="number" inputmode="numeric" placeholder="Сумма (сом)"><input id="sn" placeholder="Кимге / эмне (милдеттүү эмес)"></div><button class="btn" style="margin-top:8px" id="sadd">Жазуу</button><div class="src">Бул дептер сизде гана сакталат. «Оң колуң бергенди сол колуң билбесин» — ниетиңиз таза болсун.</div></div>';
+ h+='<div class="card"><h2>📋 Тизме</h2>'+(L.length?L.slice().reverse().map(function(x,i){return '<div class="chk" style="cursor:default"><div class="w"><b>'+(+x.a||0).toLocaleString('ru-RU')+' сом</b> <span class="mut">'+esc(x.n||'')+' · '+esc(x.d)+'</span></div><button class="ib" data-sx="'+(L.length-1-i)+'">✕</button></div>'}).join(''):'<div class="mut">Азырынча жазуу жок.</div>')+'</div>';return h}
+var SUR=null;
+function vQuran(){var n=Math.max(1,Math.min(30,rDay())),h='<div class="hd"><h1>📖 Куран</h1></div><div class="card"><h2>🏁 Хатм планы — 30 пара</h2>'+juzBar()+'<div class="jz" style="margin-top:10px">';
+ for(var k=1;k<=30;k++)h+='<button data-juz="'+k+'" class="'+(S.juz[k]?'on':'')+(k==n&&rDay()>=1?' now':'')+'">'+k+'</button>';
+ h+='</div><div class="src">Басып белгилеңиз. Рамазанда күнүнө 1 пара окусаңыз, Куран толук окулат.</div></div>';
+ h+='<div class="card"><h2>🎧 Сүрөлөр — окуу жана угуу</h2><div class="mut">Сүрөнү басыңыз: арабча тексти ачылат жана толук угууга болот (интернет керек).</div><div id="slist">'+(SUR?SUR.map(function(x){return '<div class="srow" data-su="'+x.number+'"><div class="n">'+x.number+'</div><b>'+esc(x.englishName)+'</b><span class="ar" style="font-size:18px">'+x.name+'</span><span class="mut" style="font-size:12px">'+x.numberOfAyahs+'</span></div>'}).join(''):'<div class="mut" style="margin-top:8px">⏳ Жүктөлүүдө…</div>')+'</div></div>';
+ if(!SUR)setTimeout(function(){fetch('https://api.alquran.cloud/v1/surah').then(function(r){return r.json()}).then(function(j){SUR=j.data;if(TAB=='quran'&&!VIEW)render()}).catch(function(){var e=$('#slist');if(e)e.innerHTML='<div class="mut">Сүрөлөрдүн тизмеси ачылбады — интернетти текшериңиз.</div>'})},0);
+ return h}
+function openSurah(nu){var el=$('#slist');if(!el)return;el.innerHTML='<div class="mut">⏳ Жүктөлүүдө…</div>';
+ fetch('https://api.alquran.cloud/v1/surah/'+nu).then(function(r){return r.json()}).then(function(j){var d=j.data;el.innerHTML='<button class="back" id="sback">‹ Сүрөлөр</button><h2>'+d.number+'. '+esc(d.englishName)+' <span class="ar" style="font-size:22px">'+d.name+'</span></h2><audio controls preload="none" style="width:100%;margin:8px 0" src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+d.number+'.mp3"></audio>'+d.ayahs.map(function(a){return '<div class="ar" style="border-top:1px solid var(--line);padding:6px 0">'+a.text+' <span style="font-size:14px;color:var(--gold)">﴿'+a.numberInSurah+'﴾</span></div>'}).join('');
+  var b=$('#sback');if(b)b.onclick=function(){render()}}).catch(function(){el.innerHTML='<div class="mut">Ачылбады — интернетти текшериңиз.</div>'})}
+
 var SRV='https://script.google.com/macros/s/AKfycbxuhRmBisbyP0Zz8fMuSOB3BEsWYihGEhRJISm3t4IDREGuFAe4LlLF2t_u0o7DPLo/exec',pushT=null,FAM=null,famT=0;
 function blob(){var s=stats(),days={},st=0;for(var k in S.done){var d=S.done[k],a=CHK.filter(function(c){return d[c[0]]}).map(function(c){return c[0]});if(a.length)days[k]=a}
  for(var k in S.kst)st+=S.kst[k].length;return{fast:s.fast,juz:s.juz,pts:s.pts,qp:s.qp,zt:s.zt,stars:st,days:days,kst:S.kst}}
@@ -187,7 +249,7 @@ function famBlock(){var n=Math.max(1,Math.min(30,rDay())),h;
     (up?'<div class="src">жаңыртылды: '+up.getDate()+'-'+MON[up.getMonth()]+' '+String(up.getHours()).padStart(2,'0')+':'+String(up.getMinutes()).padStart(2,'0')+'</div>':'')+'</div>'}).join('')||'<div class="mut">Азырынча эч ким жок.</div>'}
  h+='<div class="src" style="margin-top:10px">Бул кодду үй-бүлөгө жибериңиз: ар бири программаны ачып, «Үй-бүлө» бөлүмүнөн ушул код менен кошулат. Сиз: <b>'+esc(S.me)+'</b> ('+(S.role=='kid'?'бала':'ата-эне')+')</div><div class="f2" style="margin-top:8px"><button class="btn gold" id="fmShare">📤 Кодду жөнөтүү</button><button class="btn g" id="fmRef">↻ Жаңыртуу</button></div></div>';return h}
 function stats(){var fast=0,deeds=0,checks=0,qp=0,qc=0,juz=0;for(var k=1;k<=30;k++){var d=S.done[k]||{};if(d.fast)fast++;if(d.deed)deeds++;if(d.sad)deeds++;CHK.forEach(function(c){if(d[c[0]])checks++})}
- for(var k in S.quiz){if(S.quiz[k]==DAYS[k-1].q[2]){qp+=10;qc++}}for(var k in S.juz)if(S.juz[k])juz++;var zt=0;for(var k in S.zk)zt+=S.zk[k];
+ for(var k in S.qz){var Q=qList(+k),A=S.qz[k];Q.forEach(function(q,i){if(A[i]!=null&&A[i]==q[2]){qp+=10;qc++}})}for(var k in S.juz)if(S.juz[k])juz++;var zt=0;for(var k in S.zk)zt+=S.zk[k];
  var pts=checks*5+qp+juz*5+Math.floor(zt/100)*2;return{fast:fast,deeds:deeds,checks:checks,qp:qp,qc:qc,juz:juz,zt:zt,pts:pts}}
 var LEVELS=[[0,'🌱 Баштоочу'],[150,'🤲 Сабырдуу'],[350,'📖 Куран досу'],[600,'🕌 Такыба'],[900,'🌟 Зикирчи'],[1200,'👑 Рамазан баатыры']];
 function vProg(){var s=stats(),li=0;LEVELS.forEach(function(l,i){if(s.pts>=l[0])li=i});var nx=LEVELS[li+1],pct=nx?Math.round((s.pts-LEVELS[li][0])/(nx[0]-LEVELS[li][0])*100):100;
@@ -195,25 +257,24 @@ function vProg(){var s=stats(),li=0;LEVELS.forEach(function(l,i){if(s.pts>=l[0])
  h+='<div class="card"><div class="stat"><div><b>'+s.fast+'</b><span>Орозо күнү</span></div><div><b>'+s.deeds+'</b><span>Жакшы иш</span></div><div><b>'+s.qp+'</b><span>Суроо упайы</span></div><div><b>'+s.juz+'</b><span>Пара окулду</span></div><div><b>'+s.zt+'</b><span>Зикир</span></div><div><b>'+Math.round(s.fast/30*100)+'%</b><span>Рамазан</span></div></div></div>';
  var B=[['🌙 Биринчи күн',(S.done[1]||{}).fast],['🔟 10 күн',s.fast>=10],['🌟 20 күн',s.fast>=20],['👑 30 күн баатыры',s.fast>=29],['📖 Куран окуучу',s.juz>=10],['🏆 Хатм',s.juz>=30],['📿 Зикирчи',s.zt>=1000],['🧠 Билимпоз',s.qc>=20],['🤝 Берешен',Object.keys(S.done).filter(function(k){return S.done[k].sad}).length>=10],['⭐ Кадыр түнү',(S.done[27]||{}).p5&&(S.done[27]||{}).tar]];
  h+='<div class="card"><h2>🏅 Жетишкендиктер</h2>'+B.map(function(b){return '<span class="badge'+(b[1]?' on':'')+'">'+b[0]+'</span>'}).join('')+'</div>';
- h+='<div class="card"><h2>📈 30 күн</h2><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px">';for(var k=1;k<=30;k++){var d=S.done[k]||{},c=CHK.filter(function(x){return d[x[0]]}).length;h+='<div title="'+k+'" style="aspect-ratio:1;border-radius:6px;background:'+(c?'rgba(23,106,80,'+(0.2+c/CHK.length*0.8)+')':'#eee7d6')+';display:flex;align-items:center;justify-content:center;font-size:11px;color:'+(c>3?'#fff':'#6b7a73')+'">'+k+'</div>'}
+ h+='<div class="card"><h2>📈 30 күн</h2><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px">';for(var k=1;k<=30;k++){var d=S.done[k]||{},c=CHK.filter(function(x){return d[x[0]]}).length;h+='<div title="'+k+'" style="aspect-ratio:1;border-radius:6px;background:'+(c?'rgba(23,106,80,'+(0.2+c/CHK.length*0.8)+')':'var(--line)')+';display:flex;align-items:center;justify-content:center;font-size:11px;color:'+(c>3?'#fff':'#6b7a73')+'">'+k+'</div>'}
  h+='</div><div class="src">Түсү канчалык коюу болсо, ошол күнү ошончолук көп белгиленген.</div></div>';
  h+='<div class="card"><h2>📝 Менин жазууларым</h2>'+(Object.keys(S.note).filter(function(k){return S.note[k]}).map(function(k){return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>'+k+'-күн:</b> <span class="mut">'+esc(DAYS[k-1].r)+'</span><div>'+esc(S.note[k])+'</div></div>'}).join('')||'<div class="mut">Азырынча жазуу жок. Ар бир күндүн «Ой жүгүртүү» бөлүмүнө жазыңыз.</div>')+'</div>';
  return h}
 function vSet(){var h='<button class="back" id="bk">‹ Артка</button><div class="card"><h2>⚙️ Жөндөөлөр</h2><div class="mut">Шаар</div><select id="sc">'+Object.keys(CITIES).map(function(k){return '<option value="'+k+'"'+(k==S.city?' selected':'')+'>'+CITIES[k][0]+'</option>'}).join('')+'</select>';
  h+='<div class="f2" style="margin-top:10px"><div><div class="mut">Имсакты оңдоо (мүн.)</div><input id="oi" type="number" value="'+S.offI+'"></div><div><div class="mut">Ифтарды оңдоо (мүн.)</div><input id="om" type="number" value="'+S.offM+'"></div></div>';
- h+='<div style="margin-top:10px"><div class="mut">Рамазандын 1-күнү</div><input id="st" type="date" value="'+S.start+'"></div><div class="src">Болжолдуу башталышы — 8-февраль 2027 (Муфтият так күндү Рамазанга жакын жарыялайт). Башка күн жарыяланса, ушул жерден өзгөртүңүз.</div><button class="btn" style="margin-top:12px" id="sv">Сактоо</button></div>';
+ h+='<div style="margin-top:10px"><div class="mut">Түсү</div><select id="sth"><option value="auto"'+(S.theme=='auto'?' selected':'')+'>Телефонго жараша</option><option value="light"'+(S.theme=='light'?' selected':'')+'>☀️ Жарык</option><option value="dark"'+(S.theme=='dark'?' selected':'')+'>🌙 Караңгы</option></select></div><div style="margin-top:10px"><div class="mut">Рамазандын 1-күнү</div><input id="st" type="date" value="'+S.start+'"></div><div class="src">Болжолдуу башталышы — 8-февраль 2027 (Муфтият так күндү Рамазанга жакын жарыялайт). Башка күн жарыяланса, ушул жерден өзгөртүңүз.</div><button class="btn" style="margin-top:12px" id="sv">Сактоо</button></div>';
  if(S.fam)h+='<div class="card"><h2>👨‍👩‍👧 Үй-бүлө</h2><div>Код: <b>'+esc(S.fam)+'</b> · '+esc(S.me)+' ('+(S.role=='kid'?'бала':'ата-эне')+')</div><button class="btn g" style="margin-top:8px" id="fmLeave">Үй-бүлөдөн чыгуу</button></div>';
  h+='<div class="card"><h2>🗑️ Баарын тазалоо</h2><div class="mut">Белгилөөлөр, упайлар жана жазуулар өчөт.</div><button class="btn g" style="margin-top:8px;color:var(--red)" id="rs">Тазалоо</button></div>';return h}
-function render(){var h=VIEW=='set'?vSet():VIEW?vDay(VIEW):TAB=='home'?vHome():TAB=='days'?vDays():TAB=='dua'?vDua():TAB=='fam'?vFam():vProg();$('#app').innerHTML=h;nav();bind()}
+function render(){var V={home:vHome,days:vDays,dua:vDua,zikr:vDua,fam:vFam,prog:vProg,quran:vQuran,salah:vSalah,quiz:vQuizToday,know:vKnow,sadaka:vSadaka,nights:vNights,menu:vMenu};var h=VIEW=='set'?vSet():VIEW?vDay(VIEW):(V[TAB]||vHome)();$('#app').innerHTML=h;nav();bind()}
 function bind(){
  document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){VIEW=+b.dataset.open;render();scrollTo(0,0)}});
  document.querySelectorAll('[data-ck]').forEach(function(b){b.onclick=function(){var p=b.dataset.ck.split(':'),d=D(p[0]);d[p[1]]=!d[p[1]];save();render();if(d[p[1]])toast('Машаллах! ✨')}});
  document.querySelectorAll('[data-juz]').forEach(function(b){b.onclick=function(){var k=b.dataset.juz;S.juz[k]=!S.juz[k];if(S.juz[k])D(k).quran=true;save();render();if(S.juz[k])toast('📖 '+k+'-пара окулду')}});
- document.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var p=b.dataset.q.split(':');S.quiz[p[0]]=+p[1];save();render();toast(+p[1]==DAYS[p[0]-1].q[2]?'✅ Туура! +10':'Кийинки жолу сөзсүз!')}});
  var nt=$('#note');if(nt)nt.oninput=function(){S.note[VIEW]=nt.value;save()};
  var bk=$('#bk');if(bk)bk.onclick=function(){VIEW=null;render();scrollTo(0,0)};
  var st=$('#set');if(st)st.onclick=function(){VIEW='set';render();scrollTo(0,0)};
- var sv=$('#sv');if(sv)sv.onclick=function(){S.city=$('#sc').value;S.offI=+$('#oi').value||0;S.offM=+$('#om').value||0;S.start=$('#st').value||RZ_START;save();VIEW=null;render();toast('✅ Сакталды')};
+ var sv=$('#sv');if(sv)sv.onclick=function(){S.city=$('#sc').value;S.offI=+$('#oi').value||0;S.offM=+$('#om').value||0;S.start=$('#st').value||RZ_START;S.theme=$('#sth').value;theme();save();VIEW=null;render();toast('✅ Сакталды')};
  var rs=$('#rs');if(rs)rs.onclick=function(){if(rs.dataset.ok!='1'){rs.dataset.ok='1';rs.textContent='Чын элеби? Дагы бир басыңыз';return}var k=S.kids;S=load();localStorage.removeItem(KEY);S=load();S.kids=k;save();VIEW=null;render()};
  document.querySelectorAll('[data-zs]').forEach(function(b){b.onclick=function(){S.zsel=+b.dataset.zs;save();render()}});
  var zb=$('#zb');if(zb)zb.onclick=function(){var z=ZIKR[S.zsel];S.zk[S.zsel]=(S.zk[S.zsel]||0)+1;save();zb.textContent=S.zk[S.zsel];if(navigator.vibrate)navigator.vibrate(S.zk[S.zsel]==z[2]?[80,60,80]:12);if(S.zk[S.zsel]==z[2]){toast('✅ '+z[2]+' — Машаллах!');render()}};
@@ -222,6 +283,15 @@ function bind(){
  var fp=$('#fp'),fa=$('#fa');if(fp){fp.onchange=fa.onchange=function(){S.fitr=+fp.value||0;S.fitrAmt=+fa.value||0;save();render()}}
  var kn=$('#kn');if(kn)kn.onchange=function(){S.kids=kn.value.split(',').map(function(s){return s.trim()}).filter(Boolean);save();render()};
  var ic=$('#ics');if(ic)ic.onclick=ics;
+ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){TAB=b.dataset.go;VIEW=null;render();scrollTo(0,0)}});
+ document.querySelectorAll('[data-pa]').forEach(function(b){b.onclick=function(){if(b.textContent.indexOf('⏸')==0){stopAU();return}stopAU();playRef(b.dataset.pa.split(',').map(Number),b)}});
+ document.querySelectorAll('[data-tts]').forEach(function(b){b.onclick=function(){tts(FIX[b.dataset.tts].ar)}});
+ document.querySelectorAll('[data-q5]').forEach(function(b){b.onclick=function(){var p=b.dataset.q5.split(':').map(Number),A=S.qz[p[0]]||(S.qz[p[0]]=[]);A[p[1]]=p[2];save();var ok=qList(p[0])[p[1]][2]==p[2];var y=scrollY;render();scrollTo(0,y);toast(ok?'✅ Туура! +10':'Туура жоопту эстеп калыңыз')}});
+ document.querySelectorAll('[data-sl]').forEach(function(b){b.onclick=function(){var p=b.dataset.sl.split(':').map(Number),a=S.sal[p[0]]||(S.sal[p[0]]=[0,0,0,0,0]);a[p[1]]=a[p[1]]?0:1;D(p[0]).p5=a.filter(Boolean).length==5;save();var y=scrollY;render();scrollTo(0,y);if(a[p[1]])toast('🕌 '+SALN[p[1]]+' ✓')}});
+ document.querySelectorAll('[data-su]').forEach(function(b){b.onclick=function(){openSurah(+b.dataset.su)}});
+ var sadd=$('#sadd');if(sadd)sadd.onclick=function(){var a=+$('#sa').value;if(!a){toast('Сумманы жазыңыз');return}(S.sad2=S.sad2||[]).push({a:a,n:$('#sn').value.trim(),d:fmt(today0())});var n=Math.max(1,Math.min(30,rDay()));if(rDay()>=1)D(n).sad=true;save();render();toast('🤝 Кабыл болсун!')};
+ document.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=function(){S.sad2.splice(+b.dataset.sx,1);save();render()}});
+ var thb=$('#thb');if(thb)thb.onclick=function(){S.theme=document.documentElement.dataset.th=='dark'?'light':'dark';save();theme();render()};
  document.querySelectorAll('[data-ks]').forEach(function(b){b.onclick=function(){var n=Math.max(1,Math.min(30,rDay())),a=S.kst[n]||(S.kst[n]=[]),i=+b.dataset.ks,j=a.indexOf(i);if(j>=0)a.splice(j,1);else{a.push(i);toast('⭐ +1 Машаллах!')}save();render()}});
  function setFam(code){var nm=($('#fmName').value||'').trim();if(!nm){toast('Атыңызды жазыңыз');return}S.me=nm;S.role=$('#fmRole').value;S.fam=code;FAM=null;save();push();setTimeout(function(){pull(render)},2500);render();toast('✅ Үй-бүлөгө кошулдуңуз')}
  var fn=$('#fmNew');if(fn)fn.onclick=function(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];setFam(c)};
@@ -242,5 +312,6 @@ setInterval(function(){var e=document.getElementById('cdv');if(!e||VIEW||TAB!='h
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
 window.RZ={S:S,times:times,render:render};
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script></body></html>

@@ -1,0 +1,85 @@
+<!doctype html><html lang="ky"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Канаттуу</title><meta name="theme-color" content="#4fb4e8"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Канаттуу"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;height:100%;background:#4fb4e8;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{display:block;margin:0 auto;width:100%;max-width:460px;height:100dvh;background:#4fb4e8}
+@media (display-mode:standalone){#back{display:none}}
+#back{position:fixed;top:10px;left:10px;z-index:3;color:#12506b;text-decoration:none;font:700 15px system-ui;background:#ffffffcc;border-radius:999px;padding:6px 12px}
+</style></head><body><a id="back" href="../">‹ Башкы бет</a><canvas id="c"></canvas>
+<script>
+(function(){
+var cv=document.getElementById('c'),cx=cv.getContext('2d');
+var W=360,VH=640,S=1,DPR=Math.min(window.devicePixelRatio||1,2);
+function size(){var r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;S=r.width/W;VH=r.height/S}
+addEventListener('resize',size);size();
+var KEY='kanattuu',LV=1,TOP=1;try{LV=Math.max(1,+localStorage.getItem(KEY+'_lv')||1);TOP=Math.max(LV,+localStorage.getItem(KEY+'_top')||1)}catch(e){}
+function saveLv(){try{localStorage.setItem(KEY+'_lv',LV);localStorage.setItem(KEY+'_top',TOP)}catch(e){}}
+function txt(s,x,y,sz,col,al){cx.font='800 '+sz+'px system-ui,sans-serif';cx.textAlign=al||'center';cx.fillStyle=col||'#fff';cx.strokeStyle='#0d4d6b';cx.lineWidth=4;cx.lineJoin='round';cx.strokeText(s,x,y);cx.fillText(s,x,y)}
+var time=0,confetti=[];
+function boom(x,y){for(var k=0;k<80;k++)confetti.push({x:x,y:y,vx:(Math.random()-.5)*300,vy:-Math.random()*360-80,c:['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#fff'][k%5],r:Math.random()*6})}
+function confUpd(dt){confetti.forEach(function(c){c.vy+=500*dt;c.x+=c.vx*dt;c.y+=c.vy*dt});confetti=confetti.filter(function(c){return c.y<VH+400})}
+function confDraw(){confetti.forEach(function(c){cx.fillStyle=c.c;cx.fillRect(c.x,c.y,c.r+2,c.r+2)})}
+function hud(a){txt(a,W/2,44,30);txt(LV+'-деңгээл',W/2,68,16,'#ffe08a');txt('Рекорд: '+TOP+'-деңг.',W-14,28,14,'#fff','right')}
+function winLv(){if(LV+1>TOP)TOP=LV+1;saveLv();boom(W/2,VH*0.4)}
+var GOAL,SPD,GAP,DIST=200,bird,pipes,passed,state='ready',nextX,groundX=0;
+function build(){GOAL=Math.min(40,6+LV*2);SPD=130+LV*10;GAP=Math.max(118,190-LV*6);
+ bird={x:95,y:VH*0.42,vy:0,rot:0};pipes=[];passed=0;nextX=W+60;}
+build();
+function addPipe(){var top=110,bot=VH-80-GAP-40,gy=top+Math.random()*Math.max(20,bot-top);
+ var mv=LV>=5&&Math.random()<0.35?(Math.random()<.5?1:-1)*(25+LV*3):0;
+ pipes.push({x:nextX,gy:gy,base:gy,mv:mv,ph:Math.random()*6,done:false,fin:pipes.length==GOAL-1});nextX+=DIST-Math.min(50,LV*3)}
+function flap(){bird.vy=-400}
+function update(dt){
+ if(state=='ready'){bird.y=VH*0.42+Math.sin(time*4)*8;return}
+ if(state=='play'||state=='fall'){
+  bird.vy+=1350*dt;bird.y+=bird.vy*dt;bird.rot=Math.max(-0.5,Math.min(1.2,bird.vy/600));
+  if(state=='play'){groundX=(groundX+SPD*dt)%40;
+   pipes.forEach(function(p){p.x-=SPD*dt;if(p.mv)p.gy=p.base+Math.sin(time*1.6+p.ph)*p.mv});
+   nextX-=SPD*dt;while(pipes.length<GOAL&&nextX<W+80)addPipe();
+   pipes.forEach(function(p){
+    if(!p.done&&p.x+30<bird.x){p.done=true;passed++;if(passed>=GOAL){state='win';winLv()}}
+    if(bird.x+13>p.x-30&&bird.x-13<p.x+30&&(bird.y-11<p.gy||bird.y+11>p.gy+GAP)){state='fall';bird.vy=Math.max(bird.vy,100)}
+   });
+   if(bird.y<14){bird.y=14;bird.vy=0}
+  }
+  if(bird.y>VH-72){bird.y=VH-72;state=state=='win'?'win':'over'}
+ }
+ if(state=='win'){bird.vy+=1350*dt*0;bird.y+=(VH*0.42-bird.y)*dt*2;pipes.forEach(function(p){p.x-=SPD*dt})}
+}
+function drawBird(){var b=bird;cx.save();cx.translate(b.x,b.y);cx.rotate(b.rot);
+ cx.fillStyle='#ffd23f';cx.strokeStyle='#8a5a00';cx.lineWidth=2;cx.beginPath();cx.ellipse(0,0,17,13,0,0,7);cx.fill();cx.stroke();
+ var wf=Math.sin(time*(state=='play'?22:8))*5;cx.fillStyle='#ffb703';cx.beginPath();cx.ellipse(-5,2+wf*.3,9,6,-.3+wf*.05,0,7);cx.fill();cx.stroke();
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(7,-4,5,0,7);cx.fill();cx.fillStyle='#222';cx.beginPath();cx.arc(8.5,-4,2.3,0,7);cx.fill();
+ cx.fillStyle='#ff7b00';cx.beginPath();cx.moveTo(14,0);cx.lineTo(23,3);cx.lineTo(14,6);cx.fill();cx.restore()}
+function drawPipe(p){var x=p.x-30,g1=p.gy,g2=p.gy+GAP;
+ var col=p.fin?'#e83e5a':'#52b848',dk=p.fin?'#9c1f35':'#2d7a27';
+ cx.fillStyle=col;cx.strokeStyle=dk;cx.lineWidth=3;
+ cx.fillRect(x,-10,60,g1+10);cx.strokeRect(x,-10,60,g1+10);cx.fillRect(x-5,g1-24,70,24);cx.strokeRect(x-5,g1-24,70,24);
+ cx.fillRect(x,g2,60,VH);cx.strokeRect(x,g2,60,VH);cx.fillRect(x-5,g2,70,24);cx.strokeRect(x-5,g2,70,24);
+ cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(x+8,-10,8,g1-14);cx.fillRect(x+8,g2+24,8,VH)}
+function draw(){cx.setTransform(S*DPR,0,0,S*DPR,0,0);
+ var g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#4fb4e8');g.addColorStop(1,'#cdeefc');cx.fillStyle=g;cx.fillRect(0,0,W,VH);
+ cx.fillStyle='#ffffffb0';for(var i=0;i<5;i++){var cxp=((i*110-time*12)%(W+120)+W+120)%(W+120)-60,cy=80+i*70%260;cx.beginPath();cx.arc(cxp,cy,18,0,7);cx.arc(cxp+20,cy+5,14,0,7);cx.arc(cxp-20,cy+6,13,0,7);cx.fill()}
+ cx.fillStyle='#9bd67a';cx.beginPath();for(var i=0;i<6;i++)cx.ellipse(i*80-((time*10)%80),VH-70,70,40,0,Math.PI,0);cx.fill();
+ pipes.forEach(drawPipe);
+ cx.fillStyle='#d9b26b';cx.fillRect(0,VH-60,W,60);cx.fillStyle='#7bc043';cx.fillRect(0,VH-62,W,10);
+ cx.fillStyle='#c79a50';for(var i=-1;i<11;i++)cx.fillRect(i*40-groundX,VH-44,20,6);
+ drawBird();confDraw();
+ hud(passed+' / '+GOAL);
+ if(state=='ready'){txt('Канаттуу',W/2,VH*0.2,34);txt('Басып учуңуз, түтүктөргө',W/2,VH*0.2+32,17);txt('тийбей финишке жетиңиз',W/2,VH*0.2+54,17);txt('Баштоо үчүн бас',W/2,VH*0.62,20,'#ffe08a')}
+ if(state=='over'){txt('Кулап калдыңыз 🐦',W/2,VH*0.33,28);txt(LV+'-деңгээл · '+passed+' / '+GOAL,W/2,VH*0.33+34,20);txt('Кайра — бас',W/2,VH*0.33+72,20,'#ffe08a')}
+ if(state=='win'){txt(LV+'-деңгээл бүттү! 🏆',W/2,VH*0.3,30,'#ffe08a');txt('Кийинкиси тезирээк, тарыраак',W/2,VH*0.3+36,17);txt((LV+1)+'-деңгээлге — бас',W/2,VH*0.3+74,20,'#ffe08a')}
+}
+function tap(){if(state=='ready'){state='play';flap();return}
+ if(state=='play'){flap();return}
+ if(state=='over'){build();state='ready';return}
+ if(state=='win'){LV++;saveLv();build();confetti=[];state='ready'}}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();tap()});
+addEventListener('keydown',function(e){if(e.code=='Space'||e.code=='Enter'||e.code=='ArrowUp'){e.preventDefault();tap()}});
+window.G={get s(){return state},get b(){return bird},get p(){return pipes},get GAP(){return GAP},get lv(){return LV},get passed(){return passed},tap:tap};
+
+var last=performance.now();
+function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;update(dt);confUpd(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script></body></html>

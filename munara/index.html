@@ -1,0 +1,71 @@
+<!doctype html><html lang="ky"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Мунара</title><meta name="theme-color" content="#2b3a67"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Мунара"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;height:100%;background:#2b3a67;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{display:block;margin:0 auto;width:100%;max-width:460px;height:100dvh;background:#2b3a67}
+@media (display-mode:standalone){#back{display:none}}
+#back{position:fixed;top:10px;left:10px;z-index:3;color:#12506b;text-decoration:none;font:700 15px system-ui;background:#ffffffcc;border-radius:999px;padding:6px 12px}
+</style></head><body><a id="back" href="../">‹ Башкы бет</a><canvas id="c"></canvas>
+<script>
+(function(){
+var cv=document.getElementById('c'),cx=cv.getContext('2d');
+var W=360,VH=640,S=1,DPR=Math.min(window.devicePixelRatio||1,2);
+function size(){var r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;S=r.width/W;VH=r.height/S}
+addEventListener('resize',size);size();
+var KEY='munara',LV=1,TOP=1;try{LV=Math.max(1,+localStorage.getItem(KEY+'_lv')||1);TOP=Math.max(LV,+localStorage.getItem(KEY+'_top')||1)}catch(e){}
+function saveLv(){try{localStorage.setItem(KEY+'_lv',LV);localStorage.setItem(KEY+'_top',TOP)}catch(e){}}
+function txt(s,x,y,sz,col,al){cx.font='800 '+sz+'px system-ui,sans-serif';cx.textAlign=al||'center';cx.fillStyle=col||'#fff';cx.strokeStyle='#1a1f3a';cx.lineWidth=4;cx.lineJoin='round';cx.strokeText(s,x,y);cx.fillText(s,x,y)}
+var time=0,confetti=[];
+function boom(x,y){for(var k=0;k<80;k++)confetti.push({x:x,y:y,vx:(Math.random()-.5)*300,vy:-Math.random()*360-80,c:['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#fff'][k%5],r:Math.random()*6})}
+function confUpd(dt){confetti.forEach(function(c){c.vy+=500*dt;c.x+=c.vx*dt;c.y+=c.vy*dt});confetti=confetti.filter(function(c){return c.y<VH+400})}
+function confDraw(){confetti.forEach(function(c){cx.fillStyle=c.c;cx.fillRect(c.x,c.y,c.r+2,c.r+2)})}
+function hud(a){txt(a,W/2,44,30);txt(LV+'-деңгээл',W/2,68,16,'#ffe08a');txt('Рекорд: '+TOP+'-деңг.',W-14,28,14,'#fff','right')}
+function winLv(){if(LV+1>TOP)TOP=LV+1;saveLv();boom(W/2,VH*0.4)}
+var GOAL,SPD,BH=26,stack,mov,state='ready',camY=0,chips=[],perfect=0,msgT=0,msg='';
+var COLS=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2','#f783ac'];
+function build(){GOAL=Math.min(40,6+LV*2);SPD=120+LV*18;var w0=Math.max(150,230-LV*6);
+ stack=[{x:W/2-w0/2,w:w0,y:VH-110}];camY=0;chips=[];perfect=0;msgT=0;newMov();}
+function newMov(){var t=stack[stack.length-1],d=stack.length%2?1:-1;mov={x:d>0?-t.w:W,w:t.w,y:t.y-BH,d:d}}
+build();
+function drop(){var t=stack[stack.length-1],l=Math.max(mov.x,t.x),r=Math.min(mov.x+mov.w,t.x+t.w),ov=r-l;
+ if(ov<=2){state='fall';chips.push({x:mov.x,w:mov.w,y:mov.y,vy:0,c:COLS[stack.length%9]});return}
+ if(Math.abs(mov.x-t.x)<=5){l=t.x;ov=t.w;perfect++;msg=perfect>1?'Эң сонун! ×'+perfect:'Так! ✨';msgT=1}
+ else{perfect=0;if(mov.x<t.x)chips.push({x:mov.x,w:t.x-mov.x,y:mov.y,vy:0,c:COLS[stack.length%9]});else chips.push({x:t.x+t.w,w:mov.x+mov.w-t.x-t.w,y:mov.y,vy:0,c:COLS[stack.length%9]})}
+ stack.push({x:l,w:ov,y:mov.y});
+ if(stack.length-1>=GOAL){state='win';winLv();return}
+ newMov();}
+function update(dt){if(msgT>0)msgT-=dt;
+ chips.forEach(function(c){c.vy+=1200*dt;c.y+=c.vy*dt});chips=chips.filter(function(c){return c.y-camY<VH+200});
+ if(state=='play'){mov.x+=mov.d*SPD*dt;if(mov.x>W-mov.w*0.15&&mov.d>0)mov.d=-1;if(mov.x<-mov.w*0.85&&mov.d<0)mov.d=1}
+ if(state=='fall'&&!chips.length)state='over';
+ var top=stack[stack.length-1].y,target=Math.min(0,top-VH*0.55);camY+=(target-camY)*Math.min(1,dt*5)}
+function blk(x,y,w,c){cx.fillStyle=c;cx.fillRect(x,y,w,BH);cx.fillStyle='rgba(255,255,255,.3)';cx.fillRect(x,y,w,5);cx.fillStyle='rgba(0,0,0,.15)';cx.fillRect(x,y+BH-5,w,5)}
+function draw(){cx.setTransform(S*DPR,0,0,S*DPR,0,0);
+ var h=Math.min(1,stack.length/GOAL),g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'hsl('+(230-h*40)+',55%,'+(30+h*10)+'%)');g.addColorStop(1,'hsl('+(200-h*30)+',60%,70%)');cx.fillStyle=g;cx.fillRect(0,0,W,VH);
+ cx.fillStyle='#ffffff55';for(var i=0;i<30;i++){var sx=(i*73)%W,sy=(i*151)%VH;cx.fillRect(sx,sy,2,2)}
+ cx.save();cx.translate(0,-camY);
+ cx.fillStyle='#5c4033';cx.fillRect(0,VH-84,W,400);cx.fillStyle='#7a5a44';cx.fillRect(0,VH-84,W,8);
+ stack.forEach(function(s,i){blk(s.x,s.y,s.w,i==0?'#8d99ae':COLS[i%9])});
+ if(GOAL){var fy=stack[0].y-GOAL*BH;cx.strokeStyle='#ffe08a';cx.setLineDash([8,8]);cx.lineWidth=3;cx.beginPath();cx.moveTo(0,fy);cx.lineTo(W,fy);cx.stroke();cx.setLineDash([]);txt('🏁 Финиш',W-50,fy-8,14,'#ffe08a')}
+ if(state=='play'||state=='ready')blk(mov.x,mov.y,mov.w,COLS[stack.length%9]);
+ chips.forEach(function(c){blk(c.x,c.y,c.w,c.c)});
+ cx.restore();confDraw();
+ hud((stack.length-1)+' / '+GOAL);
+ if(msgT>0)txt(msg,W/2,VH*0.2,24,'#ffe08a');
+ if(state=='ready'){txt('Мунара',W/2,VH*0.22,34);txt('Кирпич үстүнө келгенде бас.',W/2,VH*0.22+32,17);txt('Ашып калган жери кесилет!',W/2,VH*0.22+54,17);txt('Баштоо үчүн бас',W/2,VH*0.22+94,20,'#ffe08a')}
+ if(state=='over'){txt('Мунара кулады 🧱',W/2,VH*0.3,28);txt(LV+'-деңгээл · '+(stack.length-1)+' / '+GOAL,W/2,VH*0.3+34,20);txt('Кайра — бас',W/2,VH*0.3+72,20,'#ffe08a')}
+ if(state=='win'){txt(LV+'-деңгээл бүттү! 🏆',W/2,VH*0.25,30,'#ffe08a');txt('Кийинкиси бийигирээк, тезирээк',W/2,VH*0.25+36,17);txt((LV+1)+'-деңгээлге — бас',W/2,VH*0.25+74,20,'#ffe08a')}
+}
+function tap(){if(state=='ready'){state='play';return}
+ if(state=='play'){drop();return}
+ if(state=='over'){build();state='ready';return}
+ if(state=='win'){LV++;saveLv();build();confetti=[];state='ready'}}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();tap()});
+addEventListener('keydown',function(e){if(e.code=='Space'||e.code=='Enter'){e.preventDefault();tap()}});
+window.G={get s(){return state},get m(){return mov},get top(){return stack[stack.length-1]},get lv(){return LV},get n(){return stack.length-1},tap:tap};
+
+var last=performance.now();
+function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;update(dt);confUpd(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script></body></html>

@@ -12,14 +12,18 @@ var cv=document.getElementById('c'),cx=cv.getContext('2d');
 var W=360,VH=640,S=1,DPR=Math.min(window.devicePixelRatio||1,2);
 function size(){var r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;S=r.width/W;VH=r.height/S}
 addEventListener('resize',size);size();
-var GOAL=12,GAP=130,T=0.5;
-var best=0;try{best=+localStorage.getItem('jm_best')||0}catch(e){}
+var GOAL=12,GAP=130,T=0.5,LV=1,TOP=1;
+var best=0;try{LV=Math.max(1,+localStorage.getItem('jm_lv')||1);TOP=Math.max(LV,+localStorage.getItem('jm_top')||1)}catch(e){}
+best=TOP;
+function saveLv(){try{localStorage.setItem('jm_lv',LV);localStorage.setItem('jm_top',TOP)}catch(e){}}
 var nests,cur,state,egg,t,camY,msg,squash,shake,fall,time=0,wins=0,confetti=[];
 function build(){
- nests=[];
+ nests=[];GOAL=Math.min(40,8+LV*2);T=Math.max(0.36,0.5-(LV-1)*0.012);
+ var sp=1+(LV-1)*0.12,wmin=Math.max(46,74-LV*2);
  for(var i=0;i<=GOAL;i++){
-  var w=i==0?130:Math.max(72,100-i*3);
-  nests.push({x:W/2,w:w,v:i==0?0:(i%2?1:-1)*(42+i*8),i:i,y:-i*GAP});
+  var w=i==0?130:Math.max(wmin,104-LV*3-i*2);
+  var v=i==0?0:(i%2?1:-1)*(38+i*5)*sp*(LV>=4&&Math.random()<0.25?1.5:1);
+  nests.push({x:W/2,w:w,v:v,i:i,y:-i*GAP});
   if(i>0)nests[i].x=40+Math.random()*(W-80);
  }
  cur=0;state='ready';egg={x:W/2,y:0,off:0};camY=0;squash=0;shake=0;fall=null;t=0;
@@ -44,8 +48,7 @@ function update(dt){
    var d=egg.x-nx.x;
    if(Math.abs(d)<=nx.w/2+4){
     cur++;egg.off=Math.max(-nx.w/2+10,Math.min(nx.w/2-10,d));egg.y=nestTop(nx);squash=1;
-    if(cur>best){best=cur;try{localStorage.setItem('jm_best',best)}catch(e){}}
-    if(cur==GOAL){state='win';wins++;for(var k=0;k<80;k++)confetti.push({x:W/2,y:nestTop(nx)-20,vx:(Math.random()-.5)*300,vy:-Math.random()*360-80,c:['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#fff'][k%5],r:Math.random()*6})}
+    if(cur==GOAL){state='win';wins++;if(LV+1>TOP){TOP=LV+1;best=TOP}saveLv();for(var k=0;k<80;k++)confetti.push({x:W/2,y:nestTop(nx)-20,vx:(Math.random()-.5)*300,vy:-Math.random()*360-80,c:['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#fff'][k%5],r:Math.random()*6})}
     else state='ride';
    }else{state='fall';fall={vy:-120,x:egg.x,y:egg.y,rot:0};shake=1}
   }
@@ -102,21 +105,23 @@ function draw(){
  confetti.forEach(function(c){cx.fillStyle=c.c;cx.fillRect(c.x,c.y,c.r+2,c.r+2)});
  cx.restore();
  txt(cur+' / '+GOAL,W/2,44,30);
- txt('Рекорд: '+best,W-14,28,14,'#fff','right');
- if(state=='ready'){txt('Жумуртка секирет',W/2,VH*0.25,32);txt('Уя жогору турганда',W/2,VH*0.25+34,17);txt('экранды бас!',W/2,VH*0.25+56,17);txt('Баштоо үчүн бас',W/2,VH*0.25+98,20,'#ffe08a')}
- if(state=='over'){txt('Жумуртка сынды 🍳',W/2,VH*0.35,30);txt('Деңгээл: '+cur,W/2,VH*0.35+34,20);txt('Кайра башта — бас',W/2,VH*0.35+72,20,'#ffe08a')}
- if(state=='win'){txt('Жеңдиңиз! 🏆',W/2,VH*0.3,34,'#ffe08a');txt('Финишке жеттиң',W/2,VH*0.3+36,20);txt('Кайра ойноо — бас',W/2,VH*0.3+74,20,'#ffe08a')}
+ txt(LV+'-деңгээл',W/2,68,16,'#ffe08a');
+ txt('Рекорд: '+TOP+'-деңг.',W-14,28,14,'#fff','right');
+ if(state=='ready'){txt(LV+'-деңгээл',W/2,VH*0.25-40,22,'#ffe08a');txt('Жумуртка секирет',W/2,VH*0.25,32);txt('Уя жогору турганда',W/2,VH*0.25+34,17);txt('экранды бас!',W/2,VH*0.25+56,17);txt('Баштоо үчүн бас',W/2,VH*0.25+98,20,'#ffe08a')}
+ if(state=='over'){txt('Жумуртка сынды 🍳',W/2,VH*0.35,30);txt(LV+'-деңгээл · '+cur+' / '+GOAL,W/2,VH*0.35+34,20);txt('Ушул деңгээлди кайра — бас',W/2,VH*0.35+72,19,'#ffe08a')}
+ if(state=='win'){txt(LV+'-деңгээл бүттү! 🏆',W/2,VH*0.3,30,'#ffe08a');txt('Уялар эми тезирээк жана кичине',W/2,VH*0.3+36,17);txt((LV+1)+'-деңгээлге өтүү — бас',W/2,VH*0.3+74,20,'#ffe08a')}
 }
 function tap(){
  if(state=='ready'){state='ride';return}
  if(state=='ride'){state='jump';t=0;return}
- if((state=='over'&&time>0)||state=='win'){var d=0;build();confetti=[];state='ride'}
+ if(state=='win'){LV++;saveLv();build();confetti=[];state='ready';return}
+ if(state=='over'&&time>0){build();confetti=[];state='ride'}
 }
 cv.addEventListener('pointerdown',function(e){e.preventDefault();tap()});
 addEventListener('keydown',function(e){if(e.code=='Space'||e.code=='Enter'){e.preventDefault();tap()}});
 var last=performance.now();
 function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.G={get s(){return state},get cur(){return cur},get nests(){return nests},get egg(){return egg},tap:tap,get best(){return best},T:T};
+window.G={get s(){return state},get cur(){return cur},get nests(){return nests},get egg(){return egg},tap:tap,get best(){return best},get lv(){return LV},get T(){return T}};
 })();
 </script></body></html>

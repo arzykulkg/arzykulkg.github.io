@@ -440,6 +440,6 @@ setInterval(function(){if(TAB=='home'&&!VIEW){var nw=new Date(),mm=nw.getHours()
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
 window.RZ={S:S,times:times,render:render};
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
 })();
 </script></body></html>

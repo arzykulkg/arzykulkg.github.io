@@ -138,6 +138,9 @@ html[data-flat] .sg button:after{content:'›';position:absolute;right:16px;bott
 #zring{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 
 .azc{flex:1;border:0;border-radius:14px;padding:12px;font-size:17px;font-weight:800;background:var(--g2);color:#fff;font-variant-numeric:tabular-nums}.azk.ok .azc{background:var(--g3);color:var(--g)}.azk.ok{opacity:.8}
+
+#mus .ay{cursor:pointer;border-radius:10px;transition:background .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .08em}
+#mus .ay.cur,#mus .bs.cur{background:#f3d27a88;box-shadow:0 0 0 .08em #f3d27a88}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .sg button{border:0;background:linear-gradient(160deg,#176a50,#0f4d3a);color:#fff;border-radius:16px;padding:10px 2px 8px;font-size:11.5px;font-weight:700;box-shadow:0 3px 0 #0a3528}
 .sg button span{display:block;font-size:22px;margin-bottom:2px}
@@ -404,7 +407,7 @@ function openSurah(nu){var m=document.createElement('div');m.id='mus';m.classNam
  fetch('https://api.alquran.cloud/v1/surah/'+nu).then(function(r){return r.json()}).then(function(j){var d=j.data;if(!MUS)return;
   var h='<div class="sh">('+arN(d.number)+') '+d.name+'</div>';
   if(d.number!=1&&d.number!=9)h+='<div class="bs">'+qHtml('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')+'</div>';
-  h+='<div class="qt">'+d.ayahs.map(function(a){var t=a.text;if(a.numberInSurah==1&&d.number!=1&&d.number!=9&&t.indexOf('بِسْمِ')==0)t=t.split(' ').slice(4).join(' ');var w=qHtml(t).split(' '),last=w.pop();return w.join(' ')+' <span style="white-space:nowrap">'+last+'<span class="an">'+arN(a.numberInSurah)+'</span></span>'}).join(' ')+'</div>';
+  h+='<div class="qt">'+d.ayahs.map(function(a){var t=a.text.replace(/^\ufeff/,'');if(a.numberInSurah==1&&d.number!=1&&d.number!=9&&t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').indexOf('بسم')==0)t=t.split(' ').slice(4).join(' ');var w=qHtml(t).split(' '),last=w.pop();return '<span class="ay" data-ay="'+a.numberInSurah+'">'+w.join(' ')+' <span style="white-space:nowrap">'+last+'<span class="an">'+arN(a.numberInSurah)+'</span></span></span>'}).join(' ')+'</div>';
   h+='<hr class="hr"><div style="text-align:center;color:#7a6a4a;font-size:13px">'+d.number+'. '+esc(d.englishName)+' · '+d.numberOfAyahs+' аят</div>';
   MUS.querySelector('.pg').innerHTML=h;
   MUS.querySelector('.mt').innerHTML='<button id="mx">‹</button><b>'+d.number+'. '+esc(d.englishName)+'<small>Куран Керим · '+d.numberOfAyahs+' аят</small></b><button id="mpl">▶</button><button id="mcol">'+(S.qcol=='kara'?'⚫':'🔴')+'</button><button id="mm">A−</button><button id="mp">A+</button>';
@@ -412,9 +415,16 @@ function openSurah(nu){var m=document.createElement('div');m.id='mus';m.classNam
   $('#mm').onclick=function(){S.qfs=Math.max(20,(S.qfs||30)-2);save();MUS.style.fontSize=S.qfs+'px'};
   $('#mp').onclick=function(){S.qfs=Math.min(48,(S.qfs||30)+2);save();MUS.style.fontSize=S.qfs+'px'};
   $('#mcol').onclick=function(){S.qcol=S.qcol=='kara'?'rang':'kara';save();MUS.className=S.qcol;this.textContent=S.qcol=='kara'?'⚫':'🔴'};
-  $('#mpl').onclick=function(){var b=this;if(!AU.paused&&AU.src.indexOf('audio-surah')>0){AU.pause();b.textContent='▶';return}AUQ=[];AU.src='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+d.number+'.mp3';var pp=AU.play();if(pp&&pp.catch)pp.catch(function(){toast('Интернетти текшериңиз')});b.textContent='⏸'};
+  MP={su:d.number,n:d.numberOfAyahs,cur:0};$('#mpl').onclick=function(){if(MP.play){mpStop();return}mpPlay(MP.cur||((d.number!=1&&d.number!=9)?0:1))};
+  MUS.querySelectorAll('.ay').forEach(function(el){el.onclick=function(){mpPlay(+el.dataset.ay)}});
  }).catch(function(){if(MUS)MUS.querySelector('.pg').innerHTML='<div style="text-align:center;margin-top:40px;color:#7a6a4a">Ачылбады — интернетти текшериңиз.</div>'})}
-function closeMus(){if(MUS){MUS.remove();MUS=null}document.body.style.overflow='';try{if(AU.src.indexOf('audio-surah')>0)AU.pause()}catch(e){}}
+
+var MAU=new Audio(),MP={};
+function mpHi(n){if(!MUS)return;MUS.querySelectorAll('.ay.cur').forEach(function(e){e.classList.remove('cur')});var el=MUS.querySelector('.ay[data-ay="'+n+'"]')||(n==0?MUS.querySelector('.bs'):null);if(n==0&&el)el.classList.add('cur');else if(el){el.classList.add('cur');}if(el){var pg=MUS.querySelector('.pg'),r=el.getBoundingClientRect(),pr=pg.getBoundingClientRect();if(r.top<pr.top+40||r.bottom>pr.bottom-60)pg.scrollBy({top:r.top-pr.top-pg.clientHeight/3,behavior:'smooth'})}}
+function mpPlay(n){MP.cur=n;MP.play=true;var b=$('#mpl');if(b)b.textContent='⏸';var g=n==0?1:gIdx(MP.su,n);MAU.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+g+'.mp3';mpHi(n);if(MUS&&n==0){var bs=MUS.querySelector('.bs');if(bs)bs.classList.add('cur')}var pp=MAU.play();if(pp&&pp.catch)pp.catch(function(){MP.play=false;if(b)b.textContent='▶';toast('Интернетти текшериңиз')})}
+function mpStop(){MP.play=false;try{MAU.pause()}catch(e){}var b=$('#mpl');if(b)b.textContent='▶'}
+MAU.onended=function(){if(!MP.play)return;if(MP.cur<MP.n)mpPlay(MP.cur+1);else{mpStop();MP.cur=0;if(MUS)MUS.querySelectorAll('.cur').forEach(function(e){e.classList.remove('cur')});toast('✅ Сүрө бүттү')}};
+function closeMus(){mpStop();MP={};if(MUS){MUS.remove();MUS=null}document.body.style.overflow='';try{if(AU.src.indexOf('audio-surah')>0)AU.pause()}catch(e){}}
 var SRV='https://script.google.com/macros/s/AKfycbxuhRmBisbyP0Zz8fMuSOB3BEsWYihGEhRJISm3t4IDREGuFAe4LlLF2t_u0o7DPLo/exec',pushT=null,FAM=null,famT=0;
 
 function blob(){var s=stats(),days={},st=0;for(var k in S.done){var d=S.done[k],a=CHK.filter(function(c){return d[c[0]]}).map(function(c){return c[0]});if(a.length)days[k]=a}
@@ -576,6 +586,6 @@ setInterval(function(){if(TAB=='home'&&!VIEW){var nw=new Date(),mm=nw.getHours()
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
 window.RZ={S:S,times:times,render:render};
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102l';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102m';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
 })();
 </script></body></html>

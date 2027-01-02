@@ -188,6 +188,23 @@ html[data-bor] .card,html[data-bor] .tc>div{border-color:#ffffff14}
 #mus .sh2 .cart{position:absolute;left:25%;right:25%;top:16%;bottom:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Scheherazade New','Amiri Quran',serif;color:#222}
 #mus .sh2 .cart div{font-size:clamp(13px,4.2vw,24px);line-height:1.1;white-space:nowrap}#mus .sh2 .cart small{font-size:clamp(10px,3vw,16px);color:#444}
 #mus.stb .ay.cur{background:#e0812e33;box-shadow:0 0 0 .08em #e0812e33}
+
+#mus.mx{background:#fff;color:#111}
+.mxt{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 10px 8px;background:#fff;box-shadow:0 4px 14px #0001;border-radius:0 0 18px 18px;z-index:2}
+.mxt button{border:0;background:none;font-size:22px;width:40px;height:40px;color:#222}.mxc{flex:1;text-align:center;line-height:1.15}.mxc small{display:block;font-size:13px;color:#333}.mxc b{font-size:19px;color:#111}
+.mxpg{padding:8px 6px 14px!important}
+.mxpage{border:1px solid #e8a262;padding:6px 8px 10px;min-height:calc(100% - 10px);position:relative;background:#fff}
+.mxh{position:relative;aspect-ratio:600/150;background:no-repeat center/100% 100%;display:flex;align-items:center;justify-content:center;margin:2px 0 6px}
+.mxh div{text-align:center;font-family:'Scheherazade New','Amiri Quran',serif;color:#222;line-height:1.15}.mxh b{display:block;font-weight:400;font-size:clamp(17px,6vw,32px)}.mxh small{display:block;font-size:clamp(13px,4.3vw,22px);margin-top:2px}
+.mxbs{display:flex;align-items:flex-end;direction:rtl;font-family:'Scheherazade New','Amiri Quran',serif;font-size:.95em;line-height:2;margin:0 2px 4px}.mxbs i{flex:1;border-bottom:2.2px solid #111;border-radius:0 0 50% 50%/0 0 6px 6px;margin:0 -2px .55em;height:.3em}
+.mxq{direction:rtl;text-align:justify;text-align-last:center;font-family:'Scheherazade New','Amiri Quran',serif;line-height:2.1;word-spacing:.05em;color:#111}
+#mus.mx .al{color:#e0458f}
+.ros{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;margin:0 .18em;vertical-align:middle;color:#fff;font-size:.48em;font-weight:700;font-family:'Scheherazade New',serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23dd7e12'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='6.5' r='6'/%3E%3Ccircle cx='20' cy='33.5' r='6'/%3E%3Ccircle cx='6.5' cy='20' r='6'/%3E%3Ccircle cx='33.5' cy='20' r='6'/%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Ccircle cx='29.5' cy='29.5' r='6'/%3E%3Ccircle cx='10.5' cy='29.5' r='6'/%3E%3Ccircle cx='29.5' cy='10.5' r='6'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#mus.mx .ay.cur,#mus.mx .mxbs.cur{background:#cff5de;border-radius:4px;box-shadow:none}
+.mxmed{width:42%;max-width:190px}.mxpn{text-align:center;color:#777;font-size:14px;margin-top:10px;font-family:'Scheherazade New',serif}
+.mxb{background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 16px #0001;padding:12px 16px calc(10px + env(safe-area-inset-bottom))}
+.mxbar{height:7px;border-radius:9px;background:#e3e3e3;overflow:hidden}.mxbar i{display:block;height:100%;width:0;background:#555;transition:width .3s}
+.mxctl{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.mxctl button{border:0;background:none;font-size:21px;color:#444;min-width:44px;height:44px;border-radius:12px}.mxctl #mxsp{font-size:15px;background:#f2f2f2}.mxctl #mxst,.mxctl #mxpl{background:#f2f2f2;font-size:22px}.mxctl button.on{background:#dd7e1233;color:#dd7e12}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .sg button{border:0;background:linear-gradient(160deg,#176a50,#0f4d3a);color:#fff;border-radius:16px;padding:10px 2px 8px;font-size:11.5px;font-weight:700;box-shadow:0 3px 0 #0a3528}
 .sg button span{display:block;font-size:22px;margin-bottom:2px}
@@ -455,7 +472,7 @@ function arN(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥�
 function alW(w){var b=w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/ٱ/g,'ا');return /^[وفبتل]*ا?للهم?$/.test(b)||/^لله$/.test(b)}
 function qHtml(t){return t.split(' ').map(function(w){return alW(w)?'<span class="al">'+w+'</span>':w}).join(' ')}
 var MUS=null;
-function openSurah(nu){var m=document.createElement('div');m.id='mus';m.className=(S.qcol=='kara'?'kara':'rang')+(S.qsty=='b'?' stb':'');m.style.fontSize=(S.qfs||30)+'px';
+function openSurah(nu){if(S.qsty=='b'){openMushaf(SPG[nu-1],nu);return}var m=document.createElement('div');m.id='mus';m.className=(S.qcol=='kara'?'kara':'rang')+(S.qsty=='b'?' stb':'');m.style.fontSize=(S.qfs||30)+'px';
  m.innerHTML='<div class="mt"><button id="mx">‹</button><b>⏳ Жүктөлүүдө…<small>Куран Керим</small></b></div><div class="mi" id="mi">&nbsp;</div><div class="pg"></div>';document.body.appendChild(m);document.body.style.overflow='hidden';MUS=m;
  $('#mx').onclick=closeMus;
  fetch('https://api.alquran.cloud/v1/surah/'+nu).then(function(r){return r.json()}).then(function(j){var d=j.data;if(!MUS)return;
@@ -474,10 +491,62 @@ function openSurah(nu){var m=document.createElement('div');m.id='mus';m.classNam
  }).catch(function(){if(MUS)MUS.querySelector('.pg').innerHTML='<div style="text-align:center;margin-top:40px;color:#7a6a4a">Ачылбады — интернетти текшериңиз.</div>'})}
 
 var MAU=new Audio(),MP={};
+var SPG=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+var MX={p:1,ay:[],i:-1,play:false,rep:false,rate:1,want:0,cache:{}};
+function mxHead(su){var G='#0c5a4a',O='#d27a12',L='#f0a23c',C='#fbe7d4',K='#f6eddd';
+ var sp=function(x,y,r,f){return '<path d="M'+x+' '+y+'m-'+r+' 0a'+r+' '+r+' 0 1 1 '+(r*1.6)+' '+(r*0.5)+'a'+(r*0.6)+' '+(r*0.6)+' 0 1 1 -'+(r*0.9)+' -'+(r*0.4)+'" fill="none" stroke="'+O+'" stroke-width="'+(f||5)+'" stroke-linecap="round"/>'};
+ var lf=function(x,y,a){return '<path d="M'+x+' '+y+'q9-10 20-4q-8 11-20 4z" fill="'+L+'" stroke="'+O+'" stroke-width="1.2" transform="rotate('+a+' '+x+' '+y+')"/>'};
+ var P='<g>'+sp(48,46,16)+sp(48,104,16)+sp(96,75,14)+sp(22,75,9,4)+sp(120,34,9,4)+sp(120,116,9,4)+lf(60,20,10)+lf(60,126,-30)+lf(100,48,-60)+lf(100,102,60)+lf(30,60,200)+lf(30,90,160)+lf(134,60,-20)+lf(134,90,20)+
+  '<path d="M14 18C60 40 100 52 150 75M14 132C60 110 100 98 150 75" fill="none" stroke="#fff" stroke-width="2"/><path d="M14 75C40 60 70 60 92 75 70 90 40 90 14 75" fill="none" stroke="#fff" stroke-width="1.4"/></g>';
+ var v='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" preserveAspectRatio="none"><rect width="600" height="150" fill="'+K+'"/><rect x="2.5" y="2.5" width="595" height="145" fill="none" stroke="'+G+'" stroke-width="3"/><path d="M8 8H592V142H8Z" fill="none" stroke="'+G+'" stroke-width="3" stroke-dasharray="5 2 1 2"/><rect x="13" y="13" width="574" height="124" fill="'+G+'"/>'+
+  '<svg x="13" y="13" width="120" height="124" viewBox="0 0 170 150" preserveAspectRatio="none">'+P+'</svg><svg x="467" y="13" width="120" height="124" viewBox="0 0 170 150" preserveAspectRatio="none"><g transform="translate(170 0) scale(-1 1)">'+P+'</g></svg>'+
+  '<path d="M96 13H504Q448 75 504 137H96Q152 75 96 13Z" fill="'+C+'"/><path d="M96 13Q152 75 96 137M504 13Q448 75 504 137" fill="none" stroke="'+O+'" stroke-width="1.5"/></svg>';
+ return 'url(&quot;data:image/svg+xml,'+encodeURIComponent(v)+'&quot;)'}
+function mxMedal(){return '<svg viewBox="0 0 120 200" class="mxmed"><path d="M60 4c6 14 22 14 26 28 12 2 18 14 14 24 10 8 10 22 0 30 4 10-2 22-14 24-4 14-20 14-26 28-6-14-22-14-26-28-12-2-18-14-14-24-10-8-10-22 0-30-4-10 2-22 14-24 4-14 20-14 26-28z" fill="#e8c65a" stroke="#1f8fc4" stroke-width="6"/><path d="M60 18c5 10 16 11 20 20 9 2 13 10 10 17 7 6 7 16 0 22 3 7-1 15-10 17-4 9-15 10-20 20-5-10-16-11-20-20-9-2-13-10-10-17-7-6-7-16 0-22-3-7 1-15 10-17 4-9 15-10 20-20z" fill="#e8c65a" stroke="#f0635c" stroke-width="7"/><circle cx="60" cy="4" r="3" fill="none" stroke="#555"/><path d="M60 150v40M54 162h12M52 172c4 6 12 6 16 0M56 182l4 8 4-8" stroke="#e8c65a" stroke-width="3" fill="none"/><circle cx="60" cy="158" r="3" fill="#e8c65a"/></svg>'}
+function openMushaf(pg,su,ay){var m=document.createElement('div');m.id='mus';m.className='mx';m.style.fontSize=(S.qfs||30)+'px';
+ m.innerHTML='<div class="mxt"><button id="mx">←</button><button id="mxbm">🔖</button><div class="mxc"><small id="mxs">…</small><b id="mxp">Бет '+pg+'</b></div><button id="mxsr">🔍</button><button id="mxmn">≡</button></div><div class="pg mxpg" id="mxpg"></div><div class="mxb"><div class="mxbar"><i id="mxpr"></i></div><div class="mxctl"><button id="mxa">A±</button><button id="mxsp">1.0x</button><button id="mxst">■</button><button id="mxpl">▶</button><button id="mxrp">🔁</button><button id="mxsty" title="Стиль">📖</button></div></div>';
+ document.body.appendChild(m);document.body.style.overflow='hidden';MUS=m;MX.want=su||0;MX.wantAy=ay||0;
+ $('#mx').onclick=closeMus;$('#mxmn').onclick=closeMus;
+ $('#mxbm').onclick=function(){S.qbm={p:MX.p,su:MX.su,ay:MX.ayn};save();toast('🔖 Бет '+MX.p+' белгиленди')};
+ $('#mxsr').onclick=function(){var v=prompt('Сүрөнүн номери (1–114) же «б 250» — бет номери:','');if(!v)return;v=v.trim();var mm=v.match(/^(б|b|p)\s*(\d+)/i);if(mm){mxLoad(Math.min(604,Math.max(1,+mm[2])))}else if(+v>=1&&+v<=114){MX.want=+v;mxLoad(SPG[+v-1])}};
+ $('#mxa').onclick=function(){S.qfs=(S.qfs||30)>=40?24:(S.qfs||30)+4;save();MUS.style.fontSize=S.qfs+'px'};
+ $('#mxsp').onclick=function(){var R=[1,1.25,1.5,0.75];MX.rate=R[(R.indexOf(MX.rate)+1)%R.length];this.textContent=MX.rate.toFixed(MX.rate%1?2:1).replace(/0$/,'')+'x';MAU.playbackRate=MX.rate};
+ $('#mxst').onclick=function(){mxStop();MX.i=-1;mxHl()};
+ $('#mxpl').onclick=function(){if(MX.play){MX.play=false;MAU.pause();this.textContent='▶'}else mxPlay(MX.i<0?0:MX.i)};
+ $('#mxrp').onclick=function(){MX.rep=!MX.rep;this.classList.toggle('on',MX.rep);toast(MX.rep?'🔁 Аят кайталанат':'Кайталоо өчтү')};
+ $('#mxsty').onclick=function(){S.qsty='a';save();var su=MX.su;closeMus();openSurah(su)};
+ var pgel=$('#mxpg'),tx=0,ty=0;pgel.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});pgel.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx>0)mxLoad(Math.min(604,MX.p+1));else mxLoad(Math.max(1,MX.p-1))}},{passive:true});
+ mxLoad(pg)}
+function mxLoad(pg){MX.p=pg;var keep=MX.play;mxStop(true);var el=$('#mxpg');if(!el)return;if(!MX.cache[pg])el.innerHTML='<div style="text-align:center;margin-top:40px;color:#999">⏳</div>';
+ var go=function(d){if(!MUS)return;if(MX.want&&!d.ayahs.some(function(a){return a.surah.number==MX.want&&a.numberInSurah==1})){var f=d.ayahs[0].surah.number;if(f>MX.want&&pg>1){mxLoad(pg-1);return}if(d.ayahs[d.ayahs.length-1].surah.number<MX.want&&pg<604){mxLoad(pg+1);return}}MX.want=0;mxRender(d);if(keep)mxPlay(0)};
+ if(MX.cache[pg]){go(MX.cache[pg]);return}
+ fetch('https://api.alquran.cloud/v1/page/'+pg+'/quran-simple').then(function(r){return r.json()}).then(function(j){MX.cache[pg]=j.data;go(j.data)}).catch(function(){var e=$('#mxpg');if(e)e.innerHTML='<div style="text-align:center;margin-top:40px;color:#999">Ачылбады — интернетти текшериңиз.</div>'})}
+function mxRender(d){var h='<div class="mxpage">',AY=[],open=false;
+ d.ayahs.forEach(function(a){var su=a.surah,t=a.text.replace(/^\ufeff/,'');
+  if(a.numberInSurah==1){if(open){h+='</div>';open=false}
+   h+='<div class="mxh" style="background-image:'+mxHead()+'"><div><b>سُورَةُ '+su.name.replace(/^سُورَةُ\s*/,'')+' '+(su.revelationType=='Medinan'?'مَدَنِيَّةٌ':'مَكِّيَّةٌ')+'</b><small>وَهِيَ '+arN(su.numberOfAyahs)+' آيَةً</small></div></div>';
+   if(su.number!=9){var bm=su.number!=1&&t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').indexOf('بسم')==0;if(bm)t=t.split(' ').slice(4).join(' ');
+    if(su.number!=1)h+='<div class="mxbs"><span>بِسْـ</span><i></i><span>ـمِ '+qHtml('اللّٰهِ')+' الرَّحْمٰنِ الرَّحِيمِ</span></div>'}}
+  if(!open){h+='<div class="mxq">';open=true}
+  var idx=AY.length;AY.push({su:su.number,n:a.numberInSurah,g:a.number,juz:a.juz,name:su.englishName});
+  var w=qHtml(t).split(' '),last=w.pop();
+  if(su.number==1&&a.numberInSurah==1)h+='</div><div class="mxbs f1" data-i="'+idx+'"><span>بِسْـ</span><i></i><span>ـمِ '+qHtml('اللّٰهِ')+' الرَّحْمٰنِ الرَّحِيمِ</span><span class="ros">'+arN(1)+'</span></div><div class="mxq">';
+  else h+='<span class="ay" data-i="'+idx+'">'+w.join(' ')+' <span style="white-space:nowrap">'+last+'<span class="ros">'+arN(a.numberInSurah)+'</span></span></span> '});
+ if(open)h+='</div>';if(d.number<=2)h+='<div style="text-align:center;margin-top:18px">'+mxMedal()+'</div>';
+ h+='<div class="mxpn">'+arN(d.number)+'</div></div>';
+ MX.ay=AY;MX.i=-1;var el=$('#mxpg');el.innerHTML=h;el.scrollTop=0;
+ el.querySelectorAll('[data-i]').forEach(function(x){x.onclick=function(){mxPlay(+x.dataset.i)}});
+ var f=AY[0];MX.su=f.su;MX.ayn=f.n;$('#mxp').textContent='Бет '+d.number+' · Пара '+f.juz;$('#mxs').textContent=f.name+' · '+f.n+'-аят';mxPr();S.qlast=d.number;save();
+ if(MX.wantAy){var k=AY.findIndex(function(a){return a.n==MX.wantAy});MX.wantAy=0;if(k>=0){MX.i=k;mxHl()}}}
+function mxHl(){if(!MUS)return;MUS.querySelectorAll('.cur').forEach(function(e){e.classList.remove('cur')});if(MX.i<0)return;var el=MUS.querySelector('[data-i="'+MX.i+'"]');if(el){el.classList.add('cur');var pg=$('#mxpg'),r=el.getBoundingClientRect(),pr=pg.getBoundingClientRect();if(r.top<pr.top+30||r.bottom>pr.bottom-30)pg.scrollBy({top:r.top-pr.top-pg.clientHeight/3,behavior:'smooth'})}var a=MX.ay[MX.i];if(a){$('#mxs').textContent=a.name+' · '+a.n+'-аят';$('#mxp').textContent='Бет '+MX.p+' · Пара '+a.juz}mxPr()}
+function mxPr(){var b=$('#mxpr');if(b)b.style.width=(MX.ay.length?((MX.i+1)/MX.ay.length*100):0)+'%'}
+function mxPlay(i){if(i>=MX.ay.length){if(MX.p<604){MX.play=true;mxLoad(MX.p+1)}return}MX.i=i;MX.play=true;var b=$('#mxpl');if(b)b.textContent='⏸';mxHl();MAU.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+MX.ay[i].g+'.mp3';MAU.playbackRate=MX.rate;var pp=MAU.play();if(pp&&pp.catch)pp.catch(function(){MX.play=false;if(b)b.textContent='▶';toast('Интернетти текшериңиз')})}
+function mxStop(keepIdx){MX.play=false;try{MAU.pause()}catch(e){}var b=$('#mxpl');if(b)b.textContent='▶'}
+
 function mpHi(n){if(!MUS)return;setTimeout(function(){var c=MUS&&MUS.querySelector('.ay[data-ay="'+n+'"]');if(c)miSet(c)},0);MUS.querySelectorAll('.ay.cur').forEach(function(e){e.classList.remove('cur')});var el=MUS.querySelector('.ay[data-ay="'+n+'"]')||(n==0?MUS.querySelector('.bs'):null);if(n==0&&el)el.classList.add('cur');else if(el){el.classList.add('cur');}if(el){var pg=MUS.querySelector('.pg'),r=el.getBoundingClientRect(),pr=pg.getBoundingClientRect();if(r.top<pr.top+40||r.bottom>pr.bottom-60)pg.scrollBy({top:r.top-pr.top-pg.clientHeight/3,behavior:'smooth'})}}
 function mpPlay(n){MP.cur=n;MP.play=true;var b=$('#mpl');if(b)b.textContent='⏸';var g=n==0?1:gIdx(MP.su,n);MAU.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+g+'.mp3';mpHi(n);if(MUS&&n==0){var bs=MUS.querySelector('.bs');if(bs)bs.classList.add('cur')}var pp=MAU.play();if(pp&&pp.catch)pp.catch(function(){MP.play=false;if(b)b.textContent='▶';toast('Интернетти текшериңиз')})}
 function mpStop(){MP.play=false;try{MAU.pause()}catch(e){}var b=$('#mpl');if(b)b.textContent='▶'}
-MAU.onended=function(){if(!MP.play)return;if(MP.cur<MP.n)mpPlay(MP.cur+1);else{mpStop();MP.cur=0;if(MUS)MUS.querySelectorAll('.cur').forEach(function(e){e.classList.remove('cur')});toast('✅ Сүрө бүттү')}};
+MAU.onended=function(){if(MUS&&MUS.className=='mx'){if(!MX.play)return;if(MX.rep){mxPlay(MX.i);return}mxPlay(MX.i+1);return}if(!MP.play)return;if(MP.cur<MP.n)mpPlay(MP.cur+1);else{mpStop();MP.cur=0;if(MUS)MUS.querySelectorAll('.cur').forEach(function(e){e.classList.remove('cur')});toast('✅ Сүрө бүттү')}};
 
 
 function shArt(){var G='#1d5a4a',O='#e0812e',L='#f4b56a',C='#fbecd8',Y='#c9a043';
@@ -494,7 +563,7 @@ function shArt(){var G='#1d5a4a',O='#e0812e',L='#f4b56a',C='#fbecd8',Y='#c9a043'
 var MSN='',MIT=null;
 function miSet(el){var mi=$('#mi');if(!mi||!el)return;mi.textContent=(el.dataset.j?'Пара '+el.dataset.j+' · ':'')+(el.dataset.p?'Бет '+el.dataset.p+' · ':'')+MSN+' сүрөсү · '+el.dataset.ay+'-аят'}
 function miUpd(){if(!MUS)return;if(MP.play){var c=MUS.querySelector('.ay.cur');if(c){miSet(c);return}}var pg=MUS.querySelector('.pg'),t=pg.getBoundingClientRect().top,L=MUS.querySelectorAll('.ay');for(var i=0;i<L.length;i++){if(L[i].getBoundingClientRect().bottom>t+10){miSet(L[i]);return}}}
-function closeMus(){mpStop();MP={};if(MUS){MUS.remove();MUS=null}document.body.style.overflow='';try{if(AU.src.indexOf('audio-surah')>0)AU.pause()}catch(e){}}
+function closeMus(){mpStop();MP={};mxStop();MX.play=false;if(MUS){MUS.remove();MUS=null}document.body.style.overflow='';try{if(AU.src.indexOf('audio-surah')>0)AU.pause()}catch(e){}}
 var SRV='https://script.google.com/macros/s/AKfycbxuhRmBisbyP0Zz8fMuSOB3BEsWYihGEhRJISm3t4IDREGuFAe4LlLF2t_u0o7DPLo/exec',pushT=null,FAM=null,famT=0;
 
 function blob(){var s=stats(),days={},st=0;for(var k in S.done){var d=S.done[k],a=CHK.filter(function(c){return d[c[0]]}).map(function(c){return c[0]});if(a.length)days[k]=a}
@@ -691,7 +760,7 @@ function ics(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//arzykul.kg//Ram
 setInterval(function(){if(TAB=='home'&&!VIEW){var nw=new Date(),mm=nw.getHours()*60+nw.getMinutes()+nw.getSeconds()/60;document.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=cdStr(+x.dataset.cd-mm)})}var e=document.getElementById('cdv');if(!e||VIEW||TAB!='home')return;var now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
-window.RZ={S:S,times:times,render:render};
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102x';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
+window.RZ={S:S,times:times,render:render,mxLoad:mxLoad};
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102z';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
 })();
 </script></body></html>

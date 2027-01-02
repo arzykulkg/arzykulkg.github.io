@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Рамазан 2027</title>
 <meta name="theme-color" content="#0f4d3a"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Nunito:wght@600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Nunito:wght@600;700;800;900&family=Poppins:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,400;1,500;1,600&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Рамазан"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--g:#0f4d3a;--g2:#176a50;--g3:#e6f2ec;--gold:#d4a72c;--gold2:#f3dc95;--cream:#fbf7ef;--ink:#1d2b26;--mut:#6b7a73;--line:#e8e1d2;--card:#fff;--red:#b3261e}
@@ -239,6 +239,15 @@ html[data-i17] nav{background:rgba(30,34,50,.62)!important;border-color:rgba(255
 html[data-i17] nav button{color:#c7c7cc}html[data-i17] nav button.on{background:rgba(255,122,26,.18);color:#ff8a3d}
 html[data-i17] .back{background:rgba(10,12,20,.7);color:#ff8a3d;border-bottom-color:#ffffff1a}
 html[data-i17] .btn.gold{background:#ff7a1a;color:#fff}
+
+html[data-bor] .sg button{padding:14px 6px 12px!important}
+html[data-bor] .sg .lb{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:16.5px;letter-spacing:.2px;color:#f3dcc0;line-height:1.15}
+html[data-bor] .sg .lb small{font-family:'Poppins',system-ui,sans-serif;font-style:normal;font-weight:400;font-size:10.5px;color:#d9b8be;opacity:.9;margin-top:4px;letter-spacing:.2px}
+html[data-bor] .sg button svg{width:26px!important;height:26px!important;margin-bottom:8px!important}
+html[data-bor] .card h2,html[data-bor] .hd h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:.2px}
+html[data-bor] .tc small{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:14px}html[data-bor] .tc b{font-weight:500}
+html[data-bor] .hi b{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500}
+html[data-bor] .ins{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .sg button{border:0;background:linear-gradient(160deg,#176a50,#0f4d3a);color:#fff;border-radius:16px;padding:10px 2px 8px;font-size:11.5px;font-weight:700;box-shadow:0 3px 0 #0a3528}
 .sg button span{display:block;font-size:22px;margin-bottom:2px}
@@ -795,6 +804,6 @@ setInterval(function(){if(TAB=='home'&&!VIEW){var nw=new Date(),mm=nw.getHours()
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
 window.RZ={S:S,times:times,render:render,mxLoad:mxLoad};
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270103c';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270103d';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
 })();
 </script></body></html>

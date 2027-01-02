@@ -141,6 +141,9 @@ html[data-flat] .sg button:after{content:'›';position:absolute;right:16px;bott
 
 #mus .ay{cursor:pointer;border-radius:10px;transition:background .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .08em}
 #mus .ay.cur,#mus .bs.cur{background:#f3d27a88;box-shadow:0 0 0 .08em #f3d27a88}
+
+.flil{position:relative;height:96px;margin:6px 0 -4px;background:no-repeat right center/contain;pointer-events:none}
+html[data-flat] .dl,html[data-flat] .hero h1,html[data-flat] .hero .sub{padding-right:0}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .sg button{border:0;background:linear-gradient(160deg,#176a50,#0f4d3a);color:#fff;border-radius:16px;padding:10px 2px 8px;font-size:11.5px;font-weight:700;box-shadow:0 3px 0 #0a3528}
 .sg button span{display:block;font-size:22px;margin-bottom:2px}
@@ -258,9 +261,11 @@ function zRing(){var c=S.zk[S.zsel]||0,f=c==0?0:(c%33||33),o='<svg viewBox="0 0 
  o+='<text x="150" y="168" text-anchor="middle" style="font:700 64px Georgia,serif;fill:var(--g)">'+c+'</text><text x="150" y="200" text-anchor="middle" style="font:500 15px system-ui;fill:var(--mut)">Учурдагы эсеп</text></svg>';return o}
 function zInfo(){var g=zTgt(),c=S.zk[S.zsel]||0,t=0;for(var k in S.zk)t+=S.zk[k];var td=(S.zd||{})[new Date().toISOString().slice(0,10)]||0;return 'Бардыгы: '+t+' · Бүгүн: '+td+' · Максат: '+(g?g+(c>=g?' ✅':' (калды '+(g-c)+')'):'∞')}
 function zfx(done){if(S.zvib!==false)hap(done?3:1);if(S.zsnd!==false){if(done){beep(660,.18);setTimeout(function(){beep(880,.18)},150);setTimeout(function(){beep(1175,.35)},300)}else beep(520,.07,.18)}}
+
+function flatArt(){var sv='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160"><circle cx="34" cy="40" r="26" fill="#efd58a"/><circle cx="45" cy="31" r="22" fill="#eeeee4"/><g fill="#3d5c4c"><rect x="0" y="150" width="220" height="10" rx="3"/><path d="M40 150v-38q0-22 22-30 22 8 22 30v38z"/><path d="M78 150V96q0-40 42-52 42 12 42 52v54z"/><path d="M156 150v-34q0-18 18-26 18 8 18 26v34z"/><rect x="200" y="62" width="9" height="88" rx="3"/><path d="M198 64l6.5-16 6.5 16z"/></g><rect x="116" y="20" width="8" height="26" rx="3" fill="#3d5c4c"/><circle cx="120" cy="16" r="8" fill="#b8924a"/><g fill="#eeeee4"><path d="M110 150v-22q10-12 20 0v22z"/><path d="M56 150v-14q6-8 12 0v14z"/><path d="M168 150v-12q6-7 12 0v12z"/></g><circle cx="204.5" cy="44" r="4" fill="#b8924a"/></svg>';return 'url(&quot;data:image/svg+xml,'+encodeURIComponent(sv)+'&quot;)'}
 function hero(){var n=rDay(),now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,t=times(today0()),c=CITIES[S.city][0];
  var lans='';
- var h='<div class="hero" style="background:'+sceneURL(S.th||defTh())+' center/cover">'+lans+'<div class="ptn"></div><div class="hi"><div class="who"><small>Ассаламу алейкум,</small><b>'+esc(S.me||'досум')+'</b></div><button id="thb" class="av" title="Дизайн">🎨</button></div><div class="dl"><div><b>'+fmt(now)+', '+WD[now.getDay()]+'</b>📍 '+c+'</div><div style="text-align:right"><b>'+hijri(now)+'</b>хижрий</div></div>';
+ var h='<div class="hero" style="background:'+(TH().flat?'#eeeee4':sceneURL(S.th||defTh())+' center/cover')+'">'+lans+'<div class="ptn"></div><div class="hi"><div class="who"><small>Ассаламу алейкум,</small><b>'+esc(S.me||'досум')+'</b></div><button id="thb" class="av" title="Дизайн">🎨</button></div><div class="dl"><div><b>'+fmt(now)+', '+WD[now.getDay()]+'</b>📍 '+c+'</div><div style="text-align:right"><b>'+hijri(now)+'</b>хижрий</div></div>';if(TH().flat)h+='<div class="flil" style="background-image:'+flatArt()+'"></div>';
  if(n<1){var left=Math.max(1,Math.ceil((dOf(1)-now)/864e5));h+='<h1>Рамазанга '+left+' күн калды</h1><div class="sub">Болжолдуу башталышы: '+fmt(dOf(1))+' '+dOf(1).getFullYear()+' ('+WD[dOf(1).getDay()]+'). Таравих '+fmt(dOf(0))+' кечинде башталат.</div>';
   h+='<div class="cd"><small>Рамазандын башталышына</small><div class="big" id="cdv">'+cdStr((dOf(1)-now)/6e4)+'</div></div>'}
  else if(n>30){h+='<h1>Орозо айт майрамыңыз кабыл болсун! 🎉</h1><div class="sub">Рамазан 1448 бүттү. Аллах орозолоруңузду кабыл кылсын.</div>'}
@@ -586,6 +591,6 @@ setInterval(function(){if(TAB=='home'&&!VIEW){var nw=new Date(),mm=nw.getHours()
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
 window.RZ={S:S,times:times,render:render};
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102m';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102n';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
 })();
 </script></body></html>

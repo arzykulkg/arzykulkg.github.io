@@ -163,7 +163,7 @@ var SALN=['Багымдат','Бешим','Аср','Шам','Куптан'];
 function salRow(n){var a=S.sal[n]||[];return '<div class="sal">'+SALN.map(function(x,i){return '<button data-sl="'+n+':'+i+'" class="'+(a[i]?'on':'')+'">'+(a[i]?'✓ ':'')+x+'</button>'}).join('')+'</div>'}
 function chkList(n){var d=D(n);return CHK.map(function(c){if(c[0]=='p5')return '<div class="chk'+(d.p5?' on':'')+'" style="cursor:default;flex-wrap:wrap"><div class="bx">'+(d.p5?'✓':'')+'</div><div class="w">🕌 5 убак намаз'+salRow(n)+'</div></div>';return '<div class="chk'+(d[c[0]]?' on':'')+'" data-ck="'+n+':'+c[0]+'"><div class="bx">'+(d[c[0]]?'✓':'')+'</div><div class="w">'+c[1]+' '+c[2]+'</div></div>'}).join('')}
 
-var IC={dua:'<path d="M9 21v-6l-3-4V6a1 1 0 0 1 2 0v4M9 15l2-3V4a1 1 0 0 1 2 0v8M15 21v-6l3-4V6a1 1 0 0 0-2 0v4M15 15l-2-3"/>',
+var IC={dua:'<path d="M11 20c-3 0-6-2-6-6V8.5a1.2 1.2 0 0 1 2.4 0V12M7.4 12V6a1.2 1.2 0 0 1 2.4 0v6M9.8 11V5.5a1.2 1.2 0 0 1 2.4 0V20M13 20c3 0 6-2 6-6V8.5a1.2 1.2 0 0 0-2.4 0V12M16.6 12V6a1.2 1.2 0 0 0-2.4 0v6"/>',
  zikr:'<circle cx="12" cy="4" r="1.6"/><circle cx="17" cy="6.5" r="1.6"/><circle cx="19" cy="11.5" r="1.6"/><circle cx="17" cy="16.5" r="1.6"/><circle cx="7" cy="6.5" r="1.6"/><circle cx="5" cy="11.5" r="1.6"/><circle cx="7" cy="16.5" r="1.6"/><path d="M12 18v3M10 21h4"/>',
  salah:'<path d="M4 21V11q8-8 16 0v10M9 21v-5a3 3 0 0 1 6 0v5M12 3v3M2 21h20"/>',
  quiz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
@@ -262,8 +262,10 @@ function vDay(k){var x=DAYS[k-1],dua=DUAS[(k-1)%10],t=times(dOf(k));
  h+='<div class="f2">'+(k>1?'<button class="btn g" data-open="'+(k-1)+'">‹ '+(k-1)+'-күн</button>':'<span></span>')+(k<30?'<button class="btn" data-open="'+(k+1)+'">'+(k+1)+'-күн ›</button>':'')+'</div>';
  return h}
 function vDua(){var z=ZIKR[S.zsel]||ZIKR[0],cnt=S.zk[S.zsel]||0,tot=0;for(var k in S.zk)tot+=S.zk[k];
- var h='<div class="hd"><h1>🤲 Дуа жана зикир</h1></div><div class="card zk"><h2>📿 Зикир эсептегич</h2><div class="zsel">'+ZIKR.map(function(x,i){return '<button data-zs="'+i+'" class="'+(i==S.zsel?'on':'')+'">'+x[0]+'</button>'}).join('')+'</div>';
- h+='<div class="ar" style="text-align:center;margin-top:10px">'+z[1]+'</div><button class="zbtn" id="zb">'+cnt+'</button><div class="mut">Максат: '+z[2]+' · '+(cnt>=z[2]?'✅ аткарылды':'калды '+(z[2]-cnt))+' · бардыгы: '+tot+'</div><button class="ib" style="margin-top:8px" id="zr">↺ Нөлдөө</button></div>'+zWeek();
+ var ZV=TAB=='zikr',h=ZV?'<div class="hd"><h1>📿 Зикир</h1></div>':'<div class="hd"><h1>🤲 Дуалар</h1></div>';var zh='<div class="card zk"><h2>📿 Зикир эсептегич</h2><div class="zsel">'+ZIKR.map(function(x,i){return '<button data-zs="'+i+'" class="'+(i==S.zsel?'on':'')+'">'+x[0]+'</button>'}).join('')+'</div>';
+ zh+='<div class="ar" style="text-align:center;margin-top:10px">'+z[1]+'</div><button class="zbtn" id="zb">'+cnt+'</button><div class="mut">Максат: '+z[2]+' · '+(cnt>=z[2]?'✅ аткарылды':'калды '+(z[2]-cnt))+' · бардыгы: '+tot+'</div><button class="ib" style="margin-top:8px" id="zr">↺ Нөлдөө</button></div>'+zWeek();
+ if(ZV)h+=zh;
+ if(ZV)return h+'<button class="btn g" data-go="dua" style="margin-bottom:12px">🤲 Дуаларга өтүү →</button>';
  h+='<div class="card"><h2>🌙 Орозонун ниети</h2><div>'+esc(FIX.niyat.ky)+'</div><div class="src">'+esc(FIX.niyat.note)+'</div></div>';
  h+='<div class="card"><h2>🍽️ Ооз ачуу дуасы</h2><div class="mut">'+esc(FIX.iftar.pre)+'</div><div class="ar">'+FIX.iftar.ar+'</div><div><i>'+esc(FIX.iftar.tr)+'</i></div><div>'+esc(FIX.iftar.ky)+'</div><div class="src">'+esc(FIX.iftar.ref)+'</div><h3>Дагы бир дуа</h3><div>'+esc(FIX.iftar2.ky)+'</div><div class="src">'+esc(FIX.iftar2.note)+'</div></div>';
  h+='<div class="card"><h2>⭐ Кадыр түнүнүн дуасы</h2><div class="mut">'+esc(FIX.qadr.pre)+'</div><div class="ar">'+FIX.qadr.ar+'</div><div><i>'+esc(FIX.qadr.tr)+'</i></div><div>'+esc(FIX.qadr.ky)+'</div><div class="src">'+esc(FIX.qadr.ref)+'</div></div>';

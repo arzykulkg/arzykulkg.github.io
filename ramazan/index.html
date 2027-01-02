@@ -122,7 +122,7 @@ html[data-th=dark] .sal button{background:#101c18}
 .srow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer} .srow b{flex:1} .srow .n{width:30px;height:30px;border-radius:50%;background:var(--g3);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
 .jz{display:grid;grid-template-columns:repeat(6,1fr);gap:6px} .jz button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:800;color:var(--ink)} .jz button.on{background:var(--g2);color:#fff;border-color:var(--g2)} .jz button.now{outline:3px solid var(--gold)}
 .qa{margin-bottom:14px}
-.back{border:0;background:none;color:var(--g);font-weight:700;padding:0;margin:14px 0 6px;font-size:15px}
+.back{position:sticky;top:0;z-index:20;display:block;width:calc(100% + 28px);text-align:left;border:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--cream) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--g);font-weight:800;margin:0 -14px 6px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;font-size:17px}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav>
@@ -493,6 +493,6 @@ setInterval(function(){if(TAB=='home'&&!VIEW){var nw=new Date(),mm=nw.getHours()
  if(e.dataset.t){var left=+e.dataset.t-mins;if(left<=0){render();return}e.textContent=cdStr(left)}else e.textContent=cdStr((dOf(1)-now)/6e4)},1000);
 render();
 window.RZ={S:S,times:times,render:render};
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102e';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});var RZV='20270102f';setTimeout(function(){fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=(v||'').trim();if(!v||v==RZV||sessionStorage.getItem('rzv')==v)return;sessionStorage.setItem('rzv',v);var K=(window.caches&&caches.keys)?caches.keys():Promise.resolve([]);K.then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)return navigator.serviceWorker.getRegistrations().then(function(R){R.forEach(function(r){r.update()})})}).then(function(){location.reload()},function(){location.reload()})}).catch(function(){})},1500);
 })();
 </script></body></html>
